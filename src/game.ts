@@ -1,4 +1,5 @@
 import { Sfx } from './sfx';
+import { track, nextAttempt } from './analytics';
 
 type State = 'menu' | 'playing' | 'paused' | 'won' | 'lost';
 type Phase = 1 | 2;
@@ -551,6 +552,7 @@ export class Game {
       const open = this.openThemes();
       const i = open.findIndex((t) => t.id === this.save.theme);
       this.save.theme = open[(i + 1) % open.length].id;
+      track('room_selected', { theme: this.save.theme });
       writeSave(this.save);
       this.refreshMenu();
     });
@@ -609,6 +611,7 @@ export class Game {
   }
 
   private start(daily = false): void {
+    const prevState = this.state;
     this.daily = daily;
     this.curNight = daily ? 5 : this.save.night;
     this.night = nightCfg(this.curNight);
@@ -654,11 +657,24 @@ export class Game {
     };
     this.last = performance.now();
     this.updateHud();
+
+    const base = { night: this.curNight, daily: this.daily };
+    if (prevState !== 'menu') {
+      track('restart', { ...base, from: prevState === 'paused' ? 'pause' : prevState });
+    }
+    track('game_start', { ...base, attempt_number: nextAttempt(), assist: this.assist });
   }
 
   private pause(): void {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    track('pause', {
+      auto: document.hidden,
+      night: this.curNight,
+      elapsed: Math.round(this.elapsed),
+      silence: Math.floor(this.silence),
+      phase: this.phase,
+    });
     this.sfx.pause();
     this.sfx.buzzStop();
     this.ovIcon.innerHTML = EMBLEMS.pause;
@@ -686,6 +702,17 @@ export class Game {
   private finish(won: boolean): void {
     this.state = won ? 'won' : 'lost';
     this.sfx.buzzStop();
+    track('game_over', {
+      result: won ? 'won' : 'lost',
+      night: this.curNight,
+      daily: this.daily,
+      elapsed: Math.round(this.elapsed),
+      silence: Math.floor(this.silence),
+      phase: this.phase,
+      hits: this.hits,
+      misses: this.misses,
+      max_combo: this.maxCombo,
+    });
     this.combo = 0;
     const extra = this.recordRun(won);
     this.hud.hidden = true;
@@ -867,6 +894,7 @@ export class Game {
     const unlock = (id: string): void => {
       if (s.ach.includes(id)) return;
       s.ach.push(id);
+      track('achievement_unlocked', { id, night: this.curNight });
       const a = ACH.find((x) => x.id === id);
       const room = THEMES.find((t) => t.id === a?.theme);
       if (a) out.push(`Достижение: ${a.name}${room ? ` · открыта комната «${room.name}»` : ''}`);
@@ -1058,6 +1086,13 @@ export class Game {
 
   private enterPhase2(): void {
     this.phase = 2;
+    track('phase_2_reached', {
+      night: this.curNight,
+      daily: this.daily,
+      elapsed: Math.round(this.elapsed),
+      time_left: Math.round(this.timeLeft),
+      misses: this.misses,
+    });
     this.timeLeft += CFG.phase2Bonus;
     for (const m of this.mosquitoes) this.makeAngry(m);
     if (this.night.frost) this.spawnSpecial('frost');
