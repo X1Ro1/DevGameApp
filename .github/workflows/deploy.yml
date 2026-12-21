@@ -29,11 +29,12 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/data _site/shared
-          cp -r public/* _site/
+          cp index.html _site/index.html
+          cp -r css js images _site/
           cp shared/battleEngine.js _site/shared/battleEngine.js
           cp data/anime.json _site/data/anime.json
           cp data/characters.json _site/data/characters.json
-          touch _site/.nojekyll
+          cp .nojekyll _site/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

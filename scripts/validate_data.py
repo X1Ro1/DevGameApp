@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-PUBLIC = ROOT / "public"
+PUBLIC = ROOT
 
 anime = json.loads((DATA / "anime.json").read_text(encoding="utf-8"))
 anime_ids = {a["id"] for a in anime}

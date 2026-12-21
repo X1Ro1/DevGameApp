@@ -9,7 +9,7 @@ import { CATEGORIES, simulateBattle } from './shared/battleEngine.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = __dirname;
 const DATA_DIR = path.join(__dirname, 'data');
 const SHARED_DIR = path.join(__dirname, 'shared');
 
@@ -391,10 +391,14 @@ function serveStatic(req, res, pathname) {
     const safe = path.normalize(pathname.replace(/^\/data\//, '')).replace(/^(\.\.[/\\])+/, '');
     if (safe !== 'anime.json' && safe !== 'characters.json') return sendJson(res, 403, { error: 'Forbidden' });
     filePath = path.join(DATA_DIR, safe);
-  } else {
+  } else if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/images/')) {
     const safe = path.normalize(decodeURIComponent(pathname).replace(/^[/\\]+/, '')).replace(/^(\.\.[/\\])+/, '');
     filePath = path.join(PUBLIC_DIR, safe);
     if (!filePath.startsWith(PUBLIC_DIR)) return sendJson(res, 403, { error: 'Forbidden' });
+  } else if (!path.extname(pathname)) {
+    filePath = path.join(PUBLIC_DIR, 'index.html');
+  } else {
+    return sendJson(res, 404, { error: 'Not found' });
   }
 
   fs.stat(filePath, (err, stat) => {

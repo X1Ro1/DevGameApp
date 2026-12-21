@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-CHARS_IMG_DIR = ROOT / "public" / "images" / "chars"
+CHARS_IMG_DIR = ROOT / "images" / "chars"
 CHARS_IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 ANILIST_URL = "https://graphql.anilist.co"
