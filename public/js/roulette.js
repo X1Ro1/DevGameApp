@@ -17,7 +17,11 @@ export function makeFallbackAvatar(name = '?', accent = '#9b5de5') {
 
 export function charImgSrc(char) {
   if (!char) return makeFallbackAvatar('?', '#475569');
-  return char.image || char.remoteImage || makeFallbackAvatar(char.nameRu, char.animeAccent || '#9b5de5');
+  const raw = char.image || char.remoteImage || '';
+  if (!raw) return makeFallbackAvatar(char.nameRu, char.animeAccent || '#9b5de5');
+  // Convert leading-slash local paths to relative so GitHub Pages subpaths (/RepoName/) resolve cleanly
+  if (raw.startsWith('/images/')) return `.${raw}`;
+  return raw;
 }
 
 export function attachImgFallback(img, char) {

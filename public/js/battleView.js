@@ -1,4 +1,4 @@
-import { ABILITY_TYPE_LABELS, CATEGORIES, getTier } from '/shared/battleEngine.js';
+import { ABILITY_TYPE_LABELS, CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { sound } from './audio.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
 

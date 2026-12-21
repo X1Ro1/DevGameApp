@@ -181,7 +181,7 @@ html, body {
 }
 
 .home-backdrop {
-  background-image: url('/images/bg-home.jpg');
+  background-image: url('../images/bg-home.jpg');
   animation: gentleZoom 26s ease-in-out infinite alternate;
 }
 
@@ -196,7 +196,7 @@ html, body {
 }
 
 .arena-backdrop {
-  background-image: url('/images/bg-arena.jpg');
+  background-image: url('../images/bg-arena.jpg');
   filter: brightness(0.75);
 }
 

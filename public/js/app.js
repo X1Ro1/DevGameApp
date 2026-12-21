@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '/shared/battleEngine.js';
+import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
 import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
@@ -498,11 +498,14 @@ function finishBotRound() {
 
 // ==================== ONLINE MULTIPLAYER ====================
 function updateInviteUrl(code) {
-  const invite = `${window.location.origin}/?room=${code}`;
+  const invite = `${window.location.origin}${window.location.pathname}?room=${code}`;
   document.getElementById('invite-link-input').value = invite;
 
   const hint = document.getElementById('lan-hint');
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+  if (net.isP2P()) {
+    hint.classList.remove('hidden');
+    hint.innerHTML = `🌐 Прямое онлайн-соединение <b>P2P (WebRTC)</b> — работает прямо на GitHub Pages! Не закрывай вкладку, пока играешь с другом.`;
+  } else if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     if (state.lanUrls?.length) {
       hint.classList.remove('hidden');
       hint.innerHTML = `💡 Для друга в той же Wi-Fi сети: <code>${state.lanUrls[0]}/?room=${code}</code>`;
@@ -579,6 +582,9 @@ function handleOnlineState(room) {
   }
 
   if (room.phase === 'drafting' || room.phase === 'round_reveal') {
+    if (room.phase === 'drafting' && room.round === 1) {
+      state.onlineBattleKey = '';
+    }
     battleView.destroy();
     showScreen('draft');
     document.getElementById('draft-mode-chip').textContent = `КОМНАТА ${room.code}`;
@@ -777,6 +783,31 @@ function goHome() {
   showScreen('home');
 }
 
+async function loadBootstrapData() {
+  // Try local/VPS Node.js server API first
+  try {
+    const resp = await fetch('./api/bootstrap', { cache: 'no-store' });
+    const ct = resp.headers.get('content-type') || '';
+    if (resp.ok && ct.includes('application/json')) {
+      const data = await resp.json();
+      if (Array.isArray(data.anime) && Array.isArray(data.characters)) {
+        return { mode: 'server', ...data };
+      }
+    }
+  } catch {}
+
+  // Static hosting fallback (GitHub Pages): load JSON files directly and use WebRTC P2P rooms
+  const [animeResp, charsResp] = await Promise.all([
+    fetch('./data/anime.json'),
+    fetch('./data/characters.json')
+  ]);
+  if (!animeResp.ok || !charsResp.ok) {
+    throw new Error('Не удалось загрузить базу аниме и персонажей');
+  }
+  const [anime, characters] = await Promise.all([animeResp.json(), charsResp.json()]);
+  return { mode: 'p2p', anime, characters, lanUrls: [] };
+}
+
 // ==================== BOOT ====================
 async function init() {
   startBgParticles();
@@ -785,12 +816,12 @@ async function init() {
   document.getElementById('player-name-input').value = savedName;
   document.getElementById('mute-icon').textContent = sound.muted ? '🔇' : '🔊';
 
-  const resp = await fetch('/api/bootstrap');
-  const data = await resp.json();
+  const data = await loadBootstrapData();
   state.animeList = data.anime;
   state.characters = data.characters;
   state.lanUrls = data.lanUrls || [];
   state.selectedAnimeIds = new Set(data.anime.map((a) => a.id));
+  net.configure(data.mode, { anime: data.anime, characters: data.characters });
 
   document.getElementById('hero-meta-text').textContent =
     `${data.anime.length} аниме • ${data.characters.length} героев • 1 на 1 • 20 сек/тайм`;
@@ -801,7 +832,9 @@ async function init() {
   // Network callbacks
   net.onState = (room) => handleOnlineState(room);
   net.onEmoji = (evt) => spawnEmojiBurst(evt);
-  net.onError = () => {};
+  net.onError = (msg) => {
+    if (msg) showToast(msg, 'error');
+  };
 
   // Topbar controls
   document.getElementById('btn-mute').addEventListener('click', () => {
@@ -844,19 +877,26 @@ async function init() {
   document.getElementById('btn-play-bot').addEventListener('click', startBotMatch);
 
   // Create online room
-  document.getElementById('btn-create-room').addEventListener('click', async () => {
+  document.getElementById('btn-create-room').addEventListener('click', async (e) => {
     sound.ensureContext();
+    const btn = e.currentTarget;
+    const prevHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = net.isP2P() ? 'СОЗДАЁМ P2P-КОМНАТУ...' : 'СОЗДАЁМ КОМНАТУ...';
     try {
       state.mode = 'online';
       state.onlineLastSpinKey = '';
       state.onlineBattleKey = '';
       const ids = state.selectedAnimeIds.size === state.animeList.length ? [] : [...state.selectedAnimeIds];
       const res = await net.createRoom(getPlayerName(), 20, ids);
-      window.history.replaceState({}, '', `/?room=${res.code}`);
+      window.history.replaceState({}, '', `${window.location.pathname}?room=${res.code}`);
       handleOnlineState(res.state);
       showToast(`Комната ${res.code} создана! Отправь ссылку другу`, 'gold');
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = prevHtml;
     }
   });
 
@@ -868,16 +908,23 @@ async function init() {
       return;
     }
     sound.ensureContext();
+    const joinBtn = document.getElementById('btn-join-room');
+    const prevTxt = joinBtn.textContent;
+    joinBtn.disabled = true;
+    joinBtn.textContent = '...';
     try {
       state.mode = 'online';
       state.onlineLastSpinKey = '';
       state.onlineBattleKey = '';
       const res = await net.joinRoom(code, getPlayerName());
-      window.history.replaceState({}, '', `/?room=${res.code}`);
+      window.history.replaceState({}, '', `${window.location.pathname}?room=${res.code}`);
       handleOnlineState(res.state);
       showToast(`Вы подключились к комнате ${res.code}!`, 'gold');
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      joinBtn.disabled = false;
+      joinBtn.textContent = prevTxt;
     }
   };
 
@@ -935,20 +982,25 @@ async function init() {
   const urlParams = new URLSearchParams(window.location.search);
   const roomParam = urlParams.get('room');
   if (roomParam) {
-    document.getElementById('join-code-input').value = roomParam.toUpperCase();
+    const upper = roomParam.toUpperCase();
+    document.getElementById('join-code-input').value = upper;
     try {
-      const info = await net.getRoomInfo(roomParam);
-      if (info && !info.full) {
-        showToast(`Найдена комната ${info.code} (хост: ${info.hostName}). Подключаемся...`, 'gold');
-        await joinByCode(info.code);
-      } else if (info?.full) {
-        // Attempt reconnect if this tab had a session token
-        const saved = net.loadSession(roomParam);
-        if (saved) await joinByCode(info.code);
-        else showToast('В этой комнате уже 2 игрока', 'error');
+      if (net.isP2P()) {
+        showToast(`Подключаемся к комнате ${upper}...`, 'gold');
+        await joinByCode(upper);
+      } else {
+        const info = await net.getRoomInfo(upper);
+        if (info && !info.full) {
+          showToast(`Найдена комната ${info.code} (хост: ${info.hostName}). Подключаемся...`, 'gold');
+          await joinByCode(info.code);
+        } else if (info?.full) {
+          const saved = net.loadSession(upper);
+          if (saved) await joinByCode(info.code);
+          else showToast('В этой комнате уже 2 игрока', 'error');
+        }
       }
     } catch {
-      showToast(`Комната ${roomParam.toUpperCase()} не найдена`, 'error');
+      showToast(`Комната ${upper} не найдена`, 'error');
     }
   }
 }

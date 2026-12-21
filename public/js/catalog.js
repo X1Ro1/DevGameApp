@@ -1,4 +1,4 @@
-import { CATEGORIES, getTier } from '/shared/battleEngine.js';
+import { CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
 
 function avgStat(c) {
