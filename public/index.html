@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Battle — Создай бойца из 30 аниме</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Global Top Bar -->
+  <header class="topbar" id="topbar">
+    <button class="brand-pill" id="btn-brand-home" title="На главную">
+      <span class="brand-dot"></span>
+      <span class="brand-text">ANIME<span>BATTLE</span></span>
+    </button>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-open-catalog" title="Каталог персонажей">
+        <span>📚</span><span class="btn-label">Персонажи</span>
+      </button>
+      <button class="icon-btn" id="btn-open-rules" title="Правила игры">
+        <span>❓</span><span class="btn-label">Правила</span>
+      </button>
+      <button class="icon-btn icon-only" id="btn-mute" title="Звук">
+        <span id="mute-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+  <!-- Floating Emoji Burst Layer -->
+  <div id="emoji-burst-layer" class="emoji-burst-layer"></div>
+
+  <main id="app-root">
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen screen-home active">
+      <div class="home-backdrop"></div>
+      <div class="home-vignette"></div>
+
+      <div class="home-content">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span id="hero-meta-text">30 аниме • 367 героев • 1 на 1 • 20 сек/тайм</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="title-line-1">ANIME</span>
+          <span class="title-line-2">BATTLE</span>
+        </h1>
+        <p class="hero-subtitle">
+          Крути быструю рулетку, собирай имбового персонажа из 30 вселенных<br />
+          и выясни, чья сборка сильнее в зрелищном бою 1 на 1!
+        </p>
+
+        <div class="name-row">
+          <label for="player-name-input" class="name-label">Твой ник</label>
+          <input id="player-name-input" type="text" maxlength="20" placeholder="Например, Сатору" value="" autocomplete="off" />
+          <button id="btn-anime-filter" class="pill-btn" title="Выбрать аниме для рулетки">
+            🎬 <span id="anime-filter-count">30 / 30 аниме</span>
+          </button>
+        </div>
+
+        <div class="mode-grid">
+          <div class="mode-card mode-bot">
+            <div class="mode-card-glow"></div>
+            <div class="mode-icon">⚔️</div>
+            <h2>С ботом</h2>
+            <p>Мгновенный матч 1 на 1 против ИИ. Выбери сложность:</p>
+            <div class="difficulty-pills" id="bot-difficulty-pills">
+              <button class="diff-pill" data-diff="novice">Новичок</button>
+              <button class="diff-pill active" data-diff="tactic">Тактик</button>
+              <button class="diff-pill" data-diff="god">Отаку-Бог</button>
+            </div>
+            <button id="btn-play-bot" class="cta-btn cta-cyan">
+              <span>НАЧАТЬ БОЙ С БОТОМ</span>
+              <span class="arrow">→</span>
+            </button>
+          </div>
+
+          <div class="mode-card mode-friend">
+            <div class="mode-card-glow"></div>
+            <div class="mode-icon">🔗</div>
+            <h2>С другом по ссылке</h2>
+            <p>Создай комнату и отправь ссылку — синхронная рулетка и бой онлайн!</p>
+            <div class="join-inline">
+              <input id="join-code-input" type="text" maxlength="6" placeholder="Код комнаты" autocomplete="off" />
+              <button id="btn-join-room" class="pill-btn pill-magenta">Войти</button>
+            </div>
+            <button id="btn-create-room" class="cta-btn cta-magenta">
+              <span>СОЗДАТЬ КОМНАТУ</span>
+              <span class="arrow">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-categories-strip">
+          <span>💪 Сила</span>
+          <span>⚡ Скорость</span>
+          <span>🌪️ Ловкость</span>
+          <span>✨ Способность</span>
+          <span>🧠 IQ</span>
+          <span>🛡️ Выносливость</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="screen screen-lobby">
+      <div class="home-backdrop blurred"></div>
+      <div class="home-vignette"></div>
+
+      <div class="lobby-card glass-panel">
+        <div class="lobby-header">
+          <div>
+            <div class="lobby-tag">ОНЛАЙН КОМНАТА 1×1</div>
+            <h2>Код: <span id="lobby-room-code" class="code-accent">------</span></h2>
+          </div>
+          <button id="btn-leave-lobby" class="pill-btn">← Выйти</button>
+        </div>
+
+        <div class="invite-box">
+          <div class="invite-label">Отправь эту ссылку другу:</div>
+          <div class="invite-row">
+            <input id="invite-link-input" type="text" readonly />
+            <button id="btn-copy-link" class="cta-btn cta-cyan compact">📋 Копировать</button>
+          </div>
+          <div id="lan-hint" class="lan-hint hidden"></div>
+        </div>
+
+        <div class="lobby-versus">
+          <div class="lobby-player-slot p1" id="lobby-p1-slot">
+            <div class="seat-badge">ИГРОК 1 • ХОСТ</div>
+            <div class="seat-avatar">⚡</div>
+            <div class="seat-name" id="lobby-p1-name">Ожидание...</div>
+            <div class="seat-status online" id="lobby-p1-status">В сети</div>
+          </div>
+
+          <div class="lobby-vs-badge">VS</div>
+
+          <div class="lobby-player-slot p2" id="lobby-p2-slot">
+            <div class="seat-badge">ИГРОК 2 • ДРУГ</div>
+            <div class="seat-avatar waiting">?</div>
+            <div class="seat-name" id="lobby-p2-name">Ждём друга...</div>
+            <div class="seat-status" id="lobby-p2-status">Передайте ссылку</div>
+          </div>
+        </div>
+
+        <div class="lobby-settings" id="lobby-host-settings">
+          <div class="setting-group">
+            <span class="setting-label">⏱️ Время на тайм:</span>
+            <div class="time-pills" id="lobby-time-pills">
+              <button class="diff-pill" data-sec="15">15 сек</button>
+              <button class="diff-pill active" data-sec="20">20 сек</button>
+              <button class="diff-pill" data-sec="30">30 сек</button>
+            </div>
+          </div>
+          <button id="btn-lobby-anime-filter" class="pill-btn">
+            🎬 <span id="lobby-anime-count">30 / 30 аниме</span>
+          </button>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-start-multiplayer" class="cta-btn cta-gold" disabled>
+            <span>ЖДЁМ ВТОРОГО ИГРОКА...</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DRAFT SCREEN ==================== -->
+    <section id="screen-draft" class="screen screen-draft">
+      <div class="home-backdrop blurred dark"></div>
+
+      <div class="draft-hud">
+        <div class="hud-left">
+          <div class="round-chip">
+            <span class="round-label">ТАЙМ</span>
+            <span class="round-val"><strong id="draft-round-num">1</strong> / 6</span>
+          </div>
+          <div class="mode-mini-chip" id="draft-mode-chip">БОТ</div>
+        </div>
+
+        <div class="timer-center" id="timer-center">
+          <div class="timer-ring-wrap">
+            <svg viewBox="0 0 80 80" class="timer-svg">
+              <circle cx="40" cy="40" r="34" class="timer-track" />
+              <circle cx="40" cy="40" r="34" class="timer-progress" id="timer-progress-circle" />
+            </svg>
+            <div class="timer-value" id="draft-timer-value">20</div>
+          </div>
+          <div class="timer-caption" id="draft-timer-caption">КРУТИМ РУЛЕТКУ...</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="emoji-bar hidden" id="draft-emoji-bar">
+            <button data-emoji="🔥">🔥</button>
+            <button data-emoji="😱">😱</button>
+            <button data-emoji="💀">💀</button>
+            <button data-emoji="🧠">🧠</button>
+            <button data-emoji="👑">👑</button>
+            <button data-emoji="GG">GG</button>
+          </div>
+          <button id="btn-quit-draft" class="pill-btn compact-pill">Выйти</button>
+        </div>
+      </div>
+
+      <!-- Roulette Stage -->
+      <div class="roulette-stage glass-panel">
+        <div class="roulette-header">
+          <span id="roulette-status-badge" class="roulette-status-badge spinning">⚡ БЫСТРАЯ РУЛЕТКА</span>
+          <span class="roulette-sub" id="roulette-sub-text">Для каждого игрока выпадает свой случайный персонаж</span>
+        </div>
+
+        <div class="roulette-viewport" id="roulette-viewport">
+          <div class="roulette-fade-left"></div>
+          <div class="roulette-fade-right"></div>
+          <div class="roulette-needle">
+            <div class="needle-top"></div>
+            <div class="needle-line"></div>
+            <div class="needle-bottom"></div>
+          </div>
+          <div class="roulette-track" id="roulette-track"></div>
+        </div>
+
+        <!-- Landed Character Spotlight -->
+        <div class="spotlight-card hidden" id="spotlight-card">
+          <div class="spotlight-img-wrap" id="spotlight-img-wrap">
+            <img id="spotlight-img" alt="" />
+          </div>
+          <div class="spotlight-info">
+            <div class="spotlight-anime-badge" id="spotlight-anime">Аниме</div>
+            <h3 class="spotlight-name" id="spotlight-name">Имя персонажа</h3>
+            <div class="spotlight-en" id="spotlight-en">Original Name</div>
+            <div class="spotlight-ability">
+              <span class="ab-label">Козырь:</span>
+              <span id="spotlight-ability-name">—</span>
+            </div>
+            <div class="spotlight-prompt" id="spotlight-prompt">
+              👇 Выбери свободную категорию ниже! Статы раскроются в бою!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Players Draft Boards -->
+      <div class="draft-boards">
+        <div class="player-board p1-board glass-panel" id="p1-board">
+          <div class="board-header">
+            <div class="board-player-info">
+              <span class="p-badge p1">ВЫ</span>
+              <h3 id="draft-p1-name">Игрок 1</h3>
+            </div>
+            <span class="board-state" id="draft-p1-state">Выбор...</span>
+          </div>
+          <div class="slots-grid" id="p1-slots-grid"></div>
+        </div>
+
+        <div class="player-board p2-board glass-panel" id="p2-board">
+          <div class="board-header">
+            <div class="board-player-info">
+              <span class="p-badge p2" id="draft-p2-badge">БОТ</span>
+              <h3 id="draft-p2-name">Соперник</h3>
+            </div>
+            <span class="board-state" id="draft-p2-state">Ожидание...</span>
+          </div>
+          <div class="slots-grid" id="p2-slots-grid"></div>
+        </div>
+      </div>
+
+      <!-- Round Reveal Overlay Banner -->
+      <div id="round-reveal-overlay" class="round-reveal-overlay hidden">
+        <div class="reveal-box">
+          <div class="reveal-title" id="reveal-title">ИТОГИ ТАЙМА 1</div>
+          <div class="reveal-pair">
+            <div class="reveal-item p1">
+              <img id="reveal-p1-img" alt="" />
+              <div>
+                <div class="reveal-who" id="reveal-p1-who">Вы</div>
+                <div class="reveal-char" id="reveal-p1-char">—</div>
+                <div class="reveal-cat" id="reveal-p1-cat">—</div>
+              </div>
+            </div>
+            <div class="reveal-sep">⚡</div>
+            <div class="reveal-item p2">
+              <img id="reveal-p2-img" alt="" />
+              <div>
+                <div class="reveal-who" id="reveal-p2-who">Соперник</div>
+                <div class="reveal-char" id="reveal-p2-char">—</div>
+                <div class="reveal-cat" id="reveal-p2-cat">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BATTLE SCREEN ==================== -->
+    <section id="screen-battle" class="screen screen-battle">
+      <div class="arena-backdrop"></div>
+      <div class="arena-vignette"></div>
+
+      <!-- Phase A: VERSUS INTRO -->
+      <div id="battle-versus-phase" class="battle-versus-phase hidden">
+        <div class="versus-banner-top">ФИНАЛЬНОЕ СТОЛКНОВЕНИЕ</div>
+        <div class="versus-layout">
+          <div class="versus-fighter p1">
+            <div class="vf-name" id="vs-p1-name">Игрок 1</div>
+            <div class="vf-rating">РЕЙТИНГ <strong id="vs-p1-rating">85</strong></div>
+            <div class="vf-synergy" id="vs-p1-synergy"></div>
+            <div class="vf-mosaic" id="vs-p1-mosaic"></div>
+          </div>
+
+          <div class="versus-center">
+            <div class="vs-giant">VS</div>
+            <div class="radar-wrap glass-panel">
+              <canvas id="radar-canvas" width="280" height="280"></canvas>
+            </div>
+            <button id="btn-start-fight-now" class="cta-btn cta-gold compact">В БОЙ! ⚔️</button>
+          </div>
+
+          <div class="versus-fighter p2">
+            <div class="vf-name" id="vs-p2-name">Игрок 2</div>
+            <div class="vf-rating">РЕЙТИНГ <strong id="vs-p2-rating">85</strong></div>
+            <div class="vf-synergy" id="vs-p2-synergy"></div>
+            <div class="vf-mosaic" id="vs-p2-mosaic"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase B: LIVE FIGHT ARENA -->
+      <div id="battle-fight-phase" class="battle-fight-phase hidden">
+        <!-- Top Arcade HP HUD -->
+        <div class="fight-hud">
+          <div class="hp-panel p1">
+            <div class="hp-top">
+              <span class="hp-name" id="hp-p1-name">Игрок 1</span>
+              <span class="hp-num" id="hp-p1-num">1500 / 1500</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-trail" id="hp-p1-trail"></div>
+              <div class="hp-bar-fill" id="hp-p1-fill"></div>
+            </div>
+          </div>
+
+          <div class="fight-round-center">
+            <div class="frc-round" id="fight-round-badge">РАУНД 1 / 6</div>
+            <div class="frc-cat" id="fight-cat-badge">⚡ СКОРОСТЬ</div>
+          </div>
+
+          <div class="hp-panel p2">
+            <div class="hp-top">
+              <span class="hp-num" id="hp-p2-num">1500 / 1500</span>
+              <span class="hp-name" id="hp-p2-name">Игрок 2</span>
+            </div>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-trail" id="hp-p2-trail"></div>
+              <div class="hp-bar-fill" id="hp-p2-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Fight Stage -->
+        <div class="arena-canvas-wrap">
+          <canvas id="arena-canvas" width="1200" height="440"></canvas>
+
+          <!-- Manga Ability Cut-In Banner -->
+          <div id="ability-cutin" class="ability-cutin hidden">
+            <div class="cutin-slash-bg"></div>
+            <img id="cutin-img" alt="" />
+            <div class="cutin-text">
+              <div class="cutin-kicker" id="cutin-kicker">КОЗЫРНАЯ СПОСОБНОСТЬ!</div>
+              <div class="cutin-title" id="cutin-title">Безграничность</div>
+              <div class="cutin-sub" id="cutin-sub">Сатору Годжо</div>
+            </div>
+          </div>
+
+          <!-- Side-by-side Clash Stat Pop -->
+          <div class="clash-strip" id="clash-strip">
+            <div class="clash-fighter p1" id="clash-p1">
+              <img id="clash-p1-img" alt="" />
+              <div class="clash-info">
+                <div class="clash-char" id="clash-p1-char">—</div>
+                <div class="clash-score-row">
+                  <span class="clash-num" id="clash-p1-stat">0</span>
+                  <span class="tier-badge" id="clash-p1-tier">A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="clash-vs-icon" id="clash-vs-icon">⚔️</div>
+
+            <div class="clash-fighter p2" id="clash-p2">
+              <div class="clash-info align-right">
+                <div class="clash-char" id="clash-p2-char">—</div>
+                <div class="clash-score-row justify-end">
+                  <span class="tier-badge" id="clash-p2-tier">A</span>
+                  <span class="clash-num" id="clash-p2-stat">0</span>
+                </div>
+              </div>
+              <img id="clash-p2-img" alt="" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Commentary & Controls -->
+        <div class="fight-bottom glass-panel">
+          <div class="commentary-box" id="battle-commentary">
+            <div class="comm-line">Бойцы выходят на арену...</div>
+          </div>
+          <div class="fight-controls">
+            <button id="btn-battle-speed" class="pill-btn compact-pill">⚡ 1× скорость</button>
+            <button id="btn-battle-pause" class="pill-btn compact-pill">⏸ Пауза</button>
+            <button id="btn-battle-skip" class="pill-btn compact-pill">⏭ К итогу</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase C: VICTORY / BREAKDOWN -->
+      <div id="battle-result-phase" class="battle-result-phase hidden">
+        <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+        <div class="result-card glass-panel">
+          <div class="result-crown" id="result-crown">👑</div>
+          <div class="result-kicker" id="result-kicker">ПОБЕДИТЕЛЬ</div>
+          <h2 class="result-winner-name" id="result-winner-name">Игрок 1</h2>
+          <p class="result-subtitle" id="result-subtitle">Нокаут в решающем ударе!</p>
+
+          <div class="result-score-bar">
+            <div class="rs-side p1">
+              <strong id="res-p1-name">Игрок 1</strong>
+              <span>Рейтинг: <b id="res-p1-rating">0</b> • HP: <b id="res-p1-hp">0</b></span>
+            </div>
+            <div class="rs-vs" id="res-rounds-score">4 : 2</div>
+            <div class="rs-side p2 align-right">
+              <strong id="res-p2-name">Игрок 2</strong>
+              <span>Рейтинг: <b id="res-p2-rating">0</b> • HP: <b id="res-p2-hp">0</b></span>
+            </div>
+          </div>
+
+          <div class="result-mvp-row">
+            <div class="mvp-card p1" id="res-p1-mvp"></div>
+            <div class="mvp-card p2" id="res-p2-mvp"></div>
+          </div>
+
+          <div class="breakdown-table" id="result-breakdown"></div>
+
+          <div class="result-actions">
+            <button id="btn-rematch" class="cta-btn cta-cyan">🔄 РЕВАНШ</button>
+            <button id="btn-result-home" class="cta-btn cta-magenta">🏠 НА ГЛАВНУЮ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Anime Filter Modal -->
+  <div id="modal-anime-filter" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h3>🎬 Выбор вселенных аниме</h3>
+        <button class="modal-close" data-close="modal-anime-filter">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <button id="btn-filter-all" class="pill-btn compact-pill">Выбрать все (30)</button>
+        <button id="btn-filter-shonen" class="pill-btn compact-pill">Только экшен</button>
+        <button id="btn-filter-clear" class="pill-btn compact-pill">Сбросить</button>
+        <span class="modal-meta" id="filter-selected-meta">Выбрано: 30 аниме</span>
+      </div>
+      <div class="anime-filter-grid" id="anime-filter-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-save-anime-filter" class="cta-btn cta-cyan compact">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character Catalog Modal -->
+  <div id="modal-catalog" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box modal-wide glass-panel">
+      <div class="modal-header">
+        <h3>📚 Каталог персонажей (<span id="catalog-count">367</span>)</h3>
+        <button class="modal-close" data-close="modal-catalog">✕</button>
+      </div>
+      <div class="catalog-toolbar">
+        <input id="catalog-search" type="text" placeholder="Поиск по имени (Годжо, L, Сайтама...)" />
+        <select id="catalog-anime-select">
+          <option value="all">Все аниме (30)</option>
+        </select>
+        <select id="catalog-sort-select">
+          <option value="overall">По общему рейтингу</option>
+          <option value="str">По Силе</option>
+          <option value="spd">По Скорости</option>
+          <option value="agi">По Ловкости</option>
+          <option value="abl">По Способности</option>
+          <option value="iq">По IQ</option>
+          <option value="sta">По Выносливости</option>
+        </select>
+      </div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h3>❓ Правила игры</h3>
+        <button class="modal-close" data-close="modal-rules">✕</button>
+      </div>
+      <div class="rules-content">
+        <div class="rule-item"><span>1</span><p><strong>6 таймов по 20 секунд.</strong> В каждом тайме крутится быстрая рулетка — обоим игрокам независимо выпадает случайный персонаж из 30 аниме.</p></div>
+        <div class="rule-item"><span>2</span><p><strong>Выбирай категорию с умом!</strong> Например, выпал <b>Сатору Годжо</b> — забирай <i>Способность</i> или <i>Силу</i>. Выпал <b>L</b> или <b>Сэнку</b> — смело ставь в <i>IQ</i>. Если время выйдет — слот заполнится случайно.</p></div>
+        <div class="rule-item"><span>3</span><p><strong>Синергия вселенной.</strong> Если собрать 2+ героев из одного аниме, твой боец получит бонус к ауре!</p></div>
+        <div class="rule-item"><span>4</span><p><strong>Зрелищный бой!</strong> После 6 таймов оба созданных бойца сталкиваются в 6 категориях (Скорость → Сила → Ловкость → IQ → Способность → Выносливость) и при необходимости в Финальном Овертайме. Козырь из слота <i>Способность</i> активирует уникальный эффект: барьер, крит, реген, блиц, контратаку, расчёт или второе дыхание!</p></div>
+        <div class="rule-item"><span>5</span><p><strong>Игра с другом по ссылке.</strong> Создай комнату, скопируй ссылку и отправь другу — таймер, рулетки и бой синхронизированы сервером.</p></div>
+      </div>
+      <div class="modal-footer">
+        <button class="cta-btn cta-cyan compact" data-close="modal-rules">Понятно, в бой!</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

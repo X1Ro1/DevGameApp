@@ -1,0 +1,242 @@
+[
+  {
+    "id": "naruto",
+    "ruTitle": "Наруто",
+    "enTitle": "Naruto: Shippuuden",
+    "searchTitles": ["Naruto: Shippuuden", "Naruto"],
+    "accent": "#ff7a18",
+    "short": "Наруто"
+  },
+  {
+    "id": "bleach",
+    "ruTitle": "Блич",
+    "enTitle": "Bleach",
+    "searchTitles": ["Bleach", "Bleach: Sennen Kessen-hen"],
+    "accent": "#00d4ff",
+    "short": "Блич"
+  },
+  {
+    "id": "jjk",
+    "ruTitle": "Магическая битва",
+    "enTitle": "Jujutsu Kaisen",
+    "searchTitles": ["Jujutsu Kaisen", "Jujutsu Kaisen 2nd Season", "Jujutsu Kaisen 0"],
+    "accent": "#9b5de5",
+    "short": "Магическая битва"
+  },
+  {
+    "id": "death_note",
+    "ruTitle": "Тетрадь смерти",
+    "enTitle": "Death Note",
+    "searchTitles": ["Death Note"],
+    "accent": "#c0392b",
+    "short": "Тетрадь смерти"
+  },
+  {
+    "id": "aot",
+    "ruTitle": "Атака Титанов",
+    "enTitle": "Shingeki no Kyojin",
+    "searchTitles": ["Shingeki no Kyojin", "Shingeki no Kyojin Season 3", "Shingeki no Kyojin: The Final Season"],
+    "accent": "#8d6e63",
+    "short": "Атака Титанов"
+  },
+  {
+    "id": "assassination_classroom",
+    "ruTitle": "Класс убийц",
+    "enTitle": "Ansatsu Kyoushitsu",
+    "searchTitles": ["Ansatsu Kyoushitsu", "Ansatsu Kyoushitsu 2nd Season"],
+    "accent": "#facc15",
+    "short": "Класс убийц"
+  },
+  {
+    "id": "cote",
+    "ruTitle": "Класс Превосходства",
+    "enTitle": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+    "searchTitles": ["Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season"],
+    "accent": "#e11d48",
+    "short": "Класс Превосходства"
+  },
+  {
+    "id": "opm",
+    "ruTitle": "Ванпанчмен",
+    "enTitle": "One Punch Man",
+    "searchTitles": ["One Punch Man", "One Punch Man 2"],
+    "accent": "#fbbf24",
+    "short": "Ванпанчмен"
+  },
+  {
+    "id": "mha",
+    "ruTitle": "Моя Геройская Академия",
+    "enTitle": "Boku no Hero Academia",
+    "searchTitles": ["Boku no Hero Academia", "Boku no Hero Academia 2", "Boku no Hero Academia 3", "Boku no Hero Academia 6"],
+    "accent": "#22c55e",
+    "short": "МГА"
+  },
+  {
+    "id": "rezero",
+    "ruTitle": "Резеро",
+    "enTitle": "Re:Zero kara Hajimeru Isekai Seikatsu",
+    "searchTitles": ["Re:Zero kara Hajimeru Isekai Seikatsu", "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season"],
+    "accent": "#60a5fa",
+    "short": "Re:Zero"
+  },
+  {
+    "id": "mushoku",
+    "ruTitle": "Реинкарнация Безработного",
+    "enTitle": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+    "searchTitles": ["Mushoku Tensei: Isekai Ittara Honki Dasu", "Mushoku Tensei: Isekai Ittara Honki Dasu Part 2", "Mushoku Tensei II: Isekai Ittara Honki Dasu"],
+    "accent": "#38bdf8",
+    "short": "Безработный"
+  },
+  {
+    "id": "hells_paradise",
+    "ruTitle": "Адский Рай",
+    "enTitle": "Jigokuraku",
+    "searchTitles": ["Jigokuraku"],
+    "accent": "#f43f5e",
+    "short": "Адский Рай"
+  },
+  {
+    "id": "oshi_no_ko",
+    "ruTitle": "Звездное Дитя",
+    "enTitle": "Oshi no Ko",
+    "searchTitles": ["Oshi no Ko", "Oshi no Ko 2nd Season"],
+    "accent": "#ec4899",
+    "short": "Звездное Дитя"
+  },
+  {
+    "id": "spy_family",
+    "ruTitle": "Семья Шпиона",
+    "enTitle": "SPY×FAMILY",
+    "searchTitles": ["SPY×FAMILY", "SPY x FAMILY Season 2"],
+    "accent": "#f97316",
+    "short": "Семья Шпиона"
+  },
+  {
+    "id": "grand_blue",
+    "ruTitle": "Необъятный океан",
+    "enTitle": "Grand Blue",
+    "searchTitles": ["Grand Blue"],
+    "accent": "#06b6d4",
+    "short": "Необъятный океан"
+  },
+  {
+    "id": "apothecary",
+    "ruTitle": "Монолог Фармацевта",
+    "enTitle": "Kusuriya no Hitorigoto",
+    "searchTitles": ["Kusuriya no Hitorigoto"],
+    "accent": "#10b981",
+    "short": "Фармацевт"
+  },
+  {
+    "id": "steins_gate",
+    "ruTitle": "Врата Штейна",
+    "enTitle": "Steins;Gate",
+    "searchTitles": ["Steins;Gate", "Steins;Gate 0"],
+    "accent": "#eab308",
+    "short": "Врата Штейна"
+  },
+  {
+    "id": "code_geass",
+    "ruTitle": "Код Гиас",
+    "enTitle": "Code Geass: Hangyaku no Lelouch",
+    "searchTitles": ["Code Geass: Hangyaku no Lelouch", "Code Geass: Hangyaku no Lelouch R2"],
+    "accent": "#a855f7",
+    "short": "Код Гиас"
+  },
+  {
+    "id": "overlord",
+    "ruTitle": "Оверлорд",
+    "enTitle": "Overlord",
+    "searchTitles": ["Overlord", "Overlord II", "Overlord III", "Overlord IV"],
+    "accent": "#d946ef",
+    "short": "Оверлорд"
+  },
+  {
+    "id": "solo_leveling",
+    "ruTitle": "Соло Левелинг",
+    "enTitle": "Ore dake Level Up na Ken",
+    "searchTitles": ["Ore dake Level Up na Ken", "Ore dake Level Up na Ken: Arise from the Shadow"],
+    "accent": "#6366f1",
+    "short": "Соло Левелинг"
+  },
+  {
+    "id": "dr_stone",
+    "ruTitle": "Доктор Стоун",
+    "enTitle": "Dr. STONE",
+    "searchTitles": ["Dr. STONE", "Dr. STONE: Stone Wars", "Dr. STONE: New World"],
+    "accent": "#84cc16",
+    "short": "Доктор Стоун"
+  },
+  {
+    "id": "slime",
+    "ruTitle": "О моем перерождении в слизь",
+    "enTitle": "Tensei shitara Slime Datta Ken",
+    "searchTitles": ["Tensei shitara Slime Datta Ken", "Tensei shitara Slime Datta Ken 2nd Season", "Tensei shitara Slime Datta Ken 3rd Season"],
+    "accent": "#0ea5e9",
+    "short": "Слизь"
+  },
+  {
+    "id": "demon_slayer",
+    "ruTitle": "Клинок Рассекающий Демонов",
+    "enTitle": "Kimetsu no Yaiba",
+    "searchTitles": ["Kimetsu no Yaiba", "Kimetsu no Yaiba: Yuukaku-hen", "Kimetsu no Yaiba: Katanakaji no Sato-hen", "Kimetsu no Yaiba: Hashira Geiko-hen"],
+    "accent": "#ef4444",
+    "short": "КРД"
+  },
+  {
+    "id": "soul_eater",
+    "ruTitle": "Соул Итер",
+    "enTitle": "Soul Eater",
+    "searchTitles": ["Soul Eater"],
+    "accent": "#f59e0b",
+    "short": "Соул Итер"
+  },
+  {
+    "id": "frieren",
+    "ruTitle": "Фрирен",
+    "enTitle": "Sousou no Frieren",
+    "searchTitles": ["Sousou no Frieren"],
+    "accent": "#93c5fd",
+    "short": "Фрирен"
+  },
+  {
+    "id": "hxh",
+    "ruTitle": "Хантер х Хантер",
+    "enTitle": "Hunter x Hunter (2011)",
+    "searchTitles": ["Hunter x Hunter (2011)"],
+    "accent": "#14b8a6",
+    "short": "HxH"
+  },
+  {
+    "id": "horimiya",
+    "ruTitle": "Хоримия",
+    "enTitle": "Horimiya",
+    "searchTitles": ["Horimiya", "Horimiya: Piece"],
+    "accent": "#fb7185",
+    "short": "Хоримия"
+  },
+  {
+    "id": "vinland_saga",
+    "ruTitle": "Сага о Винланде",
+    "enTitle": "Vinland Saga",
+    "searchTitles": ["Vinland Saga", "Vinland Saga Season 2"],
+    "accent": "#ca8a04",
+    "short": "Винланд"
+  },
+  {
+    "id": "tokyo_revengers",
+    "ruTitle": "Токийские Мстители",
+    "enTitle": "Tokyo Revengers",
+    "searchTitles": ["Tokyo Revengers", "Tokyo Revengers: Seiya Kessen-hen"],
+    "accent": "#e11d48",
+    "short": "Токийские Мстители"
+  },
+  {
+    "id": "evangelion",
+    "ruTitle": "Евангелион",
+    "enTitle": "Shin Seiki Evangelion",
+    "searchTitles": ["Shin Seiki Evangelion", "Shin Seiki Evangelion Movie: Air / Magokoro wo, Kimi ni", "Evangelion: 1.0 You Are (Not) Alone"],
+    "accent": "#a3e635",
+    "short": "Евангелион"
+  }
+]

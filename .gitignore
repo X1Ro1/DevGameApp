@@ -1,14 +1,7 @@
 node_modules/
-dist/
-
 .env
-.env.*
-*.local
-
 *.log
-npm-debug.log*
-
-.vscode/
-.idea/
+data/fetch_cache.json
+data/fetch_report.json
 .DS_Store
 Thumbs.db

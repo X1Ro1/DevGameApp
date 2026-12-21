@@ -1,0 +1,959 @@
+import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '/shared/battleEngine.js';
+import { sound } from './audio.js';
+import { BattleViewController } from './battleView.js';
+import { initCatalogModal } from './catalog.js';
+import { NetworkClient } from './network.js';
+import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
+
+const ACTION_ANIME_IDS = new Set([
+  'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',
+  'hells_paradise', 'overlord', 'solo_leveling', 'slime', 'demon_slayer',
+  'soul_eater', 'frieren', 'hxh', 'vinland_saga', 'tokyo_revengers', 'evangelion', 'code_geass'
+]);
+
+const TIMER_CIRCUMFERENCE = 2 * Math.PI * 34;
+
+const state = {
+  animeList: [],
+  characters: [],
+  lanUrls: [],
+  selectedAnimeIds: new Set(),
+  botDifficulty: 'tactic',
+  mode: null, // 'bot' | 'online'
+  screen: 'home',
+
+  // Bot game state
+  botGame: null,
+  timerInterval: null,
+  lastUrgentSec: -1,
+
+  // Online game state
+  onlineRoom: null,
+  onlineClockOffset: 0,
+  onlineLastSpinKey: '',
+  onlineRevealKey: '',
+  onlineBattleKey: ''
+};
+
+const net = new NetworkClient();
+const roulette = new RouletteSpinner(
+  document.getElementById('roulette-track'),
+  document.getElementById('roulette-viewport')
+);
+const battleView = new BattleViewController();
+
+// ---------- Ambient particles canvas ----------
+function startBgParticles() {
+  const canvas = document.getElementById('fx-bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let w = 0;
+  let h = 0;
+  const resize = () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const dots = Array.from({ length: 42 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 1.2 + Math.random() * 2.8,
+    vx: -0.25 + Math.random() * 0.5,
+    vy: -0.5 - Math.random() * 0.7,
+    alpha: 0.25 + Math.random() * 0.5,
+    color: ['#00e5ff', '#ff2e88', '#ffbe0b', '#fbcfe8'][Math.floor(Math.random() * 4)]
+  }));
+
+  const loop = () => {
+    ctx.clearRect(0, 0, w, h);
+    if (state.screen === 'home' || state.screen === 'lobby') {
+      for (const d of dots) {
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
+        if (d.x < -12) d.x = w + 12;
+        if (d.x > w + 12) d.x = -12;
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+// ---------- UI helpers ----------
+function showToast(msg, type = 'info') {
+  const wrap = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s ease';
+    setTimeout(() => el.remove(), 260);
+  }, 3000);
+}
+
+function spawnEmojiBurst(evt) {
+  const layer = document.getElementById('emoji-burst-layer');
+  const el = document.createElement('div');
+  el.className = 'floating-emoji';
+  const left = evt.seat === 1 ? 12 + Math.random() * 20 : 68 + Math.random() * 20;
+  el.style.left = `${left}%`;
+  el.textContent = evt.emoji;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 1900);
+}
+
+function showScreen(name) {
+  state.screen = name;
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function getPlayerName() {
+  const val = (document.getElementById('player-name-input').value || '').trim().slice(0, 20);
+  localStorage.setItem('animeBattleName', val);
+  return val || 'Игрок';
+}
+
+function getActivePool() {
+  if (state.selectedAnimeIds.size === 0 || state.selectedAnimeIds.size === state.animeList.length) {
+    return state.characters;
+  }
+  const filtered = state.characters.filter((c) => state.selectedAnimeIds.has(c.animeId));
+  return filtered.length >= 12 ? filtered : state.characters;
+}
+
+function updateFilterCounters() {
+  const txt = `${state.selectedAnimeIds.size} / ${state.animeList.length} аниме`;
+  document.getElementById('anime-filter-count').textContent = txt;
+  document.getElementById('lobby-anime-count').textContent = txt;
+  document.getElementById('filter-selected-meta').textContent = `Выбрано: ${state.selectedAnimeIds.size} аниме`;
+}
+
+function stopDraftTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  roulette.stop();
+}
+
+function updateTimerVisual(remainingSec, totalSec, captionText) {
+  const clamped = Math.max(0, remainingSec);
+  const ratio = totalSec > 0 ? Math.min(1, clamped / totalSec) : 0;
+  const circle = document.getElementById('timer-progress-circle');
+  circle.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+
+  const valEl = document.getElementById('draft-timer-value');
+  const displaySec = Math.ceil(clamped);
+  valEl.textContent = String(displaySec);
+  document.getElementById('draft-timer-caption').textContent = captionText;
+
+  const center = document.getElementById('timer-center');
+  center.classList.remove('warning', 'urgent');
+  if (captionText !== 'КРУТИМ РУЛЕТКУ...') {
+    if (displaySec <= 5 && displaySec > 0) {
+      center.classList.add('urgent');
+      if (state.lastUrgentSec !== displaySec) {
+        state.lastUrgentSec = displaySec;
+        sound.timerUrgent();
+      }
+    } else if (displaySec <= 10) {
+      center.classList.add('warning');
+    }
+  }
+}
+
+function showSpotlight(char, promptText) {
+  const card = document.getElementById('spotlight-card');
+  card.classList.remove('hidden');
+  const img = document.getElementById('spotlight-img');
+  img.src = charImgSrc(char);
+  img.alt = char.nameRu;
+  attachImgFallback(img, char);
+
+  const badge = document.getElementById('spotlight-anime');
+  badge.textContent = char.animeRu;
+  badge.style.borderColor = char.animeAccent || '#9b5de5';
+  badge.style.background = `${char.animeAccent || '#9b5de5'}33`;
+
+  document.getElementById('spotlight-name').textContent = char.nameRu;
+  document.getElementById('spotlight-en').textContent = char.nameEn;
+  document.getElementById('spotlight-ability-name').textContent = char.ability?.name || '—';
+  document.getElementById('spotlight-prompt').textContent = promptText;
+}
+
+function hideSpotlight() {
+  document.getElementById('spotlight-card').classList.add('hidden');
+}
+
+function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+
+  for (const cat of CATEGORIES) {
+    const ch = slots[cat.key];
+    const isInteractive = Boolean(onPick && canPickNow && !ch);
+    const el = document.createElement(onPick ? 'button' : 'div');
+    el.className = `slot-card ${ch ? 'filled' : ''} ${isInteractive ? 'selectable' : ''}`;
+    if (onPick) {
+      el.type = 'button';
+      el.disabled = !isInteractive;
+      if (isInteractive) {
+        el.addEventListener('click', () => onPick(cat.key));
+      }
+    }
+
+    const thumb = document.createElement('div');
+    thumb.className = 'slot-thumb';
+    if (ch) {
+      const img = document.createElement('img');
+      img.src = charImgSrc(ch);
+      img.alt = ch.nameRu;
+      attachImgFallback(img, ch);
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = cat.icon;
+      thumb.style.color = cat.color;
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'slot-meta';
+
+    const catRow = document.createElement('div');
+    catRow.className = 'slot-cat';
+    catRow.style.color = cat.color;
+    catRow.textContent = ch ? `${cat.icon} ${cat.label}` : cat.label;
+    meta.appendChild(catRow);
+
+    if (ch) {
+      const nm = document.createElement('div');
+      nm.className = 'slot-char-name';
+      nm.textContent = ch.nameRu;
+      const an = document.createElement('div');
+      an.className = 'slot-anime-mini';
+      an.textContent = ch.animeShort || ch.animeRu;
+      meta.append(nm, an);
+    } else if (isInteractive) {
+      const tag = document.createElement('div');
+      tag.className = 'slot-action-tag';
+      tag.textContent = '← Взять сюда';
+      meta.appendChild(tag);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'slot-anime-mini';
+      empty.textContent = 'Пусто';
+      meta.appendChild(empty);
+    }
+
+    el.append(thumb, meta);
+    grid.appendChild(el);
+  }
+}
+
+function showRoundReveal(roundNum, p1Who, p1Char, p1Cat, p2Who, p2Char, p2Cat, p1Auto = false, p2Auto = false) {
+  const ov = document.getElementById('round-reveal-overlay');
+  ov.classList.remove('hidden');
+  document.getElementById('reveal-title').textContent = `ИТОГИ ТАЙМА ${roundNum}`;
+
+  const i1 = document.getElementById('reveal-p1-img');
+  const i2 = document.getElementById('reveal-p2-img');
+  i1.src = charImgSrc(p1Char);
+  i2.src = charImgSrc(p2Char);
+  attachImgFallback(i1, p1Char);
+  attachImgFallback(i2, p2Char);
+
+  document.getElementById('reveal-p1-who').textContent = p1Who;
+  document.getElementById('reveal-p1-char').textContent = p1Char?.nameRu || '—';
+  document.getElementById('reveal-p1-cat').textContent =
+    `${CATEGORY_MAP[p1Cat]?.icon || ''} ${CATEGORY_MAP[p1Cat]?.label || p1Cat}${p1Auto ? ' (авто)' : ''}`;
+
+  document.getElementById('reveal-p2-who').textContent = p2Who;
+  document.getElementById('reveal-p2-char').textContent = p2Char?.nameRu || '—';
+  document.getElementById('reveal-p2-cat').textContent =
+    `${CATEGORY_MAP[p2Cat]?.icon || ''} ${CATEGORY_MAP[p2Cat]?.label || p2Cat}${p2Auto ? ' (авто)' : ''}`;
+}
+
+function hideRoundReveal() {
+  document.getElementById('round-reveal-overlay').classList.add('hidden');
+}
+
+// ==================== BOT MODE ====================
+function createEmptySlots() {
+  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null };
+}
+
+function rollBotPair(usedSet) {
+  const pool = getActivePool();
+  let avail = pool.filter((c) => !usedSet.has(c.id));
+  if (avail.length < 2) {
+    usedSet.clear();
+    avail = [...pool];
+  }
+  const c1 = avail.splice(Math.floor(Math.random() * avail.length), 1)[0];
+  const c2 = avail[Math.floor(Math.random() * avail.length)];
+  usedSet.add(c1.id);
+  usedSet.add(c2.id);
+  return [c1, c2];
+}
+
+function startBotMatch() {
+  sound.ensureContext();
+  net.disconnect();
+  battleView.destroy();
+  stopDraftTimer();
+  hideRoundReveal();
+
+  state.mode = 'bot';
+  const playerName = getPlayerName();
+  const diffLabel = state.botDifficulty === 'novice' ? 'Бот • Новичок' : state.botDifficulty === 'god' ? 'Бот • Отаку-Бог' : 'Бот • Тактик';
+
+  state.botGame = {
+    round: 0,
+    roundSeconds: 20,
+    playerName,
+    botName: diffLabel,
+    p1Slots: createEmptySlots(),
+    p2Slots: createEmptySlots(),
+    used: new Set(),
+    p1Current: null,
+    p2Current: null,
+    p1Picked: false,
+    p2Picked: false,
+    p1Cat: null,
+    p2Cat: null,
+    p1Auto: false,
+    roundFinishing: false,
+    spinning: false,
+    deadlineAt: 0,
+    botPickTimer: null
+  };
+
+  document.getElementById('draft-mode-chip').textContent = diffLabel;
+  document.getElementById('draft-emoji-bar').classList.add('hidden');
+  document.getElementById('draft-p1-name').textContent = playerName;
+  document.getElementById('draft-p2-name').textContent = diffLabel;
+  document.getElementById('draft-p2-badge').textContent = 'БОТ';
+
+  showScreen('draft');
+  nextBotRound();
+}
+
+async function nextBotRound() {
+  const g = state.botGame;
+  if (!g || state.mode !== 'bot') return;
+  stopDraftTimer();
+  hideRoundReveal();
+  hideSpotlight();
+
+  g.round += 1;
+  g.p1Picked = false;
+  g.p2Picked = false;
+  g.p1Cat = null;
+  g.p2Cat = null;
+  g.p1Auto = false;
+  g.roundFinishing = false;
+  g.spinning = true;
+  state.lastUrgentSec = -1;
+
+  const [c1, c2] = rollBotPair(g.used);
+  g.p1Current = c1;
+  g.p2Current = c2;
+
+  document.getElementById('draft-round-num').textContent = String(g.round);
+  document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
+  document.getElementById('roulette-status-badge').textContent = '⚡ БЫСТРАЯ РУЛЕТКА';
+  document.getElementById('draft-p1-state').className = 'board-state';
+  document.getElementById('draft-p1-state').textContent = 'Крутится...';
+  document.getElementById('draft-p2-state').className = 'board-state';
+  document.getElementById('draft-p2-state').textContent = 'Крутит рулетку...';
+  document.getElementById('roulette-viewport').classList.remove('hidden');
+
+  updateTimerVisual(g.roundSeconds, g.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
+  renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
+  renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null);
+
+  await roulette.spin(getActivePool(), c1, 2500);
+  if (!state.botGame || state.botGame !== g || state.mode !== 'bot') return;
+
+  g.spinning = false;
+  g.deadlineAt = Date.now() + g.roundSeconds * 1000;
+
+  document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
+  document.getElementById('roulette-status-badge').textContent = '✨ ВЫПАЛ ПЕРСОНАЖ';
+  document.getElementById('draft-p1-state').textContent = 'Выбирай категорию!';
+  document.getElementById('draft-p2-state').textContent = 'Думает...';
+
+  showSpotlight(c1, '👇 Выбери свободную категорию ниже! Статы раскроются в бою!');
+  renderSlotsGrid('p1-slots-grid', g.p1Slots, true, (catKey) => botHandlePlayerPick(catKey, false));
+
+  // Schedule bot decision realistically during the 20s window
+  const botDelay = 1200 + Math.floor(Math.random() * 2600);
+  g.botPickTimer = setTimeout(() => {
+    if (!state.botGame || state.botGame !== g || g.p2Picked) return;
+    const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
+    const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
+    g.p2Slots[pick] = g.p2Current;
+    g.p2Picked = true;
+    g.p2Cat = pick;
+    document.getElementById('draft-p2-state').className = 'board-state done';
+    document.getElementById('draft-p2-state').textContent = 'Выбрал! ✓';
+    if (g.p1Picked) finishBotRound();
+  }, botDelay);
+
+  // Live 20s countdown timer
+  state.timerInterval = setInterval(() => {
+    const rem = (g.deadlineAt - Date.now()) / 1000;
+    updateTimerVisual(rem, g.roundSeconds, g.p1Picked ? 'ЖДЁМ БОТА...' : 'ОСТАЛОСЬ ВРЕМЕНИ');
+    if (rem <= 0) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      if (!g.p1Picked) {
+        const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p1Slots[k]);
+        const rnd = open[Math.floor(Math.random() * open.length)];
+        showToast(`Время вышло! Автовыбор: ${CATEGORY_MAP[rnd].label}`, 'gold');
+        botHandlePlayerPick(rnd, true);
+      }
+      if (!g.p2Picked) {
+        const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
+        const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
+        g.p2Slots[pick] = g.p2Current;
+        g.p2Picked = true;
+        g.p2Cat = pick;
+      }
+      finishBotRound();
+    }
+  }, 100);
+}
+
+function botHandlePlayerPick(catKey, isAuto) {
+  const g = state.botGame;
+  if (!g || g.spinning || g.p1Picked || g.p1Slots[catKey]) return;
+  g.p1Slots[catKey] = g.p1Current;
+  g.p1Picked = true;
+  g.p1Cat = catKey;
+  g.p1Auto = Boolean(isAuto);
+  sound.pickLock();
+
+  document.getElementById('draft-p1-state').className = 'board-state done';
+  document.getElementById('draft-p1-state').textContent = `Взял: ${CATEGORY_MAP[catKey].label}${isAuto ? ' (авто)' : ''} ✓`;
+  renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
+
+  if (isAuto) return;
+
+  if (!g.p2Picked && g.botPickTimer) {
+    // Speed up bot slightly once human has picked
+    clearTimeout(g.botPickTimer);
+    g.botPickTimer = setTimeout(() => {
+      if (!state.botGame || state.botGame !== g || g.p2Picked) return;
+      const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
+      const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
+      g.p2Slots[pick] = g.p2Current;
+      g.p2Picked = true;
+      g.p2Cat = pick;
+      finishBotRound();
+    }, 420);
+  } else if (g.p2Picked) {
+    finishBotRound();
+  }
+}
+
+function finishBotRound() {
+  const g = state.botGame;
+  if (!g || g.roundFinishing) return;
+  g.roundFinishing = true;
+  stopDraftTimer();
+  if (g.botPickTimer) { clearTimeout(g.botPickTimer); g.botPickTimer = null; }
+
+  renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
+  renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null);
+  showRoundReveal(g.round, g.playerName, g.p1Current, g.p1Cat, g.botName, g.p2Current, g.p2Cat, g.p1Auto, false);
+
+  const isLast = g.round >= CATEGORIES.length;
+  setTimeout(() => {
+    if (!state.botGame || state.botGame !== g || state.mode !== 'bot') return;
+    hideRoundReveal();
+    if (isLast) {
+      const battle = simulateBattle(
+        { name: g.playerName, slots: g.p1Slots },
+        { name: g.botName, slots: g.p2Slots }
+      );
+      showScreen('battle');
+      battleView.present(battle, 1);
+    } else {
+      nextBotRound();
+    }
+  }, isLast ? 1600 : 1550);
+}
+
+// ==================== ONLINE MULTIPLAYER ====================
+function updateInviteUrl(code) {
+  const invite = `${window.location.origin}/?room=${code}`;
+  document.getElementById('invite-link-input').value = invite;
+
+  const hint = document.getElementById('lan-hint');
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    if (state.lanUrls?.length) {
+      hint.classList.remove('hidden');
+      hint.innerHTML = `💡 Для друга в той же Wi-Fi сети: <code>${state.lanUrls[0]}/?room=${code}</code>`;
+    } else {
+      hint.classList.remove('hidden');
+      hint.innerHTML = `💡 Можно открыть эту же ссылку во второй вкладке для теста 1 на 1!`;
+    }
+  } else {
+    hint.classList.add('hidden');
+  }
+}
+
+function handleOnlineState(room) {
+  state.onlineRoom = room;
+  if (typeof room.serverNow === 'number') {
+    state.onlineClockOffset = room.serverNow - Date.now();
+  }
+  const serverNow = () => Date.now() + state.onlineClockOffset;
+  const me = room.players.find((p) => p?.isYou) || room.players[0];
+  const opp = room.players.find((p) => p && !p.isYou) || null;
+  const mySeat = me?.seat || 1;
+  const isHost = mySeat === 1;
+
+  if (room.phase === 'lobby') {
+    stopDraftTimer();
+    battleView.destroy();
+    hideRoundReveal();
+    showScreen('lobby');
+
+    document.getElementById('lobby-room-code').textContent = room.code;
+    updateInviteUrl(room.code);
+
+    const p1 = room.players[0];
+    const p2 = room.players[1];
+    document.getElementById('lobby-p1-name').textContent = p1?.name || 'Ожидание...';
+    document.getElementById('lobby-p1-status').textContent = p1?.connected ? 'В сети ●' : 'Подключается...';
+    document.getElementById('lobby-p1-status').className = `seat-status ${p1?.connected ? 'online' : ''}`;
+
+    const p2Avatar = document.querySelector('#lobby-p2-slot .seat-avatar');
+    if (p2) {
+      document.getElementById('lobby-p2-name').textContent = p2.name;
+      document.getElementById('lobby-p2-status').textContent = p2.connected ? 'В сети ●' : 'Отключился';
+      document.getElementById('lobby-p2-status').className = `seat-status ${p2.connected ? 'online' : ''}`;
+      p2Avatar.textContent = '🔥';
+      p2Avatar.classList.remove('waiting');
+    } else {
+      document.getElementById('lobby-p2-name').textContent = 'Ждём друга...';
+      document.getElementById('lobby-p2-status').textContent = 'Передайте ссылку';
+      document.getElementById('lobby-p2-status').className = 'seat-status';
+      p2Avatar.textContent = '?';
+      p2Avatar.classList.add('waiting');
+    }
+
+    document.querySelectorAll('#lobby-time-pills .diff-pill').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.sec) === room.roundSeconds);
+      btn.disabled = !isHost;
+    });
+    document.getElementById('btn-lobby-anime-filter').disabled = !isHost;
+    document.getElementById('lobby-anime-count').textContent =
+      room.selectedAnimeIds?.length ? `${room.selectedAnimeIds.length} / ${state.animeList.length} аниме` : `${state.animeList.length} / ${state.animeList.length} аниме`;
+
+    const startBtn = document.getElementById('btn-start-multiplayer');
+    if (!p2) {
+      startBtn.disabled = true;
+      startBtn.textContent = 'ЖДЁМ ВТОРОГО ИГРОКА...';
+    } else if (!isHost) {
+      startBtn.disabled = true;
+      startBtn.textContent = 'ЖДЁМ СТАРТА ОТ ХОСТА...';
+    } else {
+      startBtn.disabled = false;
+      startBtn.textContent = 'НАЧАТЬ БОЙ 1 НА 1! ⚔️';
+    }
+    return;
+  }
+
+  if (room.phase === 'drafting' || room.phase === 'round_reveal') {
+    battleView.destroy();
+    showScreen('draft');
+    document.getElementById('draft-mode-chip').textContent = `КОМНАТА ${room.code}`;
+    document.getElementById('draft-emoji-bar').classList.remove('hidden');
+    document.getElementById('draft-round-num').textContent = String(room.round);
+    document.getElementById('draft-p1-name').textContent = me?.name || 'Вы';
+    document.getElementById('draft-p2-name').textContent = opp?.name || 'Друг';
+    document.getElementById('draft-p2-badge').textContent = 'ДРУГ';
+
+    const canPick = room.phase === 'drafting' && !me?.pickedCurrent && serverNow() >= room.spinEndsAt - 50;
+    const p1State = document.getElementById('draft-p1-state');
+    const p2State = document.getElementById('draft-p2-state');
+
+    if (me?.pickedCurrent) {
+      p1State.className = 'board-state done';
+      p1State.textContent = `Взял: ${CATEGORY_MAP[me.pickedCategory]?.label || ''} ✓`;
+    } else {
+      p1State.className = 'board-state';
+      p1State.textContent = canPick ? 'Выбирай категорию!' : 'Крутится...';
+    }
+
+    if (opp?.pickedCurrent) {
+      p2State.className = 'board-state done';
+      p2State.textContent = 'Выбрал! ✓';
+    } else {
+      p2State.className = 'board-state';
+      p2State.textContent = opp?.connected === false ? 'Переподключение...' : (canPick ? 'Думает...' : 'Крутит рулетку...');
+    }
+
+    renderSlotsGrid('p1-slots-grid', me?.slots || createEmptySlots(), canPick, (catKey) => {
+      sound.pickLock();
+      net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
+    });
+    renderSlotsGrid('p2-slots-grid', opp?.slots || createEmptySlots(), false, null);
+
+    // Handle roulette spin once per round
+    if (room.phase === 'drafting') {
+      hideRoundReveal();
+      const spinKey = `${room.code}_r${room.round}_${room.spinEndsAt}`;
+      if (state.onlineLastSpinKey !== spinKey && me?.currentChar) {
+        state.onlineLastSpinKey = spinKey;
+        state.lastUrgentSec = -1;
+        hideSpotlight();
+        stopDraftTimer();
+
+        document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
+        document.getElementById('roulette-status-badge').textContent = '⚡ БЫСТРАЯ РУЛЕТКА';
+        const dur = Math.max(800, room.spinEndsAt - serverNow());
+        updateTimerVisual(room.roundSeconds, room.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
+
+        const pool = room.selectedAnimeIds?.length
+          ? state.characters.filter((c) => room.selectedAnimeIds.includes(c.animeId))
+          : state.characters;
+        roulette.spin(pool.length >= 12 ? pool : state.characters, me.currentChar, dur).then(() => {
+          const liveRoom = state.onlineRoom;
+          if (!liveRoom || liveRoom.round !== room.round || liveRoom.phase !== 'drafting') return;
+          const liveMe = liveRoom.players.find((p) => p?.isYou);
+          document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
+          document.getElementById('roulette-status-badge').textContent = '✨ ВЫПАЛ ПЕРСОНАЖ';
+          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор зафиксирован — ждём соперника!' : '👇 Выбери свободную категорию ниже!');
+          renderSlotsGrid('p1-slots-grid', liveMe?.slots || createEmptySlots(), !liveMe?.pickedCurrent, (catKey) => {
+            sound.pickLock();
+            net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
+          });
+        });
+
+        state.timerInterval = setInterval(() => {
+          const r = state.onlineRoom;
+          if (!r || r.phase !== 'drafting') return;
+          const now = serverNow();
+          if (now < r.spinEndsAt) {
+            updateTimerVisual(r.roundSeconds, r.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
+          } else {
+            const rem = (r.deadlineAt - now) / 1000;
+            const myP = r.players.find((p) => p?.isYou);
+            updateTimerVisual(rem, r.roundSeconds, myP?.pickedCurrent ? 'ЖДЁМ ДРУГА...' : 'ОСТАЛОСЬ ВРЕМЕНИ');
+          }
+        }, 100);
+      } else if (serverNow() >= room.spinEndsAt && me?.currentChar) {
+        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор зафиксирован — ждём соперника!' : '👇 Выбери свободную категорию ниже!');
+      }
+    } else if (room.phase === 'round_reveal') {
+      stopDraftTimer();
+      const last = room.roundHistory?.[room.roundHistory.length - 1];
+      if (last) {
+        const myEntry = mySeat === 1 ? last.p1 : last.p2;
+        const oppEntry = mySeat === 1 ? last.p2 : last.p1;
+        showRoundReveal(
+          last.round,
+          me?.name || 'Вы', myEntry.char, myEntry.category,
+          opp?.name || 'Друг', oppEntry.char, oppEntry.category,
+          myEntry.autoPicked, oppEntry.autoPicked
+        );
+      }
+    }
+    return;
+  }
+
+  if (room.phase === 'battle' && room.battle) {
+    stopDraftTimer();
+    hideRoundReveal();
+    const bKey = `${room.code}_${room.battle.seed}`;
+    if (state.onlineBattleKey !== bKey) {
+      state.onlineBattleKey = bKey;
+      showScreen('battle');
+      battleView.present(room.battle, mySeat);
+    }
+
+    // Rematch vote button status
+    const rematchBtn = document.getElementById('btn-rematch');
+    const votes = room.rematchVotes || [false, false];
+    const count = (votes[0] ? 1 : 0) + (votes[1] ? 1 : 0);
+    if (votes[mySeat - 1]) {
+      rematchBtn.textContent = `⏳ ЖДЁМ ДРУГА (${count}/2)`;
+      rematchBtn.disabled = true;
+    } else {
+      rematchBtn.textContent = count > 0 ? `🔄 ПРИНЯТЬ РЕВАНШ (${count}/2)` : '🔄 РЕВАНШ';
+      rematchBtn.disabled = false;
+    }
+  }
+}
+
+// ==================== ANIME FILTER MODAL ====================
+function buildAnimeFilterModal() {
+  const grid = document.getElementById('anime-filter-grid');
+  const render = () => {
+    grid.innerHTML = '';
+    for (const a of state.animeList) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `anime-chip-toggle ${state.selectedAnimeIds.has(a.id) ? 'active' : ''}`;
+      btn.innerHTML = `<span>${a.ruTitle}</span><span class="dot" style="background:${a.accent}"></span>`;
+      btn.addEventListener('click', () => {
+        if (state.selectedAnimeIds.has(a.id)) {
+          state.selectedAnimeIds.delete(a.id);
+        } else {
+          state.selectedAnimeIds.add(a.id);
+        }
+        render();
+        updateFilterCounters();
+      });
+      grid.appendChild(btn);
+    }
+    updateFilterCounters();
+  };
+
+  document.getElementById('btn-filter-all').addEventListener('click', () => {
+    state.selectedAnimeIds = new Set(state.animeList.map((a) => a.id));
+    render();
+  });
+
+  document.getElementById('btn-filter-shonen').addEventListener('click', () => {
+    state.selectedAnimeIds = new Set(state.animeList.filter((a) => ACTION_ANIME_IDS.has(a.id)).map((a) => a.id));
+    render();
+  });
+
+  document.getElementById('btn-filter-clear').addEventListener('click', () => {
+    state.selectedAnimeIds.clear();
+    render();
+  });
+
+  document.getElementById('btn-save-anime-filter').addEventListener('click', () => {
+    if (state.selectedAnimeIds.size === 0) {
+      state.selectedAnimeIds = new Set(state.animeList.map((a) => a.id));
+      render();
+      showToast('Выбраны все 30 аниме (нужно хотя бы 12 персонажей)', 'gold');
+    }
+    document.getElementById('modal-anime-filter').classList.add('hidden');
+    if (state.mode === 'online' && state.onlineRoom?.phase === 'lobby' && net.seat === 1) {
+      net.updateSettings({ selectedAnimeIds: [...state.selectedAnimeIds] }).catch((e) => showToast(e.message, 'error'));
+    }
+  });
+
+  render();
+}
+
+function goHome() {
+  stopDraftTimer();
+  battleView.destroy();
+  hideRoundReveal();
+  hideSpotlight();
+  net.disconnect();
+  state.botGame = null;
+  state.onlineRoom = null;
+  state.mode = null;
+  state.onlineLastSpinKey = '';
+  state.onlineBattleKey = '';
+
+  const rematchBtn = document.getElementById('btn-rematch');
+  rematchBtn.textContent = '🔄 РЕВАНШ';
+  rematchBtn.disabled = false;
+
+  if (window.location.search.includes('room=')) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  showScreen('home');
+}
+
+// ==================== BOOT ====================
+async function init() {
+  startBgParticles();
+
+  const savedName = localStorage.getItem('animeBattleName') || '';
+  document.getElementById('player-name-input').value = savedName;
+  document.getElementById('mute-icon').textContent = sound.muted ? '🔇' : '🔊';
+
+  const resp = await fetch('/api/bootstrap');
+  const data = await resp.json();
+  state.animeList = data.anime;
+  state.characters = data.characters;
+  state.lanUrls = data.lanUrls || [];
+  state.selectedAnimeIds = new Set(data.anime.map((a) => a.id));
+
+  document.getElementById('hero-meta-text').textContent =
+    `${data.anime.length} аниме • ${data.characters.length} героев • 1 на 1 • 20 сек/тайм`;
+
+  buildAnimeFilterModal();
+  initCatalogModal(data.anime, data.characters);
+
+  // Network callbacks
+  net.onState = (room) => handleOnlineState(room);
+  net.onEmoji = (evt) => spawnEmojiBurst(evt);
+  net.onError = () => {};
+
+  // Topbar controls
+  document.getElementById('btn-mute').addEventListener('click', () => {
+    const muted = sound.toggleMute();
+    document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+  });
+  document.getElementById('btn-brand-home').addEventListener('click', () => goHome());
+  document.getElementById('btn-open-catalog').addEventListener('click', () => {
+    document.getElementById('modal-catalog').classList.remove('hidden');
+  });
+  document.getElementById('btn-open-rules').addEventListener('click', () => {
+    document.getElementById('modal-rules').classList.remove('hidden');
+  });
+  document.getElementById('btn-anime-filter').addEventListener('click', () => {
+    document.getElementById('modal-anime-filter').classList.remove('hidden');
+  });
+  document.getElementById('btn-lobby-anime-filter').addEventListener('click', () => {
+    document.getElementById('modal-anime-filter').classList.remove('hidden');
+  });
+
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close)?.classList.add('hidden');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    bd.addEventListener('click', () => bd.parentElement?.classList.add('hidden'));
+  });
+
+  // Home difficulty pills
+  document.querySelectorAll('#bot-difficulty-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#bot-difficulty-pills .diff-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.botDifficulty = btn.dataset.diff;
+    });
+  });
+
+  // Play vs Bot
+  document.getElementById('btn-play-bot').addEventListener('click', startBotMatch);
+
+  // Create online room
+  document.getElementById('btn-create-room').addEventListener('click', async () => {
+    sound.ensureContext();
+    try {
+      state.mode = 'online';
+      state.onlineLastSpinKey = '';
+      state.onlineBattleKey = '';
+      const ids = state.selectedAnimeIds.size === state.animeList.length ? [] : [...state.selectedAnimeIds];
+      const res = await net.createRoom(getPlayerName(), 20, ids);
+      window.history.replaceState({}, '', `/?room=${res.code}`);
+      handleOnlineState(res.state);
+      showToast(`Комната ${res.code} создана! Отправь ссылку другу`, 'gold');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Join online room
+  const joinByCode = async (rawCode) => {
+    const code = (rawCode || '').trim().toUpperCase();
+    if (code.length < 4) {
+      showToast('Введите код комнаты', 'error');
+      return;
+    }
+    sound.ensureContext();
+    try {
+      state.mode = 'online';
+      state.onlineLastSpinKey = '';
+      state.onlineBattleKey = '';
+      const res = await net.joinRoom(code, getPlayerName());
+      window.history.replaceState({}, '', `/?room=${res.code}`);
+      handleOnlineState(res.state);
+      showToast(`Вы подключились к комнате ${res.code}!`, 'gold');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  document.getElementById('btn-join-room').addEventListener('click', () => {
+    joinByCode(document.getElementById('join-code-input').value);
+  });
+  document.getElementById('join-code-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') joinByCode(e.currentTarget.value);
+  });
+
+  // Lobby actions
+  document.getElementById('btn-leave-lobby').addEventListener('click', goHome);
+  document.getElementById('btn-quit-draft').addEventListener('click', goHome);
+  document.getElementById('btn-result-home').addEventListener('click', goHome);
+
+  document.getElementById('btn-copy-link').addEventListener('click', async () => {
+    const link = document.getElementById('invite-link-input').value;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('Ссылка скопирована! Отправь её другу 🔗', 'gold');
+    } catch {
+      document.getElementById('invite-link-input').select();
+      document.execCommand('copy');
+      showToast('Ссылка скопирована!', 'gold');
+    }
+  });
+
+  document.querySelectorAll('#lobby-time-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.mode === 'online' && net.seat === 1) {
+        net.updateSettings({ roundSeconds: Number(btn.dataset.sec) }).catch((e) => showToast(e.message, 'error'));
+      }
+    });
+  });
+
+  document.getElementById('btn-start-multiplayer').addEventListener('click', () => {
+    net.startMatch().catch((e) => showToast(e.message, 'error'));
+  });
+
+  document.querySelectorAll('#draft-emoji-bar button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      net.sendEmoji(btn.dataset.emoji).catch(() => {});
+    });
+  });
+
+  document.getElementById('btn-rematch').addEventListener('click', () => {
+    if (state.mode === 'bot') {
+      startBotMatch();
+    } else if (state.mode === 'online') {
+      net.requestRematch().catch((e) => showToast(e.message, 'error'));
+    }
+  });
+
+  // Auto-join via ?room=CODE URL!
+  const urlParams = new URLSearchParams(window.location.search);
+  const roomParam = urlParams.get('room');
+  if (roomParam) {
+    document.getElementById('join-code-input').value = roomParam.toUpperCase();
+    try {
+      const info = await net.getRoomInfo(roomParam);
+      if (info && !info.full) {
+        showToast(`Найдена комната ${info.code} (хост: ${info.hostName}). Подключаемся...`, 'gold');
+        await joinByCode(info.code);
+      } else if (info?.full) {
+        // Attempt reconnect if this tab had a session token
+        const saved = net.loadSession(roomParam);
+        if (saved) await joinByCode(info.code);
+        else showToast('В этой комнате уже 2 игрока', 'error');
+      }
+    } catch {
+      showToast(`Комната ${roomParam.toUpperCase()} не найдена`, 'error');
+    }
+  }
+}
+
+init().catch((err) => {
+  console.error(err);
+  showToast('Ошибка загрузки данных игры', 'error');
+});

@@ -1,0 +1,2496 @@
+[
+  {
+    "id": "senku_ishigami",
+    "animeId": "dr_stone",
+    "nameRu": "Сэнку Исигами",
+    "nameEn": "Senkuu Ishigami",
+    "aliases": [
+      "Senku Ishigami"
+    ],
+    "stats": {
+      "str": 22,
+      "spd": 38,
+      "agi": 42,
+      "abl": 76,
+      "iq": 100,
+      "sta": 66
+    },
+    "ability": {
+      "name": "10 миллиардов процентов науки!",
+      "type": "mind",
+      "desc": "Изобретает противоядие, пушку или контр-гаджет прямо в бою"
+    }
+  },
+  {
+    "id": "tsukasa_shishio",
+    "animeId": "dr_stone",
+    "nameRu": "Цукаса Сисио",
+    "nameEn": "Tsukasa Shishiou",
+    "aliases": [
+      "Tsukasa Shishio"
+    ],
+    "stats": {
+      "str": 88,
+      "spd": 84,
+      "agi": 84,
+      "abl": 66,
+      "iq": 84,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Сильнейший примат",
+      "type": "crit",
+      "desc": "Валит льва голыми руками и ломает копья"
+    }
+  },
+  {
+    "id": "kohaku_ds",
+    "animeId": "dr_stone",
+    "nameRu": "Кохаку",
+    "nameEn": "Kohaku",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 84,
+      "agi": 88,
+      "abl": 64,
+      "iq": 68,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Инстинкт гориллы-львицы",
+      "type": "blitz",
+      "desc": "Дикая скорость, зрение 11/10 и парные кинжалы"
+    }
+  },
+  {
+    "id": "taiju_oki",
+    "animeId": "dr_stone",
+    "nameRu": "Тайдзю Оки",
+    "nameEn": "Taiju Ooki",
+    "aliases": [
+      "Taiju Oki"
+    ],
+    "stats": {
+      "str": 78,
+      "spd": 60,
+      "agi": 50,
+      "abl": 36,
+      "iq": 44,
+      "sta": 97
+    },
+    "ability": {
+      "name": "Бесконечный мотор выносливости",
+      "type": "will",
+      "desc": "Не падает от ударов и может бежать сутки напролёт"
+    }
+  },
+  {
+    "id": "gen_asagiri",
+    "animeId": "dr_stone",
+    "nameRu": "Гэн Асагири",
+    "nameEn": "Gen Asagiri",
+    "aliases": [],
+    "stats": {
+      "str": 28,
+      "spd": 48,
+      "agi": 58,
+      "abl": 60,
+      "iq": 92,
+      "sta": 58
+    },
+    "ability": {
+      "name": "Менталист: Иллюзия слов",
+      "type": "mind",
+      "desc": "Переворачивает ход битвы одной блестящей ложью"
+    }
+  },
+  {
+    "id": "chrome_ds",
+    "animeId": "dr_stone",
+    "nameRu": "Хром",
+    "nameEn": "Chrome",
+    "aliases": [],
+    "stats": {
+      "str": 44,
+      "spd": 54,
+      "agi": 56,
+      "abl": 52,
+      "iq": 86,
+      "sta": 66
+    },
+    "ability": {
+      "name": "«ЭТО ЖЕ БЕЗУМИЕ!» (Идея)",
+      "type": "counter",
+      "desc": "Смекалка находит нестандартный выход из ловушки"
+    }
+  },
+  {
+    "id": "hyoga_ds",
+    "animeId": "dr_stone",
+    "nameRu": "Хёга",
+    "nameEn": "Hyouga",
+    "aliases": [
+      "Hyoga"
+    ],
+    "stats": {
+      "str": 78,
+      "spd": 82,
+      "agi": 86,
+      "abl": 68,
+      "iq": 86,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Техника колющего копья",
+      "type": "counter",
+      "desc": "Уникальный захват и молниеносная контратака"
+    }
+  },
+  {
+    "id": "ryusui_nanami",
+    "animeId": "dr_stone",
+    "nameRu": "Рюсуй Нанами",
+    "nameEn": "Ryuusui Nanami",
+    "aliases": [
+      "Ryusui Nanami"
+    ],
+    "stats": {
+      "str": 58,
+      "spd": 64,
+      "agi": 68,
+      "abl": 56,
+      "iq": 88,
+      "sta": 76
+    },
+    "ability": {
+      "name": "«ХА! Я ХОЧУ ВСЁ!»",
+      "type": "buff",
+      "desc": "Капитанская харизма и чтение ветра на миллион"
+    }
+  },
+  {
+    "id": "kaseki",
+    "animeId": "dr_stone",
+    "nameRu": "Касэки",
+    "nameEn": "Kaseki",
+    "aliases": [],
+    "stats": {
+      "str": 62,
+      "spd": 44,
+      "agi": 48,
+      "abl": 58,
+      "iq": 82,
+      "sta": 74
+    },
+    "ability": {
+      "name": "Мастер, рвущий рубаху",
+      "type": "shield",
+      "desc": "Старый ремесленник создаёт прочнейшую броню"
+    }
+  },
+  {
+    "id": "ukyo_saionji",
+    "animeId": "dr_stone",
+    "nameRu": "Укё Сайондзи",
+    "nameEn": "Ukyou Saionji",
+    "aliases": [
+      "Ukyo Saionji"
+    ],
+    "stats": {
+      "str": 54,
+      "spd": 70,
+      "agi": 78,
+      "abl": 56,
+      "iq": 86,
+      "sta": 74
+    },
+    "ability": {
+      "name": "Сверхслух и стрела без промаха",
+      "type": "crit",
+      "desc": "Слышит шёпот врага за километр и бьёт первым"
+    }
+  },
+  {
+    "id": "suika_ds",
+    "animeId": "dr_stone",
+    "nameRu": "Суйка",
+    "nameEn": "Suika",
+    "aliases": [],
+    "stats": {
+      "str": 24,
+      "spd": 62,
+      "agi": 72,
+      "abl": 44,
+      "iq": 74,
+      "sta": 70
+    },
+    "ability": {
+      "name": "Незаметная арбузная разведка",
+      "type": "shield",
+      "desc": "Скрывается под коркой и вскрывает секреты"
+    }
+  },
+  {
+    "id": "stanley_snyder",
+    "animeId": "dr_stone",
+    "nameRu": "Стэнли Снайдер",
+    "nameEn": "Stanley Snyder",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 80,
+      "agi": 84,
+      "abl": 72,
+      "iq": 88,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Хладнокровный снайпер",
+      "type": "crit",
+      "desc": "Мгновенно просчитывает выстрел через дым и ветер"
+    }
+  },
+  {
+    "id": "rimuru_tempest",
+    "animeId": "slime",
+    "nameRu": "Римуру Темпест",
+    "nameEn": "Rimuru Tempest",
+    "aliases": [],
+    "stats": {
+      "str": 94,
+      "spd": 94,
+      "agi": 92,
+      "abl": 100,
+      "iq": 96,
+      "sta": 98
+    },
+    "ability": {
+      "name": "Рафаэль + Вельзевул",
+      "type": "drain",
+      "desc": "Поглощает атаку врага и мгновенно выстраивает контру"
+    }
+  },
+  {
+    "id": "milim_nava",
+    "animeId": "slime",
+    "nameRu": "Милим Нава",
+    "nameEn": "Milim Nava",
+    "aliases": [],
+    "stats": {
+      "str": 98,
+      "spd": 95,
+      "agi": 90,
+      "abl": 98,
+      "iq": 62,
+      "sta": 98
+    },
+    "ability": {
+      "name": "Драго Нова (Ярость Дракона)",
+      "type": "burst",
+      "desc": "Звёздный взрыв бесконечного запаса магикул"
+    }
+  },
+  {
+    "id": "benimaru_slime",
+    "animeId": "slime",
+    "nameRu": "Бэнимару",
+    "nameEn": "Benimaru",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 89,
+      "agi": 86,
+      "abl": 91,
+      "iq": 84,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Чёрное пламя Аматэрасу",
+      "type": "burst",
+      "desc": "Удар огненного генерала, выжигающий армию"
+    }
+  },
+  {
+    "id": "diablo_slime",
+    "animeId": "slime",
+    "nameRu": "Дьябло",
+    "nameEn": "Diablo",
+    "aliases": [
+      "Noir"
+    ],
+    "stats": {
+      "str": 91,
+      "spd": 93,
+      "agi": 94,
+      "abl": 96,
+      "iq": 94,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Мир Искушения первородного",
+      "type": "hax",
+      "desc": "Переписывает реальность и мгновенно воскресает"
+    }
+  },
+  {
+    "id": "shion_slime",
+    "animeId": "slime",
+    "nameRu": "Шион",
+    "nameEn": "Shion",
+    "aliases": [],
+    "stats": {
+      "str": 92,
+      "spd": 82,
+      "agi": 78,
+      "abl": 90,
+      "iq": 48,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Мастер-повар (Правка причины)",
+      "type": "hax",
+      "desc": "Гарантирует желаемый результат одним взмахом Геркулеса"
+    }
+  },
+  {
+    "id": "veldora_tempest",
+    "animeId": "slime",
+    "nameRu": "Вельдора Темпест",
+    "nameEn": "Veldora Tempest",
+    "aliases": [],
+    "stats": {
+      "str": 96,
+      "spd": 88,
+      "agi": 80,
+      "abl": 95,
+      "iq": 70,
+      "sta": 97
+    },
+    "ability": {
+      "name": "Фауст и Камехамеха шторма",
+      "type": "regen",
+      "desc": "Бессмертный Истинный Дракон с магией вероятностей"
+    }
+  },
+  {
+    "id": "souei_slime",
+    "animeId": "slime",
+    "nameRu": "Соэй",
+    "nameEn": "Souei",
+    "aliases": [],
+    "stats": {
+      "str": 80,
+      "spd": 91,
+      "agi": 94,
+      "abl": 85,
+      "iq": 88,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Нити Тёмной Тени",
+      "type": "blitz",
+      "desc": "Бесшумно связывает и обезглавливает десятком клонов"
+    }
+  },
+  {
+    "id": "shuna_slime",
+    "animeId": "slime",
+    "nameRu": "Шуна",
+    "nameEn": "Shuna",
+    "aliases": [],
+    "stats": {
+      "str": 46,
+      "spd": 66,
+      "agi": 70,
+      "abl": 84,
+      "iq": 88,
+      "sta": 74
+    },
+    "ability": {
+      "name": "Распад и святое очищение",
+      "type": "regen",
+      "desc": "Снимает чары и обращает тьму в свет"
+    }
+  },
+  {
+    "id": "gobta",
+    "animeId": "slime",
+    "nameRu": "Гобта",
+    "nameEn": "Gobta",
+    "aliases": [],
+    "stats": {
+      "str": 52,
+      "spd": 66,
+      "agi": 72,
+      "abl": 68,
+      "iq": 46,
+      "sta": 74
+    },
+    "ability": {
+      "name": "Слияние с Рангой",
+      "type": "counter",
+      "desc": "Гений абсурдной удачи побеждает сильнее себя"
+    }
+  },
+  {
+    "id": "ranga_slime",
+    "animeId": "slime",
+    "nameRu": "Ранга",
+    "nameEn": "Ranga",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 86,
+      "abl": 84,
+      "iq": 68,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Смертельный Торнадо Звезды",
+      "type": "blitz",
+      "desc": "Ураган чёрных молний из тени хозяина"
+    }
+  },
+  {
+    "id": "hakurou_slime",
+    "animeId": "slime",
+    "nameRu": "Хакуро",
+    "nameEn": "Hakurou",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 88,
+      "agi": 92,
+      "abl": 80,
+      "iq": 86,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Небесный Око Разреза",
+      "type": "crit",
+      "desc": "Предвидит движение за секунду и рубит без звука"
+    }
+  },
+  {
+    "id": "guy_crimson",
+    "animeId": "slime",
+    "nameRu": "Гай Кримзон",
+    "nameEn": "Guy Crimson",
+    "aliases": [],
+    "stats": {
+      "str": 95,
+      "spd": 95,
+      "agi": 94,
+      "abl": 98,
+      "iq": 92,
+      "sta": 96
+    },
+    "ability": {
+      "name": "Люцифер (Властелин Гордыни)",
+      "type": "counter",
+      "desc": "Копирует любое умение, которое увидел хоть раз"
+    }
+  },
+  {
+    "id": "tanjiro_kamado",
+    "animeId": "demon_slayer",
+    "nameRu": "Тандзиро Камадо",
+    "nameEn": "Tanjirou Kamado",
+    "aliases": [
+      "Tanjiro Kamado"
+    ],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 88,
+      "abl": 90,
+      "iq": 80,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Танец Бога Огня (Дыхание Солнца)",
+      "type": "will",
+      "desc": "Преодолевает боль и связывает 13 форм в одно кольцо"
+    }
+  },
+  {
+    "id": "nezuko_kamado",
+    "animeId": "demon_slayer",
+    "nameRu": "Незуко Камадо",
+    "nameEn": "Nezuko Kamado",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 86,
+      "agi": 85,
+      "abl": 86,
+      "iq": 52,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Взрывная Кровь",
+      "type": "regen",
+      "desc": "Розовое пламя сжигает демонов и лечит раны"
+    }
+  },
+  {
+    "id": "zenitsu_agatsuma",
+    "animeId": "demon_slayer",
+    "nameRu": "Зеницу Агацума",
+    "nameEn": "Zenitsu Agatsuma",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 94,
+      "agi": 88,
+      "abl": 84,
+      "iq": 54,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Дыхание Грома: Седьмая форма",
+      "type": "blitz",
+      "desc": "Вспышка золотого дракона быстрее звука"
+    }
+  },
+  {
+    "id": "inosuke_hashibira",
+    "animeId": "demon_slayer",
+    "nameRu": "Иноске Хашибира",
+    "nameEn": "Inosuke Hashibira",
+    "aliases": [],
+    "stats": {
+      "str": 82,
+      "spd": 84,
+      "agi": 90,
+      "abl": 78,
+      "iq": 50,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Дыхание Зверя и вывих суставов",
+      "type": "counter",
+      "desc": "Непредсказуемая акробатика и двойные зазубренные клинки"
+    }
+  },
+  {
+    "id": "giyu_tomioka",
+    "animeId": "demon_slayer",
+    "nameRu": "Гию Томиока",
+    "nameEn": "Giyuu Tomioka",
+    "aliases": [
+      "Giyu Tomioka"
+    ],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 89,
+      "abl": 86,
+      "iq": 80,
+      "sta": 88
+    },
+    "ability": {
+      "name": "11-я форма: Штиль",
+      "type": "shield",
+      "desc": "Мгновенно гасит любую атаку в мёртвой тишине"
+    }
+  },
+  {
+    "id": "kyojuro_rengoku",
+    "animeId": "demon_slayer",
+    "nameRu": "Кёджуро Рэнгоку",
+    "nameEn": "Kyoujurou Rengoku",
+    "aliases": [
+      "Kyojuro Rengoku"
+    ],
+    "stats": {
+      "str": 88,
+      "spd": 89,
+      "agi": 86,
+      "abl": 88,
+      "iq": 78,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Девятая форма: Рэнгоку!",
+      "type": "burst",
+      "desc": "Зажги своё сердце — огненный дракон пронзает арену"
+    }
+  },
+  {
+    "id": "tengen_uzui",
+    "animeId": "demon_slayer",
+    "nameRu": "Тэнгэн Узуй",
+    "nameEn": "Tengen Uzui",
+    "aliases": [],
+    "stats": {
+      "str": 86,
+      "spd": 91,
+      "agi": 90,
+      "abl": 84,
+      "iq": 82,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Музыкальная партитура",
+      "type": "counter",
+      "desc": "Разбирает ритм боя в мелодию и громит врага ярко!"
+    }
+  },
+  {
+    "id": "shinobu_kocho",
+    "animeId": "demon_slayer",
+    "nameRu": "Синобу Кочо",
+    "nameEn": "Shinobu Kochou",
+    "aliases": [
+      "Shinobu Kocho"
+    ],
+    "stats": {
+      "str": 52,
+      "spd": 90,
+      "agi": 94,
+      "abl": 82,
+      "iq": 92,
+      "sta": 72
+    },
+    "ability": {
+      "name": "Дыхание Насекомого: Укус глицинии",
+      "type": "crit",
+      "desc": "Смертельный яд через невидимый укол клинка"
+    }
+  },
+  {
+    "id": "muichiro_tokito",
+    "animeId": "demon_slayer",
+    "nameRu": "Муичиро Токито",
+    "nameEn": "Muichirou Tokitou",
+    "aliases": [
+      "Muichiro Tokito"
+    ],
+    "stats": {
+      "str": 80,
+      "spd": 91,
+      "agi": 93,
+      "abl": 88,
+      "iq": 84,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Седьмая форма: Туман",
+      "type": "blitz",
+      "desc": "Мгновенно исчезает и обезглавливает врага в дымке"
+    }
+  },
+  {
+    "id": "gyomei_himejima",
+    "animeId": "demon_slayer",
+    "nameRu": "Гёмэй Химэдзима",
+    "nameEn": "Gyoumei Himejima",
+    "aliases": [
+      "Gyomei Himejima"
+    ],
+    "stats": {
+      "str": 94,
+      "spd": 88,
+      "agi": 84,
+      "abl": 92,
+      "iq": 84,
+      "sta": 95
+    },
+    "ability": {
+      "name": "Дыхание Камня: Столп",
+      "type": "shield",
+      "desc": "Сильнейший охотник с цепом и стальным топором"
+    }
+  },
+  {
+    "id": "sanemi_shinazugawa",
+    "animeId": "demon_slayer",
+    "nameRu": "Санэми Синазугава",
+    "nameEn": "Sanemi Shinazugawa",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 90,
+      "agi": 89,
+      "abl": 88,
+      "iq": 74,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Дыхание Ветра: Тайфун",
+      "type": "burst",
+      "desc": "Кровь марэчи пьянит врага, пока ураган рвёт броню"
+    }
+  },
+  {
+    "id": "muzan_kibutsuji",
+    "animeId": "demon_slayer",
+    "nameRu": "Мудзан Кибуцудзи",
+    "nameEn": "Muzan Kibutsuji",
+    "aliases": [],
+    "stats": {
+      "str": 93,
+      "spd": 94,
+      "agi": 92,
+      "abl": 96,
+      "iq": 86,
+      "sta": 98
+    },
+    "ability": {
+      "name": "Бичи крови и мгновенная регенерация",
+      "type": "regen",
+      "desc": "Пять сердец, семь мозгов и смертельная кровь"
+    }
+  },
+  {
+    "id": "akaza",
+    "animeId": "demon_slayer",
+    "nameRu": "Аказа",
+    "nameEn": "Akaza",
+    "aliases": [],
+    "stats": {
+      "str": 92,
+      "spd": 92,
+      "agi": 92,
+      "abl": 90,
+      "iq": 78,
+      "sta": 95
+    },
+    "ability": {
+      "name": "Игла Компаса (Разрушительная Смерть)",
+      "type": "counter",
+      "desc": "Считывает боевой дух и бьёт точно в атаку врага"
+    }
+  },
+  {
+    "id": "kokushibo",
+    "animeId": "demon_slayer",
+    "nameRu": "Кокусибо",
+    "nameEn": "Kokushibou",
+    "aliases": [
+      "Kokushibo"
+    ],
+    "stats": {
+      "str": 93,
+      "spd": 94,
+      "agi": 92,
+      "abl": 95,
+      "iq": 88,
+      "sta": 96
+    },
+    "ability": {
+      "name": "Дыхание Луны: 16 форм",
+      "type": "crit",
+      "desc": "Шквал лунных полумесяцев, разрезающих пространство"
+    }
+  },
+  {
+    "id": "yoriichi_tsugikuni",
+    "animeId": "demon_slayer",
+    "nameRu": "Ёриичи Цугикуни",
+    "nameEn": "Yoriichi Tsugikuni",
+    "aliases": [],
+    "stats": {
+      "str": 96,
+      "spd": 97,
+      "agi": 96,
+      "abl": 98,
+      "iq": 88,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Истинное Дыхание Солнца",
+      "type": "blitz",
+      "desc": "Легендарные 1500 ударов за мгновение"
+    }
+  },
+  {
+    "id": "maka_albarn",
+    "animeId": "soul_eater",
+    "nameRu": "Мака Албарн",
+    "nameEn": "Maka Albarn",
+    "aliases": [],
+    "stats": {
+      "str": 74,
+      "spd": 80,
+      "agi": 84,
+      "abl": 84,
+      "iq": 86,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Охотник на Демонов (Резонанс души)",
+      "type": "burst",
+      "desc": "Рассекает тьму чистым сиянием храбрости"
+    }
+  },
+  {
+    "id": "soul_eater_evans",
+    "animeId": "soul_eater",
+    "nameRu": "Соул Итер Эванс",
+    "nameEn": "Soul Eater Evans",
+    "aliases": [
+      "Soul Evans"
+    ],
+    "stats": {
+      "str": 78,
+      "spd": 78,
+      "agi": 80,
+      "abl": 82,
+      "iq": 74,
+      "sta": 84
+    },
+    "ability": {
+      "name": "Коса Смерти и Чёрная Кровь",
+      "type": "shield",
+      "desc": "Чёрная кровь укрепляет тело и усиливает резонанс"
+    }
+  },
+  {
+    "id": "death_the_kid",
+    "animeId": "soul_eater",
+    "nameRu": "Смерть-младший (Кид)",
+    "nameEn": "Death the Kid",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 90,
+      "abl": 90,
+      "iq": 84,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Смертельная Пушка (Линии Санзу)",
+      "type": "burst",
+      "desc": "Абсолютно симметричный залп души Шинигами"
+    }
+  },
+  {
+    "id": "black_star",
+    "animeId": "soul_eater",
+    "nameRu": "Блэк Стар",
+    "nameEn": "Black☆Star",
+    "aliases": [
+      "Black Star"
+    ],
+    "stats": {
+      "str": 88,
+      "spd": 90,
+      "agi": 91,
+      "abl": 86,
+      "iq": 52,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Ловушка Звезды и Воля Бога",
+      "type": "will",
+      "desc": "Человек, превзошедший богов, держит удары голыми руками"
+    }
+  },
+  {
+    "id": "tsubaki_nakatsukasa",
+    "animeId": "soul_eater",
+    "nameRu": "Цубаки Накацукаса",
+    "nameEn": "Tsubaki Nakatsukasa",
+    "aliases": [],
+    "stats": {
+      "str": 68,
+      "spd": 78,
+      "agi": 84,
+      "abl": 80,
+      "iq": 78,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Режим Зачарованного Клинка",
+      "type": "blitz",
+      "desc": "Дымовая завеса, серп и невидимый удар тени"
+    }
+  },
+  {
+    "id": "franken_stein",
+    "animeId": "soul_eater",
+    "nameRu": "Франкен Штейн",
+    "nameEn": "Franken Stein",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 82,
+      "agi": 84,
+      "abl": 88,
+      "iq": 94,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Волна Души (Принятие безумия)",
+      "type": "mind",
+      "desc": "Видит душу соперника насквозь и подстраивает частоту"
+    }
+  },
+  {
+    "id": "crona_se",
+    "animeId": "soul_eater",
+    "nameRu": "Крона",
+    "nameEn": "Crona",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 76,
+      "agi": 74,
+      "abl": 88,
+      "iq": 62,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Рагнарёк: Крик Резонанса",
+      "type": "drain",
+      "desc": "Чёрная кровь сковывает и рвёт плоть звуковой волной"
+    }
+  },
+  {
+    "id": "medusa_gorgon",
+    "animeId": "soul_eater",
+    "nameRu": "Медуза Горгона",
+    "nameEn": "Medusa Gorgon",
+    "aliases": [],
+    "stats": {
+      "str": 72,
+      "spd": 80,
+      "agi": 82,
+      "abl": 90,
+      "iq": 94,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Векторная стрела и змеи",
+      "type": "mind",
+      "desc": "Бьёт векторами из ниоткуда и плетёт хитрые сети"
+    }
+  },
+  {
+    "id": "shinigami_se",
+    "animeId": "soul_eater",
+    "nameRu": "Синигами (Лорд Смерть)",
+    "nameEn": "Death",
+    "aliases": [
+      "Shinigami"
+    ],
+    "stats": {
+      "str": 92,
+      "spd": 88,
+      "agi": 86,
+      "abl": 95,
+      "iq": 88,
+      "sta": 95
+    },
+    "ability": {
+      "name": "Резонанс Повелителя Смерти",
+      "type": "shield",
+      "desc": "Удар Ребро-чоп и душа, охватывающая целый город"
+    }
+  },
+  {
+    "id": "spirit_albarn",
+    "animeId": "soul_eater",
+    "nameRu": "Спирит Албарн",
+    "nameEn": "Spirit Albarn",
+    "aliases": [
+      "Death Scythe"
+    ],
+    "stats": {
+      "str": 78,
+      "spd": 78,
+      "agi": 78,
+      "abl": 80,
+      "iq": 74,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Мощь Косы Смерти",
+      "type": "counter",
+      "desc": "Первая коса Лорда Смерти — защита ради дочери"
+    }
+  },
+  {
+    "id": "asura_kishin",
+    "animeId": "soul_eater",
+    "nameRu": "Кисин Асура",
+    "nameEn": "Asura",
+    "aliases": [
+      "Kishin Asura"
+    ],
+    "stats": {
+      "str": 92,
+      "spd": 90,
+      "agi": 88,
+      "abl": 96,
+      "iq": 74,
+      "sta": 96
+    },
+    "ability": {
+      "name": "Волна Безумия (Ваджра)",
+      "type": "hax",
+      "desc": "Сводит разум противника с ума ужасом и хаосом"
+    }
+  },
+  {
+    "id": "excalibur_se",
+    "animeId": "soul_eater",
+    "nameRu": "Экскалибур",
+    "nameEn": "Excalibur",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 92,
+      "agi": 92,
+      "abl": 96,
+      "iq": 70,
+      "sta": 90
+    },
+    "ability": {
+      "name": "ДУРАК! (1000 правил)",
+      "type": "hax",
+      "desc": "Непобедимый меч... если выдержишь его характер"
+    }
+  },
+  {
+    "id": "frieren",
+    "animeId": "frieren",
+    "nameRu": "Фрирен",
+    "nameEn": "Frieren",
+    "aliases": [],
+    "stats": {
+      "str": 44,
+      "spd": 74,
+      "agi": 76,
+      "abl": 96,
+      "iq": 94,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Золтраак и Вершина магии",
+      "type": "burst",
+      "desc": "Тысячелетний архимаг скрывает бездну маны и бьёт в миг"
+    }
+  },
+  {
+    "id": "fern",
+    "animeId": "frieren",
+    "nameRu": "Ферн",
+    "nameEn": "Fern",
+    "aliases": [],
+    "stats": {
+      "str": 36,
+      "spd": 78,
+      "agi": 76,
+      "abl": 88,
+      "iq": 86,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Пулемётный Золтраак",
+      "type": "blitz",
+      "desc": "Самый быстрый каст поколения пробивает щиты"
+    }
+  },
+  {
+    "id": "stark_frieren",
+    "animeId": "frieren",
+    "nameRu": "Штарк",
+    "nameEn": "Stark",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 76,
+      "agi": 74,
+      "abl": 72,
+      "iq": 62,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Удар молнии топором",
+      "type": "will",
+      "desc": "Рассекает скалы и встаёт после удара дракона"
+    }
+  },
+  {
+    "id": "himmel",
+    "animeId": "frieren",
+    "nameRu": "Химмель",
+    "nameEn": "Himmel",
+    "aliases": [],
+    "stats": {
+      "str": 82,
+      "spd": 90,
+      "agi": 92,
+      "abl": 84,
+      "iq": 86,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Клинок истинного Героя",
+      "type": "blitz",
+      "desc": "Мгновенный рывок даже против иллюзий тьмы"
+    }
+  },
+  {
+    "id": "eisen_frieren",
+    "animeId": "frieren",
+    "nameRu": "Айзен",
+    "nameEn": "Eisen",
+    "aliases": [],
+    "stats": {
+      "str": 91,
+      "spd": 70,
+      "agi": 68,
+      "abl": 72,
+      "iq": 74,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Непробиваемый гном",
+      "type": "shield",
+      "desc": "Яд, падение со скал и удары дракона ему нипочём"
+    }
+  },
+  {
+    "id": "heiter",
+    "animeId": "frieren",
+    "nameRu": "Хайтер",
+    "nameEn": "Heiter",
+    "aliases": [],
+    "stats": {
+      "str": 50,
+      "spd": 56,
+      "agi": 56,
+      "abl": 88,
+      "iq": 86,
+      "sta": 84
+    },
+    "ability": {
+      "name": "Благословение Богини",
+      "type": "regen",
+      "desc": "Два месяца без еды и высшее исцеление отряда"
+    }
+  },
+  {
+    "id": "flamme",
+    "animeId": "frieren",
+    "nameRu": "Фламме",
+    "nameEn": "Flamme",
+    "aliases": [],
+    "stats": {
+      "str": 48,
+      "spd": 72,
+      "agi": 74,
+      "abl": 94,
+      "iq": 96,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Основательница магии людей",
+      "type": "mind",
+      "desc": "Хитрость сокрытия маны обманывает самих королей"
+    }
+  },
+  {
+    "id": "serie",
+    "animeId": "frieren",
+    "nameRu": "Серия",
+    "nameEn": "Serie",
+    "aliases": [],
+    "stats": {
+      "str": 52,
+      "spd": 78,
+      "agi": 80,
+      "abl": 98,
+      "iq": 95,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Живой Гримуар Эры Мифов",
+      "type": "hax",
+      "desc": "Знает почти все заклинания, когда-либо созданные"
+    }
+  },
+  {
+    "id": "aura_the_guillotine",
+    "animeId": "frieren",
+    "nameRu": "Аура (Гильотина)",
+    "nameEn": "Aura",
+    "aliases": [
+      "Aura the Guillotine"
+    ],
+    "stats": {
+      "str": 48,
+      "spd": 64,
+      "agi": 68,
+      "abl": 88,
+      "iq": 74,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Весы Повиновения",
+      "type": "hax",
+      "desc": "Подчиняет тех, у кого меньше маны (или проигрывает Фрирен!)"
+    }
+  },
+  {
+    "id": "ubel_frieren",
+    "animeId": "frieren",
+    "nameRu": "Юбель",
+    "nameEn": "Ubel",
+    "aliases": [
+      "Übel"
+    ],
+    "stats": {
+      "str": 50,
+      "spd": 74,
+      "agi": 82,
+      "abl": 88,
+      "iq": 80,
+      "sta": 72
+    },
+    "ability": {
+      "name": "Реэльзайде (Режу всё, что представлю)",
+      "type": "crit",
+      "desc": "Игнорирует защиту, если способна вообразить разрез"
+    }
+  },
+  {
+    "id": "denken_frieren",
+    "animeId": "frieren",
+    "nameRu": "Денкен",
+    "nameEn": "Denken",
+    "aliases": [],
+    "stats": {
+      "str": 62,
+      "spd": 68,
+      "agi": 66,
+      "abl": 86,
+      "iq": 91,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Огненный шторм и кулачный бой",
+      "type": "will",
+      "desc": "Маг, который не сдаётся даже без маны!"
+    }
+  },
+  {
+    "id": "sense_frieren",
+    "animeId": "frieren",
+    "nameRu": "Сенс",
+    "nameEn": "Sense",
+    "aliases": [],
+    "stats": {
+      "str": 64,
+      "spd": 74,
+      "agi": 80,
+      "abl": 87,
+      "iq": 82,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Броня и копья из волос",
+      "type": "shield",
+      "desc": "Прочнейший кокон и сотни лезвий из волос"
+    }
+  },
+  {
+    "id": "gon_freecss",
+    "animeId": "hxh",
+    "nameRu": "Гон Фрикс",
+    "nameEn": "Gon Freecss",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 84,
+      "agi": 86,
+      "abl": 86,
+      "iq": 68,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Джаджанкен: Камень!",
+      "type": "burst",
+      "desc": "Клятва всей силы обрушивает разрушительный кулак"
+    }
+  },
+  {
+    "id": "killua_zoldyck",
+    "animeId": "hxh",
+    "nameRu": "Киллуа Золдик",
+    "nameEn": "Killua Zoldyck",
+    "aliases": [],
+    "stats": {
+      "str": 80,
+      "spd": 95,
+      "agi": 95,
+      "abl": 89,
+      "iq": 89,
+      "sta": 84
+    },
+    "ability": {
+      "name": "Божественная Скорость (Godspeed)",
+      "type": "blitz",
+      "desc": "Молния в нервах позволяет реагировать быстрее мысли"
+    }
+  },
+  {
+    "id": "hisoka_morow",
+    "animeId": "hxh",
+    "nameRu": "Хисока Мороу",
+    "nameEn": "Hisoka Morow",
+    "aliases": [
+      "Hisoka"
+    ],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 92,
+      "abl": 90,
+      "iq": 91,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Банджи-жвачка",
+      "type": "counter",
+      "desc": "Обладает свойствами и резины, и жвачки!"
+    }
+  },
+  {
+    "id": "kurapika",
+    "animeId": "hxh",
+    "nameRu": "Курапика",
+    "nameEn": "Kurapika",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 82,
+      "agi": 84,
+      "abl": 92,
+      "iq": 94,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Время Императора (Алые глаза)",
+      "type": "hax",
+      "desc": "100% мастерство всех типов Нэн и цепь суда"
+    }
+  },
+  {
+    "id": "chrollo_lucilfer",
+    "animeId": "hxh",
+    "nameRu": "Куроро Люцифер",
+    "nameEn": "Chrollo Lucilfer",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 86,
+      "agi": 88,
+      "abl": 95,
+      "iq": 96,
+      "sta": 84
+    },
+    "ability": {
+      "name": "Секрет Бандита (Skill Hunter)",
+      "type": "summon",
+      "desc": "Комбинирует украденные способности со всей земли"
+    }
+  },
+  {
+    "id": "meruem",
+    "animeId": "hxh",
+    "nameRu": "Меруэм",
+    "nameEn": "Meruem",
+    "aliases": [],
+    "stats": {
+      "str": 97,
+      "spd": 96,
+      "agi": 94,
+      "abl": 96,
+      "iq": 99,
+      "sta": 97
+    },
+    "ability": {
+      "name": "Абсолютный Король Муравьёв",
+      "type": "mind",
+      "desc": "Идеальный интеллект гунги и тело, пережившее взрыв"
+    }
+  },
+  {
+    "id": "isaac_netero",
+    "animeId": "hxh",
+    "nameRu": "Айзек Нетеро",
+    "nameEn": "Isaac Netero",
+    "aliases": [],
+    "stats": {
+      "str": 92,
+      "spd": 96,
+      "agi": 93,
+      "abl": 95,
+      "iq": 88,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Сторукий Гуаньинь: Нулевая ладонь",
+      "type": "counter",
+      "desc": "Десятки тысяч ударов молитвы быстрее звука"
+    }
+  },
+  {
+    "id": "leorio_paradinight",
+    "animeId": "hxh",
+    "nameRu": "Леорио Паладинайт",
+    "nameEn": "Leorio Paradinight",
+    "aliases": [],
+    "stats": {
+      "str": 62,
+      "spd": 56,
+      "agi": 56,
+      "abl": 68,
+      "iq": 74,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Телепортирующийся апперкот",
+      "type": "counter",
+      "desc": "Прямой удар через портал прямо в подбородок"
+    }
+  },
+  {
+    "id": "neferpitou",
+    "animeId": "hxh",
+    "nameRu": "Неферпиту",
+    "nameEn": "Neferpitou",
+    "aliases": [],
+    "stats": {
+      "str": 90,
+      "spd": 93,
+      "agi": 94,
+      "abl": 90,
+      "iq": 82,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Терпсихора и Доктор Блайт",
+      "type": "regen",
+      "desc": "Смертельный прыжок куклы и регенерация тела"
+    }
+  },
+  {
+    "id": "feitan_portor",
+    "animeId": "hxh",
+    "nameRu": "Фейтан Портор",
+    "nameEn": "Feitan Portor",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 91,
+      "agi": 92,
+      "abl": 88,
+      "iq": 78,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Восходящее Солнце (Pain Packer)",
+      "type": "counter",
+      "desc": "Превращает полученную боль в миниатюрное солнце"
+    }
+  },
+  {
+    "id": "illumi_zoldyck",
+    "animeId": "hxh",
+    "nameRu": "Иллуми Золдик",
+    "nameEn": "Illumi Zoldyck",
+    "aliases": [],
+    "stats": {
+      "str": 80,
+      "spd": 84,
+      "agi": 86,
+      "abl": 86,
+      "iq": 88,
+      "sta": 84
+    },
+    "ability": {
+      "name": "Иглы контроля",
+      "type": "mind",
+      "desc": "Подчиняет волю врага одним метким броском"
+    }
+  },
+  {
+    "id": "biscuit_krueger",
+    "animeId": "hxh",
+    "nameRu": "Бискет Крюгер",
+    "nameEn": "Biscuit Krueger",
+    "aliases": [
+      "Bisky"
+    ],
+    "stats": {
+      "str": 88,
+      "spd": 84,
+      "agi": 84,
+      "abl": 84,
+      "iq": 86,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Истинная форма мастера",
+      "type": "regen",
+      "desc": "Восстанавливает силы массажем Куки и крушит горы"
+    }
+  },
+  {
+    "id": "zeno_zoldyck",
+    "animeId": "hxh",
+    "nameRu": "Зено Золдик",
+    "nameEn": "Zeno Zoldyck",
+    "aliases": [],
+    "stats": {
+      "str": 82,
+      "spd": 88,
+      "agi": 88,
+      "abl": 92,
+      "iq": 94,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Драконий Погружение (Dragon Dive)",
+      "type": "summon",
+      "desc": "Обрушивает с неба дождь из сотен драконьих стрел"
+    }
+  },
+  {
+    "id": "ging_freecss",
+    "animeId": "hxh",
+    "nameRu": "Джин Фрикс",
+    "nameEn": "Ging Freecss",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 88,
+      "agi": 90,
+      "abl": 94,
+      "iq": 97,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Гений Нэн (Повтор любой техники)",
+      "type": "mind",
+      "desc": "Копирует ударную технику, лишь испытав её один раз"
+    }
+  },
+  {
+    "id": "izumi_miyamura",
+    "animeId": "horimiya",
+    "nameRu": "Изуми Миямура",
+    "nameEn": "Izumi Miyamura",
+    "aliases": [],
+    "stats": {
+      "str": 44,
+      "spd": 52,
+      "agi": 54,
+      "abl": 36,
+      "iq": 74,
+      "sta": 58
+    },
+    "ability": {
+      "name": "Неожиданный удар головой",
+      "type": "counter",
+      "desc": "Тихоня внезапно отвечает жёстче любого хулигана"
+    }
+  },
+  {
+    "id": "kyoko_hori",
+    "animeId": "horimiya",
+    "nameRu": "Кёко Хори",
+    "nameEn": "Kyouko Hori",
+    "aliases": [
+      "Kyoko Hori"
+    ],
+    "stats": {
+      "str": 48,
+      "spd": 56,
+      "agi": 58,
+      "abl": 38,
+      "iq": 84,
+      "sta": 66
+    },
+    "ability": {
+      "name": "Яростная пощёчина отличницы",
+      "type": "burst",
+      "desc": "Отличница и королева дома обрушивает шквал эмоций"
+    }
+  },
+  {
+    "id": "toru_ishikawa",
+    "animeId": "horimiya",
+    "nameRu": "Тору Исикава",
+    "nameEn": "Tooru Ishikawa",
+    "aliases": [
+      "Toru Ishikawa"
+    ],
+    "stats": {
+      "str": 52,
+      "spd": 56,
+      "agi": 56,
+      "abl": 28,
+      "iq": 72,
+      "sta": 64
+    },
+    "ability": {
+      "name": "Надёжное плечо друга",
+      "type": "shield",
+      "desc": "Готов закрыть товарища и принять удар на себя"
+    }
+  },
+  {
+    "id": "yuki_yoshikawa",
+    "animeId": "horimiya",
+    "nameRu": "Юки Ёсикава",
+    "nameEn": "Yuki Yoshikawa",
+    "aliases": [],
+    "stats": {
+      "str": 28,
+      "spd": 46,
+      "agi": 52,
+      "abl": 30,
+      "iq": 68,
+      "sta": 56
+    },
+    "ability": {
+      "name": "Длинные рукава и очарование",
+      "type": "shield",
+      "desc": "Сбивает напряжённость доброй неловкостью"
+    }
+  },
+  {
+    "id": "kakeru_sengoku",
+    "animeId": "horimiya",
+    "nameRu": "Какеру Сэнгоку",
+    "nameEn": "Kakeru Sengoku",
+    "aliases": [],
+    "stats": {
+      "str": 30,
+      "spd": 38,
+      "agi": 40,
+      "abl": 34,
+      "iq": 86,
+      "sta": 50
+    },
+    "ability": {
+      "name": "Власть президента студсовета",
+      "type": "mind",
+      "desc": "Бумажки, правила и хитрая оборона"
+    }
+  },
+  {
+    "id": "remi_ayasaki",
+    "animeId": "horimiya",
+    "nameRu": "Рэми Аясаки",
+    "nameEn": "Remi Ayasaki",
+    "aliases": [],
+    "stats": {
+      "str": 22,
+      "spd": 42,
+      "agi": 46,
+      "abl": 32,
+      "iq": 74,
+      "sta": 54
+    },
+    "ability": {
+      "name": "Абсолютное очарование талисмана",
+      "type": "mind",
+      "desc": "Обезоруживает соперника милой улыбкой"
+    }
+  },
+  {
+    "id": "sakura_kono",
+    "animeId": "horimiya",
+    "nameRu": "Сакура Коно",
+    "nameEn": "Sakura Kouno",
+    "aliases": [
+      "Sakura Kono"
+    ],
+    "stats": {
+      "str": 28,
+      "spd": 40,
+      "agi": 42,
+      "abl": 36,
+      "iq": 85,
+      "sta": 60
+    },
+    "ability": {
+      "name": "Тёплая выпечка и поддержка",
+      "type": "regen",
+      "desc": "Тихая доброта и собранность восстанавливают силы"
+    }
+  },
+  {
+    "id": "shu_iura",
+    "animeId": "horimiya",
+    "nameRu": "Сю Иура",
+    "nameEn": "Shuu Iura",
+    "aliases": [
+      "Shu Iura"
+    ],
+    "stats": {
+      "str": 44,
+      "spd": 60,
+      "agi": 58,
+      "abl": 32,
+      "iq": 62,
+      "sta": 70
+    },
+    "ability": {
+      "name": "Громкий позитивный крик!",
+      "type": "buff",
+      "desc": "Неукротимый шум сбивает концентрацию противника"
+    }
+  },
+  {
+    "id": "akane_yanagi",
+    "animeId": "horimiya",
+    "nameRu": "Аканэ Янаги",
+    "nameEn": "Akane Yanagi",
+    "aliases": [],
+    "stats": {
+      "str": 36,
+      "spd": 44,
+      "agi": 46,
+      "abl": 38,
+      "iq": 78,
+      "sta": 52
+    },
+    "ability": {
+      "name": "Ослепительная аура принца",
+      "type": "crit",
+      "desc": "Неловкая безупречность заставляет остолбенеть"
+    }
+  },
+  {
+    "id": "kyosuke_hori",
+    "animeId": "horimiya",
+    "nameRu": "Кёсукэ Хори",
+    "nameEn": "Kyousuke Hori",
+    "aliases": [
+      "Kyosuke Hori"
+    ],
+    "stats": {
+      "str": 48,
+      "spd": 50,
+      "agi": 52,
+      "abl": 36,
+      "iq": 68,
+      "sta": 68
+    },
+    "ability": {
+      "name": "Неуязвимый отец-абсурд",
+      "type": "will",
+      "desc": "Его невозможно выгнать или смутить даже ударами Кёко"
+    }
+  },
+  {
+    "id": "thorfinn",
+    "animeId": "vinland_saga",
+    "nameRu": "Торфинн",
+    "nameEn": "Thorfinn",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 88,
+      "agi": 92,
+      "abl": 70,
+      "iq": 76,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Ураган парных кинжалов и Воля",
+      "type": "blitz",
+      "desc": "100 ударов без единой царапины — у тебя нет врагов"
+    }
+  },
+  {
+    "id": "askeladd",
+    "animeId": "vinland_saga",
+    "nameRu": "Аскеладд",
+    "nameEn": "Askeladd",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 80,
+      "agi": 82,
+      "abl": 74,
+      "iq": 94,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Хитрый клинок королей",
+      "type": "mind",
+      "desc": "Выводит из себя и бьёт в момент, когда враг открыт"
+    }
+  },
+  {
+    "id": "thorkell",
+    "animeId": "vinland_saga",
+    "nameRu": "Торкелль Длинный",
+    "nameEn": "Thorkell",
+    "aliases": [],
+    "stats": {
+      "str": 94,
+      "spd": 76,
+      "agi": 70,
+      "abl": 72,
+      "iq": 62,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Копьё-бревно на километр",
+      "type": "burst",
+      "desc": "Размахивает топором и бревнами с хохотом гиганта"
+    }
+  },
+  {
+    "id": "thors",
+    "animeId": "vinland_saga",
+    "nameRu": "Торс (Тролль Йомсвикингов)",
+    "nameEn": "Thors",
+    "aliases": [],
+    "stats": {
+      "str": 92,
+      "spd": 86,
+      "agi": 88,
+      "abl": 80,
+      "iq": 88,
+      "sta": 92
+    },
+    "ability": {
+      "name": "Истинный воин (Без меча)",
+      "type": "counter",
+      "desc": "Одним движением голых рук укладывает десятки бойцов"
+    }
+  },
+  {
+    "id": "canute",
+    "animeId": "vinland_saga",
+    "nameRu": "Кнут Великий",
+    "nameEn": "Canute",
+    "aliases": [],
+    "stats": {
+      "str": 58,
+      "spd": 60,
+      "agi": 62,
+      "abl": 68,
+      "iq": 92,
+      "sta": 70
+    },
+    "ability": {
+      "name": "Аура Короля (Построить рай)",
+      "type": "mind",
+      "desc": "Взгляд правителя усмиряет даже берсерков"
+    }
+  },
+  {
+    "id": "bjorn_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Бьорн",
+    "nameEn": "Bjorn",
+    "aliases": [],
+    "stats": {
+      "str": 84,
+      "spd": 72,
+      "agi": 68,
+      "abl": 66,
+      "iq": 64,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Гриб берсерка",
+      "type": "burst",
+      "desc": "Отрицает боль и крушит всё в безумной ярости"
+    }
+  },
+  {
+    "id": "einar_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Эйнар",
+    "nameEn": "Einar",
+    "aliases": [],
+    "stats": {
+      "str": 62,
+      "spd": 58,
+      "agi": 56,
+      "abl": 40,
+      "iq": 70,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Сила труженика",
+      "type": "will",
+      "desc": "Крепкие плечи и сердце, не знающее предательства"
+    }
+  },
+  {
+    "id": "snake_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Змей (Роальд)",
+    "nameEn": "Snake",
+    "aliases": [
+      "Roald"
+    ],
+    "stats": {
+      "str": 76,
+      "spd": 84,
+      "agi": 86,
+      "abl": 66,
+      "iq": 78,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Быстрая сталь варяга",
+      "type": "blitz",
+      "desc": "Холодный, резкий выпад мечника с юга"
+    }
+  },
+  {
+    "id": "floki_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Флоки",
+    "nameEn": "Floki",
+    "aliases": [],
+    "stats": {
+      "str": 66,
+      "spd": 62,
+      "agi": 60,
+      "abl": 46,
+      "iq": 82,
+      "sta": 72
+    },
+    "ability": {
+      "name": "Засада Йомсвикингов",
+      "type": "counter",
+      "desc": "Коварная ловушка и удар исподтишка"
+    }
+  },
+  {
+    "id": "garm_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Гарм",
+    "nameEn": "Garm",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 86,
+      "agi": 88,
+      "abl": 68,
+      "iq": 70,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Безумное копьё",
+      "type": "crit",
+      "desc": "Играет с жизнью и бьёт в миллиметре от сердца"
+    }
+  },
+  {
+    "id": "hild_vs",
+    "animeId": "vinland_saga",
+    "nameRu": "Хильд",
+    "nameEn": "Hild",
+    "aliases": [],
+    "stats": {
+      "str": 58,
+      "spd": 76,
+      "agi": 82,
+      "abl": 68,
+      "iq": 88,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Многозарядный арбалет охотницы",
+      "type": "crit",
+      "desc": "Изобретение бьёт точно в голову с дистанции"
+    }
+  },
+  {
+    "id": "mikey_sano",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Мандзиро Сано (Майки)",
+    "nameEn": "Manjirou Sano",
+    "aliases": [
+      "Mikey",
+      "Manjiro Sano"
+    ],
+    "stats": {
+      "str": 80,
+      "spd": 84,
+      "agi": 88,
+      "abl": 66,
+      "iq": 68,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Ядерный удар с разворота",
+      "type": "crit",
+      "desc": "Один коронный кик выключает свет любому гиганту"
+    }
+  },
+  {
+    "id": "draken_ryuguji",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Кэн Рюгудзи (Дракен)",
+    "nameEn": "Ken Ryuuguuji",
+    "aliases": [
+      "Draken",
+      "Ken Ryuguji"
+    ],
+    "stats": {
+      "str": 82,
+      "spd": 74,
+      "agi": 74,
+      "abl": 58,
+      "iq": 74,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Непобедимый вице-лидер Тосвы",
+      "type": "will",
+      "desc": "В одиночку выстоял против сотни бойцов под дождём"
+    }
+  },
+  {
+    "id": "takemichi_hanagaki",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Такэмити Ханагаки",
+    "nameEn": "Takemichi Hanagaki",
+    "aliases": [],
+    "stats": {
+      "str": 42,
+      "spd": 48,
+      "agi": 50,
+      "abl": 78,
+      "iq": 62,
+      "sta": 94
+    },
+    "ability": {
+      "name": "Прыжок во времени и упорство",
+      "type": "will",
+      "desc": "Плачет, падает, получает по лицу — но НЕ ОТСТУПАЕТ!"
+    }
+  },
+  {
+    "id": "baji_keisuke",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Кэйсукэ Баджи",
+    "nameEn": "Keisuke Baji",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 76,
+      "agi": 76,
+      "abl": 54,
+      "iq": 60,
+      "sta": 86
+    },
+    "ability": {
+      "name": "Бешеный кулак Первого отряда",
+      "type": "burst",
+      "desc": "Рвётся в бой, даже истекая кровью"
+    }
+  },
+  {
+    "id": "chifuyu_matsuno",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Тифую Мацуно",
+    "nameEn": "Chifuyu Matsuno",
+    "aliases": [],
+    "stats": {
+      "str": 62,
+      "spd": 68,
+      "agi": 70,
+      "abl": 44,
+      "iq": 74,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Верность партнёру",
+      "type": "shield",
+      "desc": "Держит спину напарника и гасит атаку"
+    }
+  },
+  {
+    "id": "kisaki_tetta",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Тэтта Кисаки",
+    "nameEn": "Tetta Kisaki",
+    "aliases": [],
+    "stats": {
+      "str": 36,
+      "spd": 44,
+      "agi": 46,
+      "abl": 52,
+      "iq": 94,
+      "sta": 48
+    },
+    "ability": {
+      "name": "Чёрный сценарий из тени",
+      "type": "mind",
+      "desc": "Расставляет ловушки и стравливает врагов"
+    }
+  },
+  {
+    "id": "shuji_hanma",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Сюдзи Ханма",
+    "nameEn": "Shuuji Hanma",
+    "aliases": [
+      "Shuji Hanma"
+    ],
+    "stats": {
+      "str": 76,
+      "spd": 78,
+      "agi": 78,
+      "abl": 62,
+      "iq": 66,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Зомби (Заблокировал кик Майки)",
+      "type": "counter",
+      "desc": "Безумная ухмылка и стальная блокировка ударов"
+    }
+  },
+  {
+    "id": "mitsuya_takashi",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Такаси Мицуя",
+    "nameEn": "Takashi Mitsuya",
+    "aliases": [],
+    "stats": {
+      "str": 72,
+      "spd": 72,
+      "agi": 74,
+      "abl": 46,
+      "iq": 80,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Дракон-близнец (Блок и разум)",
+      "type": "shield",
+      "desc": "Спокойный боец и лидер Второго отряда"
+    }
+  },
+  {
+    "id": "izana_kurokawa",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Изана Курокава",
+    "nameEn": "Izana Kurokawa",
+    "aliases": [],
+    "stats": {
+      "str": 78,
+      "spd": 86,
+      "agi": 88,
+      "abl": 64,
+      "iq": 80,
+      "sta": 78
+    },
+    "ability": {
+      "name": "Непобедимые чувства",
+      "type": "counter",
+      "desc": "Интуитивно читает и перехватывает удары врага"
+    }
+  },
+  {
+    "id": "taiju_shiba",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Тайдзю Сиба",
+    "nameEn": "Taiju Shiba",
+    "aliases": [],
+    "stats": {
+      "str": 85,
+      "spd": 66,
+      "agi": 62,
+      "abl": 52,
+      "iq": 64,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Таран Чёрных Драконов",
+      "type": "burst",
+      "desc": "Хватает церковные скамьи и швыряет одной рукой"
+    }
+  },
+  {
+    "id": "senju_kawaragi",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Сэндзю Кавараги",
+    "nameEn": "Senju Kawaragi",
+    "aliases": [],
+    "stats": {
+      "str": 74,
+      "spd": 86,
+      "agi": 92,
+      "abl": 62,
+      "iq": 74,
+      "sta": 76
+    },
+    "ability": {
+      "name": "Воздушный вихрь Брахмана",
+      "type": "blitz",
+      "desc": "Стремительные удары в прыжке сбивают с ног"
+    }
+  },
+  {
+    "id": "south_terano",
+    "animeId": "tokyo_revengers",
+    "nameRu": "Саут Тэрано",
+    "nameEn": "South Terano",
+    "aliases": [],
+    "stats": {
+      "str": 86,
+      "spd": 74,
+      "agi": 70,
+      "abl": 64,
+      "iq": 60,
+      "sta": 90
+    },
+    "ability": {
+      "name": "Тёмный импульс (Виво!)",
+      "type": "burst",
+      "desc": "Огромная масса и зверская жестокость фавел"
+    }
+  },
+  {
+    "id": "shinji_ikari",
+    "animeId": "evangelion",
+    "nameRu": "Синдзи Икари (EVA-01)",
+    "nameEn": "Shinji Ikari",
+    "aliases": [],
+    "stats": {
+      "str": 88,
+      "spd": 76,
+      "agi": 74,
+      "abl": 94,
+      "iq": 68,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Режим Берсерка Евы-01",
+      "type": "burst",
+      "desc": "Срывает оковы — АТ-поле и ревущий удар бога!"
+    }
+  },
+  {
+    "id": "asuka_langley",
+    "animeId": "evangelion",
+    "nameRu": "Аска Лэнгли (EVA-02)",
+    "nameEn": "Asuka Langley Souryuu",
+    "aliases": [
+      "Asuka Langley Shikinami"
+    ],
+    "stats": {
+      "str": 86,
+      "spd": 84,
+      "agi": 86,
+      "abl": 88,
+      "iq": 82,
+      "sta": 80
+    },
+    "ability": {
+      "name": "Синхронизация 400%: Копьё",
+      "type": "blitz",
+      "desc": "Яростный штурм и совершенная техника пилотирования"
+    }
+  },
+  {
+    "id": "rei_ayanami",
+    "animeId": "evangelion",
+    "nameRu": "Рей Аянами (EVA-00)",
+    "nameEn": "Rei Ayanami",
+    "aliases": [],
+    "stats": {
+      "str": 76,
+      "spd": 70,
+      "agi": 70,
+      "abl": 94,
+      "iq": 78,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Щит Лилит и АТ-поле",
+      "type": "shield",
+      "desc": "Безэмоционально закрывает собой от смертельного луча"
+    }
+  },
+  {
+    "id": "misato_katsuragi",
+    "animeId": "evangelion",
+    "nameRu": "Мисато Кацураги",
+    "nameEn": "Misato Katsuragi",
+    "aliases": [],
+    "stats": {
+      "str": 50,
+      "spd": 58,
+      "agi": 62,
+      "abl": 44,
+      "iq": 90,
+      "sta": 72
+    },
+    "ability": {
+      "name": "Операция Ясима (Вся сеть)",
+      "type": "mind",
+      "desc": "Перенаправляет энергию всей страны в один выстрел"
+    }
+  },
+  {
+    "id": "kaworu_nagisa",
+    "animeId": "evangelion",
+    "nameRu": "Каору Нагиса",
+    "nameEn": "Kaworu Nagisa",
+    "aliases": [],
+    "stats": {
+      "str": 80,
+      "spd": 84,
+      "agi": 84,
+      "abl": 96,
+      "iq": 90,
+      "sta": 88
+    },
+    "ability": {
+      "name": "Абсолютное АТ-поле Ангела",
+      "type": "shield",
+      "desc": "Управляет гравитацией и Евой на расстоянии"
+    }
+  },
+  {
+    "id": "gendo_ikari",
+    "animeId": "evangelion",
+    "nameRu": "Гэндо Икари",
+    "nameEn": "Gendou Ikari",
+    "aliases": [
+      "Gendo Ikari"
+    ],
+    "stats": {
+      "str": 44,
+      "spd": 42,
+      "agi": 40,
+      "abl": 78,
+      "iq": 94,
+      "sta": 58
+    },
+    "ability": {
+      "name": "План Комплементации",
+      "type": "mind",
+      "desc": "Холодно манипулирует NERV и SEELE ради цели"
+    }
+  },
+  {
+    "id": "ritsuko_akagi",
+    "animeId": "evangelion",
+    "nameRu": "Рицуко Акаги",
+    "nameEn": "Ritsuko Akagi",
+    "aliases": [],
+    "stats": {
+      "str": 30,
+      "spd": 38,
+      "agi": 40,
+      "abl": 62,
+      "iq": 94,
+      "sta": 52
+    },
+    "ability": {
+      "name": "Система суперкомпьютеров MAGI",
+      "type": "mind",
+      "desc": "Взламывает и переписывает защиту врага"
+    }
+  },
+  {
+    "id": "ryoji_kaji",
+    "animeId": "evangelion",
+    "nameRu": "Рёдзи Кадзи",
+    "nameEn": "Ryouji Kaji",
+    "aliases": [
+      "Ryoji Kaji"
+    ],
+    "stats": {
+      "str": 58,
+      "spd": 64,
+      "agi": 68,
+      "abl": 44,
+      "iq": 88,
+      "sta": 70
+    },
+    "ability": {
+      "name": "Тройной агент",
+      "type": "counter",
+      "desc": "Играет на все стороны и вскрывает чужие козыри"
+    }
+  },
+  {
+    "id": "mari_makinami",
+    "animeId": "evangelion",
+    "nameRu": "Мари Макинами (EVA-08)",
+    "nameEn": "Mari Makinami Illustrious",
+    "aliases": [],
+    "stats": {
+      "str": 82,
+      "spd": 82,
+      "agi": 84,
+      "abl": 88,
+      "iq": 76,
+      "sta": 82
+    },
+    "ability": {
+      "name": "Код 777: Режим Зверя!",
+      "type": "burst",
+      "desc": "Сокрушает сдерживатели ради дикого натиска"
+    }
+  },
+  {
+    "id": "toji_suzuhara",
+    "animeId": "evangelion",
+    "nameRu": "Тодзи Судзухара",
+    "nameEn": "Touji Suzuhara",
+    "aliases": [
+      "Toji Suzuhara"
+    ],
+    "stats": {
+      "str": 62,
+      "spd": 56,
+      "agi": 54,
+      "abl": 58,
+      "iq": 56,
+      "sta": 74
+    },
+    "ability": {
+      "name": "Прямой удар с характером",
+      "type": "will",
+      "desc": "Простой парень, готовый врезать ради сестры"
+    }
+  },
+  {
+    "id": "ramiel_eva",
+    "animeId": "evangelion",
+    "nameRu": "Кодзо Фуюцуки",
+    "nameEn": "Kouzou Fuyutsuki",
+    "aliases": [],
+    "stats": {
+      "str": 34,
+      "spd": 32,
+      "agi": 34,
+      "abl": 52,
+      "iq": 92,
+      "sta": 54
+    },
+    "ability": {
+      "name": "Хладнокровие замкомандующего NERV",
+      "type": "mind",
+      "desc": "Спокойный анализ кризисов и контроль штаба"
+    }
+  }
+]

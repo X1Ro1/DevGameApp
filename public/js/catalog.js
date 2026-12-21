@@ -1,0 +1,106 @@
+import { CATEGORIES, getTier } from '/shared/battleEngine.js';
+import { attachImgFallback, charImgSrc } from './roulette.js';
+
+function avgStat(c) {
+  const s = c.stats;
+  return Math.round((s.str + s.spd + s.agi + s.abl + s.iq + s.sta) / 6);
+}
+
+export function initCatalogModal(animeList, characters) {
+  const grid = document.getElementById('catalog-grid');
+  const searchEl = document.getElementById('catalog-search');
+  const animeSel = document.getElementById('catalog-anime-select');
+  const sortSel = document.getElementById('catalog-sort-select');
+  const countEl = document.getElementById('catalog-count');
+
+  animeSel.innerHTML = `<option value="all">Все аниме (${animeList.length})</option>`;
+  for (const a of animeList) {
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = a.ruTitle;
+    animeSel.appendChild(opt);
+  }
+
+  function render() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const aid = animeSel.value;
+    const sortBy = sortSel.value;
+
+    let list = characters.filter((c) => {
+      if (aid !== 'all' && c.animeId !== aid) return false;
+      if (q) {
+        const hay = `${c.nameRu} ${c.nameEn} ${c.animeRu} ${c.ability?.name || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list = [...list].sort((a, b) => {
+      if (sortBy === 'overall') return avgStat(b) - avgStat(a);
+      return (b.stats[sortBy] ?? 0) - (a.stats[sortBy] ?? 0);
+    });
+
+    countEl.textContent = String(list.length);
+    grid.innerHTML = '';
+
+    const frag = document.createDocumentFragment();
+    for (const c of list) {
+      const ov = avgStat(c);
+      const tier = getTier(sortBy === 'overall' ? ov : c.stats[sortBy]);
+      const card = document.createElement('div');
+      card.className = 'cat-card';
+
+      const top = document.createElement('div');
+      top.className = 'cat-card-top';
+      const img = document.createElement('img');
+      img.src = charImgSrc(c);
+      img.alt = c.nameRu;
+      img.loading = 'lazy';
+      attachImgFallback(img, c);
+
+      const grade = document.createElement('div');
+      grade.className = 'cat-card-grade';
+      grade.style.color = tier.color;
+      grade.textContent = `${tier.grade} ${sortBy === 'overall' ? ov : c.stats[sortBy]}`;
+
+      const badge = document.createElement('div');
+      badge.className = 'cat-card-anime';
+      badge.style.borderLeft = `3px solid ${c.animeAccent || '#9b5de5'}`;
+      badge.textContent = c.animeShort || c.animeRu;
+
+      top.append(img, grade, badge);
+
+      const body = document.createElement('div');
+      body.className = 'cat-card-body';
+
+      const name = document.createElement('div');
+      name.className = 'cat-card-name';
+      name.textContent = c.nameRu;
+
+      const statsGrid = document.createElement('div');
+      statsGrid.className = 'cat-stats-mini';
+      for (const cat of CATEGORIES) {
+        const pill = document.createElement('div');
+        pill.className = 'cat-stat-pill';
+        const val = c.stats[cat.key];
+        pill.innerHTML = `<span style="color:${cat.color}">${cat.short}</span><span>${val}</span>`;
+        statsGrid.appendChild(pill);
+      }
+
+      const ab = document.createElement('div');
+      ab.className = 'cat-ability-mini';
+      ab.textContent = `✨ ${c.ability?.name || '—'}`;
+
+      body.append(name, statsGrid, ab);
+      card.append(top, body);
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+  }
+
+  searchEl.addEventListener('input', render);
+  animeSel.addEventListener('change', render);
+  sortSel.addEventListener('change', render);
+  render();
+  return { render };
+}
