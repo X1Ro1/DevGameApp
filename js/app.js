@@ -24,8 +24,10 @@ const state = {
 
   // Bot game state
   botGame: null,
-  timerInterval: null,
+  timerRafId: null,
   lastUrgentSec: -1,
+  lastTimerSecText: '',
+  lastTimerCaptionText: '',
 
   // Online game state
   onlineRoom: null,
@@ -42,12 +44,16 @@ const roulette = new RouletteSpinner(
 );
 const battleView = new BattleViewController();
 
-// ---------- Ambient particles canvas ----------
-function startBgParticles() {
+// ---------- Ambient particles canvas (runs ONLY on home/lobby when visible!) ----------
+const bgParticles = (() => {
   const canvas = document.getElementById('fx-bg-canvas');
   const ctx = canvas.getContext('2d');
   let w = 0;
   let h = 0;
+  let rafId = null;
+  let lastTime = 0;
+  let dots = [];
+
   const resize = () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
@@ -55,36 +61,67 @@ function startBgParticles() {
   resize();
   window.addEventListener('resize', resize);
 
-  const dots = Array.from({ length: 42 }, () => ({
+  dots = Array.from({ length: 34 }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: 1.2 + Math.random() * 2.8,
-    vx: -0.25 + Math.random() * 0.5,
-    vy: -0.5 - Math.random() * 0.7,
-    alpha: 0.25 + Math.random() * 0.5,
+    r: 1.2 + Math.random() * 2.5,
+    vx: -0.22 + Math.random() * 0.44,
+    vy: -0.42 - Math.random() * 0.58,
+    alpha: 0.22 + Math.random() * 0.45,
     color: ['#00e5ff', '#ff2e88', '#ffbe0b', '#fbcfe8'][Math.floor(Math.random() * 4)]
   }));
 
-  const loop = () => {
-    ctx.clearRect(0, 0, w, h);
-    if (state.screen === 'home' || state.screen === 'lobby') {
-      for (const d of dots) {
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
-        if (d.x < -12) d.x = w + 12;
-        if (d.x > w + 12) d.x = -12;
-        ctx.globalAlpha = d.alpha;
-        ctx.fillStyle = d.color;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
+  const loop = (now) => {
+    const shouldRun = !document.hidden && (state.screen === 'home' || state.screen === 'lobby');
+    if (!shouldRun) {
+      rafId = null;
+      ctx.clearRect(0, 0, w, h);
+      return;
     }
-    requestAnimationFrame(loop);
+    const dt = Math.min(2.4, Math.max(0.25, (now - lastTime) / 16.6667));
+    lastTime = now;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
+      if (d.x < -12) d.x = w + 12;
+      if (d.x > w + 12) d.x = -12;
+      ctx.globalAlpha = d.alpha;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && (state.screen === 'home' || state.screen === 'lobby')) {
+      bgParticles.sync();
+    }
+  });
+
+  return {
+    sync() {
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const active = !reduceMotion && !document.hidden && (state.screen === 'home' || state.screen === 'lobby');
+      if (active && rafId === null) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      } else if (!active && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        ctx.clearRect(0, 0, w, h);
+      }
+    }
+  };
+})();
+
+function startBgParticles() {
+  bgParticles.sync();
 }
 
 // ---------- UI helpers ----------
@@ -117,6 +154,7 @@ function showScreen(name) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   document.getElementById(`screen-${name}`).classList.add('active');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  bgParticles.sync();
 }
 
 function getPlayerName() {
@@ -141,41 +179,61 @@ function updateFilterCounters() {
 }
 
 function stopDraftTimer() {
-  if (state.timerInterval) {
-    clearInterval(state.timerInterval);
-    state.timerInterval = null;
+  if (state.timerRafId !== null) {
+    cancelAnimationFrame(state.timerRafId);
+    state.timerRafId = null;
   }
   roulette.stop();
+}
+
+function startDraftTimerLoop(tickFn) {
+  if (state.timerRafId !== null) {
+    cancelAnimationFrame(state.timerRafId);
+    state.timerRafId = null;
+  }
+  const step = () => {
+    const keepGoing = tickFn();
+    if (keepGoing) {
+      state.timerRafId = requestAnimationFrame(step);
+    } else {
+      state.timerRafId = null;
+    }
+  };
+  state.timerRafId = requestAnimationFrame(step);
 }
 
 function updateTimerVisual(remainingSec, totalSec, captionText) {
   const clamped = Math.max(0, remainingSec);
   const ratio = totalSec > 0 ? Math.min(1, clamped / totalSec) : 0;
   const circle = document.getElementById('timer-progress-circle');
-  circle.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+  circle.style.strokeDashoffset = (TIMER_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
 
-  const valEl = document.getElementById('draft-timer-value');
   const displaySec = Math.ceil(clamped);
-  valEl.textContent = String(displaySec);
-  document.getElementById('draft-timer-caption').textContent = captionText;
+  const secText = String(displaySec);
+  if (state.lastTimerSecText !== secText) {
+    state.lastTimerSecText = secText;
+    document.getElementById('draft-timer-value').textContent = secText;
+  }
+  if (state.lastTimerCaptionText !== captionText) {
+    state.lastTimerCaptionText = captionText;
+    document.getElementById('draft-timer-caption').textContent = captionText;
+  }
 
   const center = document.getElementById('timer-center');
-  center.classList.remove('warning', 'urgent');
-  if (captionText !== 'КРУТИМ РУЛЕТКУ...') {
-    if (displaySec <= 5 && displaySec > 0) {
-      center.classList.add('urgent');
-      if (state.lastUrgentSec !== displaySec) {
-        state.lastUrgentSec = displaySec;
-        sound.timerUrgent();
-      }
-    } else if (displaySec <= 10) {
-      center.classList.add('warning');
-    }
+  const isUrgent = captionText !== 'КРУТИМ РУЛЕТКУ...' && displaySec <= 5 && displaySec > 0;
+  const isWarning = captionText !== 'КРУТИМ РУЛЕТКУ...' && !isUrgent && displaySec <= 10;
+  center.classList.toggle('urgent', isUrgent);
+  center.classList.toggle('warning', isWarning);
+  if (isUrgent && state.lastUrgentSec !== displaySec) {
+    state.lastUrgentSec = displaySec;
+    sound.timerUrgent();
   }
 }
 
 function showSpotlight(char, promptText) {
   const card = document.getElementById('spotlight-card');
+  const vp = document.getElementById('roulette-viewport');
+  vp?.classList.add('settled');
   card.classList.remove('hidden');
   const img = document.getElementById('spotlight-img');
   img.src = charImgSrc(char);
@@ -195,6 +253,7 @@ function showSpotlight(char, promptText) {
 
 function hideSpotlight() {
   document.getElementById('spotlight-card').classList.add('hidden');
+  document.getElementById('roulette-viewport')?.classList.remove('settled');
 }
 
 function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
@@ -411,13 +470,14 @@ async function nextBotRound() {
     if (g.p1Picked) finishBotRound();
   }, botDelay);
 
-  // Live 20s countdown timer
-  state.timerInterval = setInterval(() => {
+  // Live 20s countdown timer (smooth rAF ring!)
+  startDraftTimerLoop(() => {
+    if (!state.botGame || state.botGame !== g || state.mode !== 'bot' || g.roundFinishing) {
+      return false;
+    }
     const rem = (g.deadlineAt - Date.now()) / 1000;
     updateTimerVisual(rem, g.roundSeconds, g.p1Picked ? 'ЖДЁМ БОТА...' : 'ОСТАЛОСЬ ВРЕМЕНИ');
     if (rem <= 0) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
       if (!g.p1Picked) {
         const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p1Slots[k]);
         const rnd = open[Math.floor(Math.random() * open.length)];
@@ -432,8 +492,10 @@ async function nextBotRound() {
         g.p2Cat = pick;
       }
       finishBotRound();
+      return false;
     }
-  }, 100);
+    return true;
+  });
 }
 
 function botHandlePlayerPick(catKey, isAuto) {
@@ -477,6 +539,8 @@ function finishBotRound() {
 
   renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
   renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null);
+  battleView.animator.loadImage(g.p1Current);
+  battleView.animator.loadImage(g.p2Current);
   showRoundReveal(g.round, g.playerName, g.p1Current, g.p1Cat, g.botName, g.p2Current, g.p2Cat, g.p1Auto, false);
 
   const isLast = g.round >= CATEGORIES.length;
@@ -651,9 +715,9 @@ function handleOnlineState(room) {
           });
         });
 
-        state.timerInterval = setInterval(() => {
+        startDraftTimerLoop(() => {
           const r = state.onlineRoom;
-          if (!r || r.phase !== 'drafting') return;
+          if (!r || r.phase !== 'drafting') return false;
           const now = serverNow();
           if (now < r.spinEndsAt) {
             updateTimerVisual(r.roundSeconds, r.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
@@ -662,7 +726,8 @@ function handleOnlineState(room) {
             const myP = r.players.find((p) => p?.isYou);
             updateTimerVisual(rem, r.roundSeconds, myP?.pickedCurrent ? 'ЖДЁМ ДРУГА...' : 'ОСТАЛОСЬ ВРЕМЕНИ');
           }
-        }, 100);
+          return true;
+        });
       } else if (serverNow() >= room.spinEndsAt && me?.currentChar) {
         showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор зафиксирован — ждём соперника!' : '👇 Выбери свободную категорию ниже!');
       }
@@ -672,6 +737,8 @@ function handleOnlineState(room) {
       if (last) {
         const myEntry = mySeat === 1 ? last.p1 : last.p2;
         const oppEntry = mySeat === 1 ? last.p2 : last.p1;
+        battleView.animator.loadImage(myEntry.char);
+        battleView.animator.loadImage(oppEntry.char);
         showRoundReveal(
           last.round,
           me?.name || 'Вы', myEntry.char, myEntry.category,
@@ -827,7 +894,7 @@ async function init() {
     `${data.anime.length} аниме • ${data.characters.length} героев • 1 на 1 • 20 сек/тайм`;
 
   buildAnimeFilterModal();
-  initCatalogModal(data.anime, data.characters);
+  const catalogModal = initCatalogModal(data.anime, data.characters);
 
   // Network callbacks
   net.onState = (room) => handleOnlineState(room);
@@ -843,6 +910,7 @@ async function init() {
   });
   document.getElementById('btn-brand-home').addEventListener('click', () => goHome());
   document.getElementById('btn-open-catalog').addEventListener('click', () => {
+    catalogModal.ensureRendered();
     document.getElementById('modal-catalog').classList.remove('hidden');
   });
   document.getElementById('btn-open-rules').addEventListener('click', () => {

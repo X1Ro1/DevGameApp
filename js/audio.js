@@ -1,6 +1,8 @@
 class SoundEngine {
   constructor() {
     this.ctx = null;
+    this.noiseBuffer = null;
+    this.lastTickAt = 0;
     this.muted = localStorage.getItem('animeBattleMuted') === '1';
   }
 
@@ -15,6 +17,20 @@ class SoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  getNoiseBuffer(ctx) {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer;
+    }
+    const len = Math.floor(ctx.sampleRate * 0.6);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
   }
 
   toggleMute() {
@@ -43,31 +59,31 @@ class SoundEngine {
     osc.stop(now + dur + 0.02);
   }
 
-  noise(dur = 0.16, vol = 0.09, filterFreq = 1200) {
+  noise(dur = 0.16, vol = 0.09, filterFreq = 1200, delay = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
-    const sampleCount = Math.floor(ctx.sampleRate * dur);
-    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
-    }
+    const now = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = this.getNoiseBuffer(ctx);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = filterFreq;
+    filter.frequency.setValueAtTime(filterFreq, now);
     const gain = ctx.createGain();
-    gain.gain.value = vol;
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     src.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
-    src.start();
+    src.start(now);
+    src.stop(now + dur + 0.02);
   }
 
   tick(speedRatio = 1) {
+    const nowMs = performance.now();
+    if (nowMs - this.lastTickAt < 38) return;
+    this.lastTickAt = nowMs;
     const f = 520 + Math.min(1, speedRatio) * 340;
-    this.tone(f, 0.032, 'triangle', 0.045, f * 0.65);
+    this.tone(f, 0.03, 'triangle', 0.04, f * 0.65);
   }
 
   land() {
@@ -82,28 +98,43 @@ class SoundEngine {
   }
 
   timerUrgent() {
-    this.tone(860, 0.08, 'square', 0.035, 760);
+    this.tone(860, 0.08, 'square', 0.032, 760);
   }
 
   clash(isCrit = false) {
-    this.noise(isCrit ? 0.24 : 0.14, isCrit ? 0.15 : 0.10, isCrit ? 2200 : 1400);
-    this.tone(isCrit ? 190 : 150, isCrit ? 0.26 : 0.16, 'sawtooth', isCrit ? 0.11 : 0.07, 45);
+    this.noise(isCrit ? 0.24 : 0.14, isCrit ? 0.14 : 0.09, isCrit ? 2200 : 1400);
+    this.tone(isCrit ? 190 : 150, isCrit ? 0.26 : 0.16, 'sawtooth', isCrit ? 0.10 : 0.065, 45);
     if (isCrit) {
-      this.tone(620, 0.22, 'triangle', 0.09, 1200, 0.02);
+      this.tone(620, 0.22, 'triangle', 0.085, 1200, 0.02);
     }
   }
 
+  followUp() {
+    this.noise(0.09, 0.075, 2400);
+    this.tone(420, 0.11, 'triangle', 0.065, 860);
+  }
+
+  dodge() {
+    this.noise(0.11, 0.055, 2600);
+    this.tone(760, 0.12, 'sine', 0.05, 360);
+  }
+
+  heal() {
+    this.tone(520, 0.16, 'sine', 0.06, 780);
+    this.tone(780, 0.22, 'sine', 0.055, 1040, 0.06);
+  }
+
   abilityCutIn() {
-    this.tone(110, 0.42, 'sawtooth', 0.10, 48);
-    this.tone(440, 0.18, 'triangle', 0.08, 880, 0.05);
-    this.tone(660, 0.30, 'sine', 0.09, 1320, 0.12);
-    this.noise(0.18, 0.08, 2800);
+    this.tone(110, 0.38, 'sawtooth', 0.09, 48);
+    this.tone(440, 0.18, 'triangle', 0.075, 880, 0.05);
+    this.tone(660, 0.28, 'sine', 0.085, 1320, 0.12);
+    this.noise(0.16, 0.07, 2800);
   }
 
   koBoom() {
-    this.noise(0.45, 0.18, 900);
-    this.tone(125, 0.6, 'sawtooth', 0.14, 28);
-    this.tone(240, 0.4, 'triangle', 0.09, 50, 0.06);
+    this.noise(0.45, 0.16, 900);
+    this.tone(125, 0.58, 'sawtooth', 0.13, 28);
+    this.tone(240, 0.38, 'triangle', 0.085, 50, 0.06);
   }
 
   victory() {

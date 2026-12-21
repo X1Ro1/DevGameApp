@@ -58,28 +58,29 @@ export class RouletteSpinner {
 
   spin(pool, targetChar, durationMs = 2600) {
     this.stop();
-    const totalCards = 42;
-    const targetIndex = 34;
+    const totalCards = 38;
+    const targetIndex = 31;
 
     const strip = [];
     for (let i = 0; i < totalCards; i++) {
       if (i === targetIndex) {
         strip.push(targetChar);
       } else {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        strip.push(pick);
+        strip.push(pool[Math.floor(Math.random() * pool.length)]);
       }
     }
 
-    this.trackEl.innerHTML = '';
-    const cardEls = strip.map((ch, idx) => {
+    const frag = document.createDocumentFragment();
+    const cardEls = strip.map((ch) => {
       const card = document.createElement('div');
       card.className = 'roulette-item';
       card.style.borderColor = `${ch.animeAccent || '#9b5de5'}66`;
+
       const img = document.createElement('img');
       img.src = charImgSrc(ch);
       img.alt = ch.nameRu;
       img.decoding = 'async';
+      img.loading = 'eager';
       attachImgFallback(img, ch);
 
       const overlay = document.createElement('div');
@@ -92,17 +93,21 @@ export class RouletteSpinner {
       an.textContent = ch.animeShort || ch.animeRu;
       overlay.append(nm, an);
       card.append(img, overlay);
-      this.trackEl.appendChild(card);
+      frag.appendChild(card);
       return card;
     });
 
+    this.trackEl.innerHTML = '';
+    this.trackEl.appendChild(frag);
+    this.viewportEl.classList.remove('settled');
+
     const viewportW = this.viewportEl.clientWidth || 900;
     const targetCenterX = this.padLeft + targetIndex * this.cardStep + this.cardWidth / 2;
-    // Slight natural sub-card jitter so it never looks robotic, still firmly inside winner card
-    const jitter = (Math.random() - 0.5) * 32;
-    const finalOffset = targetCenterX - viewportW / 2 + jitter;
+    // Land dead-center smoothly directly via easing curve — no abrupt post-stop snap!
+    const finalOffset = targetCenterX - viewportW / 2;
     const startOffset = 0;
 
+    this.trackEl.style.transition = '';
     this.trackEl.style.transform = `translate3d(0px, 0, 0)`;
 
     let lastTickIndex = -1;
@@ -112,10 +117,10 @@ export class RouletteSpinner {
       const frame = (now) => {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / durationMs);
-        // Quintic ease-out for punchy fast start and suspenseful crawl at end
-        const eased = 1 - Math.pow(1 - t, 4.2);
+        // Smooth quartic-ish ease-out with subtle micro-settle baked into the curve itself
+        const eased = 1 - Math.pow(1 - t, 3.8);
         const currentOffset = startOffset + (finalOffset - startOffset) * eased;
-        this.trackEl.style.transform = `translate3d(${-currentOffset}px, 0, 0)`;
+        this.trackEl.style.transform = `translate3d(${-currentOffset.toFixed(2)}px, 0, 0)`;
 
         const centerWorld = currentOffset + viewportW / 2 - this.padLeft;
         const currentIdx = Math.floor(centerWorld / this.cardStep);
@@ -128,13 +133,7 @@ export class RouletteSpinner {
           this.rafId = requestAnimationFrame(frame);
         } else {
           this.rafId = null;
-          // Gently snap dead-center onto winner card
-          const exactOffset = targetCenterX - viewportW / 2;
-          this.trackEl.style.transition = 'transform 160ms ease-out';
-          this.trackEl.style.transform = `translate3d(${-exactOffset}px, 0, 0)`;
-          setTimeout(() => {
-            this.trackEl.style.transition = '';
-          }, 180);
+          this.trackEl.style.transform = `translate3d(${-finalOffset.toFixed(2)}px, 0, 0)`;
           cardEls[targetIndex]?.classList.add('winner-glow');
           sound.land();
           resolve(targetChar);

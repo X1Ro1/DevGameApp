@@ -13,6 +13,9 @@ export function initCatalogModal(animeList, characters) {
   const sortSel = document.getElementById('catalog-sort-select');
   const countEl = document.getElementById('catalog-count');
 
+  let initialized = false;
+  let searchTimer = null;
+
   animeSel.innerHTML = `<option value="all">Все аниме (${animeList.length})</option>`;
   for (const a of animeList) {
     const opt = document.createElement('option');
@@ -56,6 +59,7 @@ export function initCatalogModal(animeList, characters) {
       img.src = charImgSrc(c);
       img.alt = c.nameRu;
       img.loading = 'lazy';
+      img.decoding = 'async';
       attachImgFallback(img, c);
 
       const grade = document.createElement('div');
@@ -96,11 +100,20 @@ export function initCatalogModal(animeList, characters) {
       frag.appendChild(card);
     }
     grid.appendChild(frag);
+    initialized = true;
   }
 
-  searchEl.addEventListener('input', render);
+  searchEl.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 90);
+  });
   animeSel.addEventListener('change', render);
   sortSel.addEventListener('change', render);
-  render();
-  return { render };
+
+  return {
+    render,
+    ensureRendered() {
+      if (!initialized) render();
+    }
+  };
 }

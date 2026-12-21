@@ -6,7 +6,8 @@
   <title>Anime Battle — Создай бойца из 30 аниме</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="./images/bg-home.webp" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -216,32 +217,34 @@
           <span class="roulette-sub" id="roulette-sub-text">Для каждого игрока выпадает свой случайный персонаж</span>
         </div>
 
-        <div class="roulette-viewport" id="roulette-viewport">
-          <div class="roulette-fade-left"></div>
-          <div class="roulette-fade-right"></div>
-          <div class="roulette-needle">
-            <div class="needle-top"></div>
-            <div class="needle-line"></div>
-            <div class="needle-bottom"></div>
-          </div>
-          <div class="roulette-track" id="roulette-track"></div>
-        </div>
-
-        <!-- Landed Character Spotlight -->
-        <div class="spotlight-card hidden" id="spotlight-card">
-          <div class="spotlight-img-wrap" id="spotlight-img-wrap">
-            <img id="spotlight-img" alt="" />
-          </div>
-          <div class="spotlight-info">
-            <div class="spotlight-anime-badge" id="spotlight-anime">Аниме</div>
-            <h3 class="spotlight-name" id="spotlight-name">Имя персонажа</h3>
-            <div class="spotlight-en" id="spotlight-en">Original Name</div>
-            <div class="spotlight-ability">
-              <span class="ab-label">Козырь:</span>
-              <span id="spotlight-ability-name">—</span>
+        <div class="roulette-stage-body">
+          <div class="roulette-viewport" id="roulette-viewport">
+            <div class="roulette-fade-left"></div>
+            <div class="roulette-fade-right"></div>
+            <div class="roulette-needle">
+              <div class="needle-top"></div>
+              <div class="needle-line"></div>
+              <div class="needle-bottom"></div>
             </div>
-            <div class="spotlight-prompt" id="spotlight-prompt">
-              👇 Выбери свободную категорию ниже! Статы раскроются в бою!
+            <div class="roulette-track" id="roulette-track"></div>
+          </div>
+
+          <!-- Landed Character Spotlight (cross-fades in place with zero layout shift) -->
+          <div class="spotlight-card hidden" id="spotlight-card">
+            <div class="spotlight-img-wrap" id="spotlight-img-wrap">
+              <img id="spotlight-img" alt="" decoding="async" />
+            </div>
+            <div class="spotlight-info">
+              <div class="spotlight-anime-badge" id="spotlight-anime">Аниме</div>
+              <h3 class="spotlight-name" id="spotlight-name">Имя персонажа</h3>
+              <div class="spotlight-en" id="spotlight-en">Original Name</div>
+              <div class="spotlight-ability">
+                <span class="ab-label">Козырь:</span>
+                <span id="spotlight-ability-name">—</span>
+              </div>
+              <div class="spotlight-prompt" id="spotlight-prompt">
+                👇 Выбери свободную категорию ниже! Статы раскроются в бою!
+              </div>
             </div>
           </div>
         </div>
@@ -336,9 +339,12 @@
       <div id="battle-fight-phase" class="battle-fight-phase hidden">
         <!-- Top Arcade HP HUD -->
         <div class="fight-hud">
-          <div class="hp-panel p1">
+          <div class="hp-panel p1" id="hp-p1-panel">
             <div class="hp-top">
-              <span class="hp-name" id="hp-p1-name">Игрок 1</span>
+              <div class="hp-name-wrap">
+                <span class="hp-name" id="hp-p1-name">Игрок 1</span>
+                <span class="hp-status-badges" id="hp-p1-badges"></span>
+              </div>
               <span class="hp-num" id="hp-p1-num">1500 / 1500</span>
             </div>
             <div class="hp-bar-outer">
@@ -352,10 +358,13 @@
             <div class="frc-cat" id="fight-cat-badge">⚡ СКОРОСТЬ</div>
           </div>
 
-          <div class="hp-panel p2">
+          <div class="hp-panel p2" id="hp-p2-panel">
             <div class="hp-top">
               <span class="hp-num" id="hp-p2-num">1500 / 1500</span>
-              <span class="hp-name" id="hp-p2-name">Игрок 2</span>
+              <div class="hp-name-wrap align-right">
+                <span class="hp-status-badges" id="hp-p2-badges"></span>
+                <span class="hp-name" id="hp-p2-name">Игрок 2</span>
+              </div>
             </div>
             <div class="hp-bar-outer">
               <div class="hp-bar-trail" id="hp-p2-trail"></div>
@@ -367,6 +376,9 @@
         <!-- Canvas Fight Stage -->
         <div class="arena-canvas-wrap">
           <canvas id="arena-canvas" width="1200" height="440"></canvas>
+
+          <!-- Compact Passive / Reaction Event Pills -->
+          <div id="trigger-toast-layer" class="trigger-toast-layer"></div>
 
           <!-- Manga Ability Cut-In Banner -->
           <div id="ability-cutin" class="ability-cutin hidden">

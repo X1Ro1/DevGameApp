@@ -7,7 +7,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Наруто Узумаки",
     "nameEn": "Naruto Uzumaki",
-    "image": "/images/chars/naruto_uzumaki.png",
+    "image": "/images/chars/naruto_uzumaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
     "stats": {
       "str": 91,
@@ -31,7 +31,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Саске Учиха",
     "nameEn": "Sasuke Uchiha",
-    "image": "/images/chars/sasuke_uchiha.png",
+    "image": "/images/chars/sasuke_uchiha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b13-SISLEw1oAD7a.png",
     "stats": {
       "str": 87,
@@ -55,7 +55,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Итачи Учиха",
     "nameEn": "Itachi Uchiha",
-    "image": "/images/chars/itachi_uchiha.png",
+    "image": "/images/chars/itachi_uchiha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b14-9Kb1E5oel1ke.png",
     "stats": {
       "str": 76,
@@ -79,7 +79,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Мадара Учиха",
     "nameEn": "Madara Uchiha",
-    "image": "/images/chars/madara_uchiha.png",
+    "image": "/images/chars/madara_uchiha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png",
     "stats": {
       "str": 95,
@@ -103,7 +103,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Какаши Хатаке",
     "nameEn": "Kakashi Hatake",
-    "image": "/images/chars/kakashi_hatake.png",
+    "image": "/images/chars/kakashi_hatake.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b85-mkVBh2yjxjmx.png",
     "stats": {
       "str": 77,
@@ -127,7 +127,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Минато Намиказе",
     "nameEn": "Minato Namikaze",
-    "image": "/images/chars/minato_namikaze.png",
+    "image": "/images/chars/minato_namikaze.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b2535-Xq9WKNPJQEt3.png",
     "stats": {
       "str": 80,
@@ -151,7 +151,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Хаширама Сенджу",
     "nameEn": "Hashirama Senju",
-    "image": "/images/chars/hashirama_senju.png",
+    "image": "/images/chars/hashirama_senju.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n12464-fcgqkCPZoREw.png",
     "stats": {
       "str": 93,
@@ -175,7 +175,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Пейн (Нагато)",
     "nameEn": "Nagato",
-    "image": "/images/chars/pain_nagato.png",
+    "image": "/images/chars/pain_nagato.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b3180-ITMGBLWNBOgV.png",
     "stats": {
       "str": 83,
@@ -199,7 +199,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Обито Учиха",
     "nameEn": "Obito Uchiha",
-    "image": "/images/chars/obito_uchiha.png",
+    "image": "/images/chars/obito_uchiha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b3149-j6cl8A9yup51.png",
     "stats": {
       "str": 84,
@@ -223,7 +223,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Майто Гай",
     "nameEn": "Might Guy",
-    "image": "/images/chars/might_guy.png",
+    "image": "/images/chars/might_guy.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png",
     "stats": {
       "str": 96,
@@ -247,7 +247,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Гаара",
     "nameEn": "Gaara",
-    "image": "/images/chars/gaara.png",
+    "image": "/images/chars/gaara.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1662-4E5J0LX9jZKZ.png",
     "stats": {
       "str": 76,
@@ -271,7 +271,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Джирайя",
     "nameEn": "Jiraiya",
-    "image": "/images/chars/jiraiya.png",
+    "image": "/images/chars/jiraiya.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b2423-RO5MyoXSA9OL.png",
     "stats": {
       "str": 84,
@@ -295,7 +295,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Сакура Харуно",
     "nameEn": "Sakura Haruno",
-    "image": "/images/chars/sakura_haruno.png",
+    "image": "/images/chars/sakura_haruno.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145-IorfpI8arxeX.png",
     "stats": {
       "str": 90,
@@ -343,7 +343,7 @@
     "animeAccent": "#ff7a18",
     "nameRu": "Орочимару",
     "nameEn": "Orochimaru",
-    "image": "/images/chars/orochimaru.png",
+    "image": "/images/chars/orochimaru.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n2455-V9tLMS3TIgJW.png",
     "stats": {
       "str": 79,
@@ -367,7 +367,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Ичиго Куросаки",
     "nameEn": "Ichigo Kurosaki",
-    "image": "/images/chars/ichigo_kurosaki.png",
+    "image": "/images/chars/ichigo_kurosaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b5-a7bkJgjhhigE.png",
     "stats": {
       "str": 93,
@@ -391,7 +391,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Сосукэ Айдзен",
     "nameEn": "Sousuke Aizen",
-    "image": "/images/chars/sosuke_aizen.png",
+    "image": "/images/chars/sosuke_aizen.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png",
     "stats": {
       "str": 92,
@@ -463,7 +463,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Бьякуя Кучики",
     "nameEn": "Byakuya Kuchiki",
-    "image": "/images/chars/byakuya_kuchiki.png",
+    "image": "/images/chars/byakuya_kuchiki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png",
     "stats": {
       "str": 83,
@@ -511,7 +511,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Кисукэ Урахара",
     "nameEn": "Kisuke Urahara",
-    "image": "/images/chars/kisuke_urahara.png",
+    "image": "/images/chars/kisuke_urahara.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png",
     "stats": {
       "str": 81,
@@ -535,7 +535,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Улькиорра Сифер",
     "nameEn": "Ulquiorra Cifer",
-    "image": "/images/chars/ulquiorra_cifer.png",
+    "image": "/images/chars/ulquiorra_cifer.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1081-xLTqHfLL2I2W.png",
     "stats": {
       "str": 89,
@@ -583,7 +583,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Рукия Кучики",
     "nameEn": "Rukia Kuchiki",
-    "image": "/images/chars/rukia_kuchiki.png",
+    "image": "/images/chars/rukia_kuchiki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b6-25WoBeWMZXBc.png",
     "stats": {
       "str": 73,
@@ -607,7 +607,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Йоруичи Сихоин",
     "nameEn": "Yoruichi Shihouin",
-    "image": "/images/chars/yoruichi_shihoin.png",
+    "image": "/images/chars/yoruichi_shihoin.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png",
     "stats": {
       "str": 84,
@@ -655,7 +655,7 @@
     "animeAccent": "#00d4ff",
     "nameRu": "Яхве",
     "nameEn": "Yhwach",
-    "image": "/images/chars/yhwach.png",
+    "image": "/images/chars/yhwach.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b68537-iUYuTUyHRJpf.png",
     "stats": {
       "str": 94,
@@ -703,7 +703,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Сатору Годжо",
     "nameEn": "Satoru Gojou",
-    "image": "/images/chars/satoru_gojo.png",
+    "image": "/images/chars/satoru_gojo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
     "stats": {
       "str": 92,
@@ -727,7 +727,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Рёмен Сукуна",
     "nameEn": "Sukuna",
-    "image": "/images/chars/ryomen_sukuna.png",
+    "image": "/images/chars/ryomen_sukuna.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133701-rCQuDpHr3UZL.png",
     "stats": {
       "str": 95,
@@ -751,7 +751,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Юдзи Итадори",
     "nameEn": "Yuuji Itadori",
-    "image": "/images/chars/yuji_itadori.png",
+    "image": "/images/chars/yuji_itadori.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
     "stats": {
       "str": 88,
@@ -775,7 +775,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Мегуми Фушигуро",
     "nameEn": "Megumi Fushiguro",
-    "image": "/images/chars/megumi_fushiguro.png",
+    "image": "/images/chars/megumi_fushiguro.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png",
     "stats": {
       "str": 76,
@@ -847,7 +847,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Сугуру Гэто",
     "nameEn": "Suguru Getou",
-    "image": "/images/chars/suguru_geto.png",
+    "image": "/images/chars/suguru_geto.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png",
     "stats": {
       "str": 82,
@@ -871,7 +871,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Кэнто Нанами",
     "nameEn": "Kento Nanami",
-    "image": "/images/chars/kento_nanami.png",
+    "image": "/images/chars/kento_nanami.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133704-8wLTGjc234q2.png",
     "stats": {
       "str": 84,
@@ -895,7 +895,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Аой Тодо",
     "nameEn": "Aoi Toudou",
-    "image": "/images/chars/aoi_todo.png",
+    "image": "/images/chars/aoi_todo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137975-6TH7PiLWJaqy.png",
     "stats": {
       "str": 88,
@@ -919,7 +919,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Махито",
     "nameEn": "Mahito",
-    "image": "/images/chars/mahito.png",
+    "image": "/images/chars/mahito.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133702-Y7JRG5vAvjIL.png",
     "stats": {
       "str": 80,
@@ -943,7 +943,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Нобара Кугисаки",
     "nameEn": "Nobara Kugisaki",
-    "image": "/images/chars/nobara_kugisaki.png",
+    "image": "/images/chars/nobara_kugisaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png",
     "stats": {
       "str": 70,
@@ -967,7 +967,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Маки Зенин",
     "nameEn": "Maki Zenin",
-    "image": "/images/chars/maki_zenin.png",
+    "image": "/images/chars/maki_zenin.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b134167-5TCytk45YByD.png",
     "stats": {
       "str": 91,
@@ -991,7 +991,7 @@
     "animeAccent": "#9b5de5",
     "nameRu": "Чосо",
     "nameEn": "Chousou",
-    "image": "/images/chars/choso.png",
+    "image": "/images/chars/choso.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png",
     "stats": {
       "str": 82,
@@ -1039,7 +1039,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Лайт Ягами (Кира)",
     "nameEn": "Light Yagami",
-    "image": "/images/chars/light_yagami.png",
+    "image": "/images/chars/light_yagami.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
     "stats": {
       "str": 42,
@@ -1063,7 +1063,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "L (Эл Лоулайт)",
     "nameEn": "L Lawliet",
-    "image": "/images/chars/l_lawliet.png",
+    "image": "/images/chars/l_lawliet.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
     "stats": {
       "str": 36,
@@ -1111,7 +1111,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Миса Аманэ",
     "nameEn": "Misa Amane",
-    "image": "/images/chars/misa_amane.png",
+    "image": "/images/chars/misa_amane.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b835-CiZa8y2z2gCz.png",
     "stats": {
       "str": 22,
@@ -1159,7 +1159,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Мелло",
     "nameEn": "Mello",
-    "image": "/images/chars/mello.png",
+    "image": "/images/chars/mello.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b463-QBLeLf6XxVg6.png",
     "stats": {
       "str": 44,
@@ -1183,7 +1183,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Рэм",
     "nameEn": "Rem",
-    "image": "/images/chars/rem.png",
+    "image": "/images/chars/rem.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n1905-9GfCvLFKNRLR.png",
     "stats": {
       "str": 70,
@@ -1255,7 +1255,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Ватари",
     "nameEn": "Watari",
-    "image": "/images/chars/watari.png",
+    "image": "/images/chars/watari.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n2179-qF49l5qEurt5.png",
     "stats": {
       "str": 34,
@@ -1279,7 +1279,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Наоми Мисора",
     "nameEn": "Naomi Misora",
-    "image": "/images/chars/naomi_misora.png",
+    "image": "/images/chars/naomi_misora.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b4959-DKXw1VYrvael.png",
     "stats": {
       "str": 45,
@@ -1303,7 +1303,7 @@
     "animeAccent": "#c0392b",
     "nameRu": "Тота Мацуда",
     "nameEn": "Touta Matsuda",
-    "image": "/images/chars/touta_matsuda.png",
+    "image": "/images/chars/touta_matsuda.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n1906-JCWKEGGook3Z.png",
     "stats": {
       "str": 42,
@@ -1351,7 +1351,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Леви Аккерман",
     "nameEn": "Levi",
-    "image": "/images/chars/levi_ackerman.png",
+    "image": "/images/chars/levi_ackerman.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png",
     "stats": {
       "str": 85,
@@ -1375,7 +1375,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Микаса Аккерман",
     "nameEn": "Mikasa Ackerman",
-    "image": "/images/chars/mikasa_ackerman.png",
+    "image": "/images/chars/mikasa_ackerman.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
     "stats": {
       "str": 83,
@@ -1399,7 +1399,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Армин Арлерт",
     "nameEn": "Armin Arlert",
-    "image": "/images/chars/armin_arlert.png",
+    "image": "/images/chars/armin_arlert.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b46494-g7xYYuBtYPnO.png",
     "stats": {
       "str": 84,
@@ -1423,7 +1423,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Эрвин Смит",
     "nameEn": "Erwin Smith",
-    "image": "/images/chars/erwin_smith.png",
+    "image": "/images/chars/erwin_smith.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b46496-Mu86MENd5wNB.png",
     "stats": {
       "str": 66,
@@ -1447,7 +1447,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Райнер Браун",
     "nameEn": "Reiner Braun",
-    "image": "/images/chars/reiner_braun.png",
+    "image": "/images/chars/reiner_braun.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b46484-P6A2GjNQn49F.png",
     "stats": {
       "str": 86,
@@ -1471,7 +1471,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Зик Йегер",
     "nameEn": "Zeke Yeager",
-    "image": "/images/chars/zeke_yeager.png",
+    "image": "/images/chars/zeke_yeager.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b125661-FiqFvAtNlL0v.png",
     "stats": {
       "str": 85,
@@ -1519,7 +1519,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Ханджи Зоэ",
     "nameEn": "Hanji Zoe",
-    "image": "/images/chars/hange_zoe.png",
+    "image": "/images/chars/hange_zoe.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b71121-7R7CnQd3lHgt.png",
     "stats": {
       "str": 58,
@@ -1543,7 +1543,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Жан Кирштейн",
     "nameEn": "Jean Kirstein",
-    "image": "/images/chars/jean_kirstein.png",
+    "image": "/images/chars/jean_kirstein.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b46498-ritqAj9FW6jX.png",
     "stats": {
       "str": 62,
@@ -1567,7 +1567,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Хистория Рейсс",
     "nameEn": "Historia Reiss",
-    "image": "/images/chars/historia_reiss.png",
+    "image": "/images/chars/historia_reiss.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b62481-ZZDa7vn17lMU.png",
     "stats": {
       "str": 42,
@@ -1639,7 +1639,7 @@
     "animeAccent": "#8d6e63",
     "nameRu": "Пик Фингер",
     "nameEn": "Pieck Finger",
-    "image": "/images/chars/pieck_finger.png",
+    "image": "/images/chars/pieck_finger.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b125603-Z2rgiHUGbAmY.png",
     "stats": {
       "str": 66,
@@ -1663,7 +1663,7 @@
     "animeAccent": "#facc15",
     "nameRu": "Коро-сенсей",
     "nameEn": "Korosensei",
-    "image": "/images/chars/korosensei.png",
+    "image": "/images/chars/korosensei.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b65643-jimrOw0RGtoB.png",
     "stats": {
       "str": 86,
@@ -1687,7 +1687,7 @@
     "animeAccent": "#facc15",
     "nameRu": "Нагиса Сиота",
     "nameEn": "Nagisa Shiota",
-    "image": "/images/chars/nagisa_shiota.png",
+    "image": "/images/chars/nagisa_shiota.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b65645-nWH4mBMW5lYw.png",
     "stats": {
       "str": 52,
@@ -1735,7 +1735,7 @@
     "animeAccent": "#facc15",
     "nameRu": "Тадаоми Карасума",
     "nameEn": "Tadaomi Karasuma",
-    "image": "/images/chars/tadaomi_karasuma.png",
+    "image": "/images/chars/tadaomi_karasuma.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/73881-Ukr6cBzK8dsi.png",
     "stats": {
       "str": 76,
@@ -1783,7 +1783,7 @@
     "animeAccent": "#facc15",
     "nameRu": "Рицу (Автономный ИИ)",
     "nameEn": "Ritsu",
-    "image": "/images/chars/ritsu.png",
+    "image": "/images/chars/ritsu.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/74832-88SvstxVuDGn.png",
     "stats": {
       "str": 46,
@@ -1879,7 +1879,7 @@
     "animeAccent": "#facc15",
     "nameRu": "Рёма Терасака",
     "nameEn": "Ryouma Terasaka",
-    "image": "/images/chars/ryoma_terasaka.png",
+    "image": "/images/chars/ryoma_terasaka.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b85809-BFkfxOTFfjbw.png",
     "stats": {
       "str": 70,
@@ -1951,7 +1951,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Киётака Аянокоджи",
     "nameEn": "Kiyotaka Ayanokouji",
-    "image": "/images/chars/kiyotaka_ayanokoji.png",
+    "image": "/images/chars/kiyotaka_ayanokoji.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123212-ewZgUQr9vvEM.png",
     "stats": {
       "str": 78,
@@ -1975,7 +1975,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Сузуне Хорикита",
     "nameEn": "Suzune Horikita",
-    "image": "/images/chars/suzune_horikita.png",
+    "image": "/images/chars/suzune_horikita.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123213-jUfrGBXfW7BL.png",
     "stats": {
       "str": 50,
@@ -1999,7 +1999,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Кей Каруизава",
     "nameEn": "Kei Karuizawa",
-    "image": "/images/chars/kei_karuizawa.png",
+    "image": "/images/chars/kei_karuizawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b141122-6Zk52eU3VK3O.png",
     "stats": {
       "str": 30,
@@ -2047,7 +2047,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Какеру Рюэн",
     "nameEn": "Kakeru Ryuuen",
-    "image": "/images/chars/kakeru_ryuen.png",
+    "image": "/images/chars/kakeru_ryuen.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b159627-kWwSUA1XR1Kx.png",
     "stats": {
       "str": 70,
@@ -2071,7 +2071,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Хонами Ичиносэ",
     "nameEn": "Honami Ichinose",
-    "image": "/images/chars/honami_ichinose.png",
+    "image": "/images/chars/honami_ichinose.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123216-N9tQZf2XIKu6.png",
     "stats": {
       "str": 34,
@@ -2095,7 +2095,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Рокусуке Коэнджи",
     "nameEn": "Rokusuke Kouenji",
-    "image": "/images/chars/roksusuke_koenji.png",
+    "image": "/images/chars/roksusuke_koenji.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b158988-P28e8SU3WpGK.png",
     "stats": {
       "str": 80,
@@ -2119,7 +2119,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Кикё Кушида",
     "nameEn": "Kikyou Kushida",
-    "image": "/images/chars/kikyo_kushida.png",
+    "image": "/images/chars/kikyo_kushida.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123214-Ym9cldopi3yR.png",
     "stats": {
       "str": 34,
@@ -2143,7 +2143,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Манабу Хорикита",
     "nameEn": "Manabu Horikita",
-    "image": "/images/chars/manabu_horikita.png",
+    "image": "/images/chars/manabu_horikita.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123219-OEMawnnYXMFY.png",
     "stats": {
       "str": 72,
@@ -2167,7 +2167,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Йоске Хирата",
     "nameEn": "Yousuke Hirata",
-    "image": "/images/chars/yousuke_hirata.png",
+    "image": "/images/chars/yousuke_hirata.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123218-HLOaxZINQojE.png",
     "stats": {
       "str": 52,
@@ -2215,7 +2215,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Кэн Судо",
     "nameEn": "Ken Sudou",
-    "image": "/images/chars/ken_sudo.png",
+    "image": "/images/chars/ken_sudo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b207025-gpnIy6ewtfVu.png",
     "stats": {
       "str": 74,
@@ -2287,7 +2287,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Гароу",
     "nameEn": "Garou",
-    "image": "/images/chars/garou.png",
+    "image": "/images/chars/garou.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89277-xBGb4B5YISXg.png",
     "stats": {
       "str": 94,
@@ -2311,7 +2311,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Тацумаки",
     "nameEn": "Tatsumaki",
-    "image": "/images/chars/tatsumaki.png",
+    "image": "/images/chars/tatsumaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b81929-WPVp2LQoWgkc.png",
     "stats": {
       "str": 62,
@@ -2335,7 +2335,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Фубуки",
     "nameEn": "Fubuki",
-    "image": "/images/chars/fubuki.png",
+    "image": "/images/chars/fubuki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b81931-fmouMoprPVbV.png",
     "stats": {
       "str": 44,
@@ -2359,7 +2359,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Бэнг (Серебряный Клык)",
     "nameEn": "Bang",
-    "image": "/images/chars/bang.png",
+    "image": "/images/chars/bang.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n81141-1ml7Q6X2B508.png",
     "stats": {
       "str": 87,
@@ -2383,7 +2383,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Кинг",
     "nameEn": "King",
-    "image": "/images/chars/king_opm.png",
+    "image": "/images/chars/king_opm.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n88907-M7QLjYvp2LEp.png",
     "stats": {
       "str": 14,
@@ -2407,7 +2407,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Сверхзвуковой Соник",
     "nameEn": "Speed-o'-Sound Sonic",
-    "image": "/images/chars/sonic_opm.png",
+    "image": "/images/chars/sonic_opm.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b74167-FE8EtGtHUM77.png",
     "stats": {
       "str": 70,
@@ -2431,7 +2431,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Борос",
     "nameEn": "Boros",
-    "image": "/images/chars/boros.png",
+    "image": "/images/chars/boros.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n89263-GPItRQ64F27D.png",
     "stats": {
       "str": 97,
@@ -2455,7 +2455,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Бесправный Ездок",
     "nameEn": "Mumen Rider",
-    "image": "/images/chars/mumen_rider.png",
+    "image": "/images/chars/mumen_rider.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b81935-NGDgB9J4MMlF.png",
     "stats": {
       "str": 28,
@@ -2479,7 +2479,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Атомный Самурай",
     "nameEn": "Atomic Samurai",
-    "image": "/images/chars/atomic_samurai.png",
+    "image": "/images/chars/atomic_samurai.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b154767-B8TieN81pfMI.png",
     "stats": {
       "str": 86,
@@ -2503,7 +2503,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Световой Флэш",
     "nameEn": "Flashy Flash",
-    "image": "/images/chars/flashy_flash.png",
+    "image": "/images/chars/flashy_flash.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138981-74nPW2rXVews.png",
     "stats": {
       "str": 82,
@@ -2527,7 +2527,7 @@
     "animeAccent": "#fbbf24",
     "nameRu": "Стальная Бита",
     "nameEn": "Metal Bat",
-    "image": "/images/chars/metal_bat.png",
+    "image": "/images/chars/metal_bat.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89156-kGKJyhWnCTHy.png",
     "stats": {
       "str": 88,
@@ -2551,7 +2551,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Изуку Мидория (Деку)",
     "nameEn": "Izuku Midoriya",
-    "image": "/images/chars/izuku_midoriya.png",
+    "image": "/images/chars/izuku_midoriya.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89028-8w1I9o1ISHMg.png",
     "stats": {
       "str": 92,
@@ -2575,7 +2575,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Кацуки Бакуго",
     "nameEn": "Katsuki Bakugou",
-    "image": "/images/chars/katsuki_bakugo.png",
+    "image": "/images/chars/katsuki_bakugo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png",
     "stats": {
       "str": 86,
@@ -2599,7 +2599,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Шото Тодороки",
     "nameEn": "Shouto Todoroki",
-    "image": "/images/chars/shoto_todoroki.png",
+    "image": "/images/chars/shoto_todoroki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89220-KNBwaVFAR8FD.png",
     "stats": {
       "str": 78,
@@ -2695,7 +2695,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Даби",
     "nameEn": "Dabi",
-    "image": "/images/chars/dabi.png",
+    "image": "/images/chars/dabi.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126378-RFSljq5koy5U.png",
     "stats": {
       "str": 76,
@@ -2719,7 +2719,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Шота Айзава (Сотриголова)",
     "nameEn": "Shouta Aizawa",
-    "image": "/images/chars/shota_aizawa.png",
+    "image": "/images/chars/shota_aizawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89225-XBgvUhI9naVI.png",
     "stats": {
       "str": 74,
@@ -2743,7 +2743,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Ястреб (Кейго Таками)",
     "nameEn": "Hawks",
-    "image": "/images/chars/hawks_mha.png",
+    "image": "/images/chars/hawks_mha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128299-eMEsWazNXE56.png",
     "stats": {
       "str": 70,
@@ -2767,7 +2767,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Старатель (Эндевор)",
     "nameEn": "Endeavor",
-    "image": "/images/chars/endeavor.png",
+    "image": "/images/chars/endeavor.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126158-Wix9rh7unTDQ.png",
     "stats": {
       "str": 88,
@@ -2791,7 +2791,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Очако Урарака",
     "nameEn": "Ochako Uraraka",
-    "image": "/images/chars/ochaco_uraraka.png",
+    "image": "/images/chars/ochaco_uraraka.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89221-gSF2a4gPbG4m.png",
     "stats": {
       "str": 58,
@@ -2815,7 +2815,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Химико Тога",
     "nameEn": "Himiko Toga",
-    "image": "/images/chars/himiko_toga.png",
+    "image": "/images/chars/himiko_toga.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b125619-iQxQoGHJvjRJ.png",
     "stats": {
       "str": 56,
@@ -2839,7 +2839,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Мирио Тогата (Лемиллион)",
     "nameEn": "Mirio Togata",
-    "image": "/images/chars/mirio_togata.png",
+    "image": "/images/chars/mirio_togata.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123527-rz0OotcLY0E4.png",
     "stats": {
       "str": 82,
@@ -2863,7 +2863,7 @@
     "animeAccent": "#22c55e",
     "nameRu": "Убийца Героев Стейн",
     "nameEn": "Stain",
-    "image": "/images/chars/stain_mha.png",
+    "image": "/images/chars/stain_mha.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126067-ZL6sRFyaqX9c.png",
     "stats": {
       "str": 76,
@@ -2887,7 +2887,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Субару Нацуки",
     "nameEn": "Subaru Natsuki",
-    "image": "/images/chars/subaru_natsuki.png",
+    "image": "/images/chars/subaru_natsuki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88573-F8yMTK9GhnTA.png",
     "stats": {
       "str": 44,
@@ -2935,7 +2935,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Рем",
     "nameEn": "Rem",
-    "image": "/images/chars/rem_rezero.png",
+    "image": "/images/chars/rem_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88575-Ayu8UPDA8NS6.png",
     "stats": {
       "str": 80,
@@ -2959,7 +2959,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Рам",
     "nameEn": "Ram",
-    "image": "/images/chars/ram_rezero.png",
+    "image": "/images/chars/ram_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88576-NWkotUiJ3mK3.png",
     "stats": {
       "str": 66,
@@ -2983,7 +2983,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Рейнхард ван Астрея",
     "nameEn": "Reinhard van Astrea",
-    "image": "/images/chars/reinhard_rezero.png",
+    "image": "/images/chars/reinhard_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88577-nrwzPBVwqAfO.png",
     "stats": {
       "str": 97,
@@ -3007,7 +3007,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Беатрис",
     "nameEn": "Beatrice",
-    "image": "/images/chars/beatrice_rezero.png",
+    "image": "/images/chars/beatrice_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b90181-wRPm0OEaucmw.png",
     "stats": {
       "str": 36,
@@ -3031,7 +3031,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Ехидна",
     "nameEn": "Echidna",
-    "image": "/images/chars/echidna_rezero.png",
+    "image": "/images/chars/echidna_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b129330-ZUtYw4n7N0uH.png",
     "stats": {
       "str": 30,
@@ -3055,7 +3055,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Розвааль Л. Матерс",
     "nameEn": "Roswaal L. Mathers",
-    "image": "/images/chars/roswaal_rezero.png",
+    "image": "/images/chars/roswaal_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b90182-Ho0NS06tc6NL.png",
     "stats": {
       "str": 62,
@@ -3079,7 +3079,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Гарфиэль Тинзель",
     "nameEn": "Garfiel Tinsel",
-    "image": "/images/chars/garfiel_rezero.png",
+    "image": "/images/chars/garfiel_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b133847-8I2Pjoz232vS.png",
     "stats": {
       "str": 85,
@@ -3103,7 +3103,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Юлиус Юклиус",
     "nameEn": "Julius Juukulius",
-    "image": "/images/chars/julius_rezero.png",
+    "image": "/images/chars/julius_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b90183-LWx59kSa5Vjl.png",
     "stats": {
       "str": 76,
@@ -3127,7 +3127,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Эльза Гранхирт",
     "nameEn": "Elsa Granhiert",
-    "image": "/images/chars/elsa_rezero.png",
+    "image": "/images/chars/elsa_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b90180-YXbXfcSlalav.png",
     "stats": {
       "str": 74,
@@ -3151,7 +3151,7 @@
     "animeAccent": "#60a5fa",
     "nameRu": "Сателла (Ведьма Зависти)",
     "nameEn": "Satella",
-    "image": "/images/chars/satella_rezero.png",
+    "image": "/images/chars/satella_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/127242-UVgHhBEnLAJn.png",
     "stats": {
       "str": 78,
@@ -3175,7 +3175,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Рудеус Грейрат",
     "nameEn": "Rudeus Greyrat",
-    "image": "/images/chars/rudeus_greyrat.png",
+    "image": "/images/chars/rudeus_greyrat.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88348-bIe5XnXdRpmX.png",
     "stats": {
       "str": 64,
@@ -3199,7 +3199,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Эрис Бореас Грейрат",
     "nameEn": "Eris Boreas Greyrat",
-    "image": "/images/chars/eris_boreas_greyrat.png",
+    "image": "/images/chars/eris_boreas_greyrat.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88349-5dsNUah3oBj8.png",
     "stats": {
       "str": 85,
@@ -3223,7 +3223,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Рокси Мигурдия",
     "nameEn": "Roxy Migurdia",
-    "image": "/images/chars/roxy_migurdia.png",
+    "image": "/images/chars/roxy_migurdia.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88350-QU1iwgZ887U8.png",
     "stats": {
       "str": 36,
@@ -3247,7 +3247,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Сильфиетта (Фиц)",
     "nameEn": "Sylphiette",
-    "image": "/images/chars/sylphiette.png",
+    "image": "/images/chars/sylphiette.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88346-h8kCL93AXj4n.png",
     "stats": {
       "str": 44,
@@ -3271,7 +3271,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Орстед (Бог Дракон)",
     "nameEn": "Orsted",
-    "image": "/images/chars/orsted.png",
+    "image": "/images/chars/orsted.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b187382-NBP6I5OKXHH9.png",
     "stats": {
       "str": 98,
@@ -3295,7 +3295,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Гислейн Дедольдия",
     "nameEn": "Ghislaine Dedoldia",
-    "image": "/images/chars/ghislaine_dedoldia.png",
+    "image": "/images/chars/ghislaine_dedoldia.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b206392-BKJ4J3S2FzpF.png",
     "stats": {
       "str": 86,
@@ -3319,7 +3319,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Пол Грейрат",
     "nameEn": "Paul Greyrat",
-    "image": "/images/chars/paul_greyrat.png",
+    "image": "/images/chars/paul_greyrat.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88347-YtQTlChhN50m.png",
     "stats": {
       "str": 78,
@@ -3343,7 +3343,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Руджерд Супердия",
     "nameEn": "Ruijerd Superdia",
-    "image": "/images/chars/ruijerd_superdia.png",
+    "image": "/images/chars/ruijerd_superdia.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88351-grqY44xz6bvP.png",
     "stats": {
       "str": 88,
@@ -3415,7 +3415,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Киширика Киширису",
     "nameEn": "Kishirika Kishirisu",
-    "image": "/images/chars/kishirika_kishirisu.png",
+    "image": "/images/chars/kishirika_kishirisu.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b186588-hooSSJ8S9Wcv.png",
     "stats": {
       "str": 48,
@@ -3439,7 +3439,7 @@
     "animeAccent": "#38bdf8",
     "nameRu": "Хитогами (Человек-Бог)",
     "nameEn": "Hitogami",
-    "image": "/images/chars/hitogami.png",
+    "image": "/images/chars/hitogami.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b211165-4hszgVDUJ228.png",
     "stats": {
       "str": 70,
@@ -3463,7 +3463,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Габимару Пустой",
     "nameEn": "Gabimaru",
-    "image": "/images/chars/gabimaru.png",
+    "image": "/images/chars/gabimaru.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137260-xmSis8FmwhEE.png",
     "stats": {
       "str": 84,
@@ -3487,7 +3487,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Сагири Ямада Асаэмон",
     "nameEn": "Sagiri Yamada Asaemon",
-    "image": "/images/chars/sagiri_yamada_asaemon.png",
+    "image": "/images/chars/sagiri_yamada_asaemon.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137263-I2krXFEFOHjL.png",
     "stats": {
       "str": 66,
@@ -3511,7 +3511,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Юзуриха",
     "nameEn": "Yuzuriha",
-    "image": "/images/chars/yuzuriha_hp.png",
+    "image": "/images/chars/yuzuriha_hp.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137270-PTFen9fxyo4H.png",
     "stats": {
       "str": 68,
@@ -3535,7 +3535,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Сион Ямада Асаэмон",
     "nameEn": "Shion Yamada Asaemon",
-    "image": "/images/chars/shion_yamada_asaemon.png",
+    "image": "/images/chars/shion_yamada_asaemon.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137267-D3mKSNS6H4o8.png",
     "stats": {
       "str": 80,
@@ -3583,7 +3583,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Тома Адза",
     "nameEn": "Touma Aza",
-    "image": "/images/chars/toma_aza.png",
+    "image": "/images/chars/toma_aza.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137261-lWhxTwLOYLpO.png",
     "stats": {
       "str": 70,
@@ -3607,7 +3607,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Сюгэн Ямада Асаэмон",
     "nameEn": "Shugen Yamada Asaemon",
-    "image": "/images/chars/shugen_yamada_asaemon.png",
+    "image": "/images/chars/shugen_yamada_asaemon.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b148752-WkhrTfWC7kC8.png",
     "stats": {
       "str": 86,
@@ -3631,7 +3631,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Гантэцусай Тамия",
     "nameEn": "Gantetsusai Tamiya",
-    "image": "/images/chars/tamiya_gantetsusai.png",
+    "image": "/images/chars/tamiya_gantetsusai.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137264-qmjsYXb6YkX7.png",
     "stats": {
       "str": 88,
@@ -3727,7 +3727,7 @@
     "animeAccent": "#f43f5e",
     "nameRu": "Нуругай",
     "nameEn": "Nurugai",
-    "image": "/images/chars/nurugai.png",
+    "image": "/images/chars/nurugai.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137262-frEjtAk5zYRV.png",
     "stats": {
       "str": 58,
@@ -3751,7 +3751,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Ай Хошино",
     "nameEn": "Ai Hoshino",
-    "image": "/images/chars/ai_hoshino.png",
+    "image": "/images/chars/ai_hoshino.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b172759-cccVhJ2fQA92.png",
     "stats": {
       "str": 28,
@@ -3823,7 +3823,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Кана Арима",
     "nameEn": "Kana Arima",
-    "image": "/images/chars/kana_arima.png",
+    "image": "/images/chars/kana_arima.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b188783-77orwP7vNuNg.png",
     "stats": {
       "str": 26,
@@ -3847,7 +3847,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Аканэ Курокава",
     "nameEn": "Akane Kurokawa",
-    "image": "/images/chars/akane_kurokawa.png",
+    "image": "/images/chars/akane_kurokawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b203384-YuSppFDMw2wn.png",
     "stats": {
       "str": 28,
@@ -3871,7 +3871,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "MEM-чо",
     "nameEn": "MEM-cho",
-    "image": "/images/chars/mem_cho.png",
+    "image": "/images/chars/mem_cho.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b205434-AuBcR4M05f6s.png",
     "stats": {
       "str": 24,
@@ -3895,7 +3895,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Мияко Сайто",
     "nameEn": "Miyako Saitou",
-    "image": "/images/chars/miyako_saito.png",
+    "image": "/images/chars/miyako_saito.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b223870-60FglagpVtHe.png",
     "stats": {
       "str": 30,
@@ -3943,7 +3943,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Тайки Химэкава",
     "nameEn": "Taiki Himekawa",
-    "image": "/images/chars/taiki_himekawa.png",
+    "image": "/images/chars/taiki_himekawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b245510-hLvoQzAeq4tC.png",
     "stats": {
       "str": 44,
@@ -3967,7 +3967,7 @@
     "animeAccent": "#ec4899",
     "nameRu": "Мэлт Нарушима",
     "nameEn": "Melt Narushima",
-    "image": "/images/chars/melt_narushima.png",
+    "image": "/images/chars/melt_narushima.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b245515-0fmOfMnyxQiZ.png",
     "stats": {
       "str": 42,
@@ -4015,7 +4015,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Лойд Форджер (Сумрак)",
     "nameEn": "Loid Forger",
-    "image": "/images/chars/loid_forger.png",
+    "image": "/images/chars/loid_forger.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138101-7NCB0Md8zA6G.png",
     "stats": {
       "str": 78,
@@ -4039,7 +4039,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Йор Форджер (Принцесса Шипов)",
     "nameEn": "Yor Forger",
-    "image": "/images/chars/yor_forger.png",
+    "image": "/images/chars/yor_forger.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138102-ZOAu9jI2d5ke.png",
     "stats": {
       "str": 91,
@@ -4063,7 +4063,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Аня Форджер",
     "nameEn": "Anya Forger",
-    "image": "/images/chars/anya_forger.png",
+    "image": "/images/chars/anya_forger.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138100-4Li0tWRCa5bQ.png",
     "stats": {
       "str": 16,
@@ -4135,7 +4135,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Фиона Фрост (Сумерки)",
     "nameEn": "Fiona Frost",
-    "image": "/images/chars/fiona_frost.png",
+    "image": "/images/chars/fiona_frost.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b184936-kVn06kjZly6H.png",
     "stats": {
       "str": 78,
@@ -4159,7 +4159,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Дамиан Десмонд",
     "nameEn": "Damian Desmond",
-    "image": "/images/chars/damian_desmond.png",
+    "image": "/images/chars/damian_desmond.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b150424-4B4psF6I4dgO.png",
     "stats": {
       "str": 28,
@@ -4207,7 +4207,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Сильвия Шервуд (Куратор)",
     "nameEn": "Sylvia Sherwood",
-    "image": "/images/chars/sylvia_sherwood.png",
+    "image": "/images/chars/sylvia_sherwood.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b157887-P66pD0ilpmtZ.png",
     "stats": {
       "str": 62,
@@ -4231,7 +4231,7 @@
     "animeAccent": "#f97316",
     "nameRu": "Фрэнки Франклин",
     "nameEn": "Franky Franklin",
-    "image": "/images/chars/franky_franklin.png",
+    "image": "/images/chars/franky_franklin.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b157888-zkSfIT5Z8y2S.png",
     "stats": {
       "str": 36,
@@ -4327,7 +4327,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Тиса Котэгава",
     "nameEn": "Chisa Kotegawa",
-    "image": "/images/chars/chisa_kotegawa.png",
+    "image": "/images/chars/chisa_kotegawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123181-t0pV6LtaDUf6.png",
     "stats": {
       "str": 50,
@@ -4375,7 +4375,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Рюдзиро Котобуки",
     "nameEn": "Ryuujirou Kotobuki",
-    "image": "/images/chars/ryujiro_kotobuki.png",
+    "image": "/images/chars/ryujiro_kotobuki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127067-C3esXLQR7yyF.png",
     "stats": {
       "str": 78,
@@ -4399,7 +4399,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Адзуса Хамаока",
     "nameEn": "Azusa Hamaoka",
-    "image": "/images/chars/azusa_hamaoka.png",
+    "image": "/images/chars/azusa_hamaoka.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123180-ryixZDXI8Wwe.png",
     "stats": {
       "str": 46,
@@ -4423,7 +4423,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Нанака Котэгава",
     "nameEn": "Nanaka Kotegawa",
-    "image": "/images/chars/nanaka_kotegawa.png",
+    "image": "/images/chars/nanaka_kotegawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127068-pXKnnlyha3aL.png",
     "stats": {
       "str": 62,
@@ -4471,7 +4471,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Сакурако Бусудзима",
     "nameEn": "Sakurako Busujima",
-    "image": "/images/chars/busujima_sakurako.png",
+    "image": "/images/chars/busujima_sakurako.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b157207-W4FWkSYmnG7z.png",
     "stats": {
       "str": 52,
@@ -4495,7 +4495,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Синъитиро Ямамото",
     "nameEn": "Shinichirou Yamamoto",
-    "image": "/images/chars/yamamoto_shinichiro.png",
+    "image": "/images/chars/yamamoto_shinichiro.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b139311-wO7aYjarIfNr.png",
     "stats": {
       "str": 44,
@@ -4519,7 +4519,7 @@
     "animeAccent": "#06b6d4",
     "nameRu": "Ю Митарай",
     "nameEn": "Yuu Mitarai",
-    "image": "/images/chars/mitarai_yu.png",
+    "image": "/images/chars/mitarai_yu.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b139309-aaOjyishO7pu.png",
     "stats": {
       "str": 42,
@@ -4543,7 +4543,7 @@
     "animeAccent": "#10b981",
     "nameRu": "Маомао",
     "nameEn": "Maomao",
-    "image": "/images/chars/maomao.png",
+    "image": "/images/chars/maomao.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126824-MqsCncTO1qpv.png",
     "stats": {
       "str": 24,
@@ -4591,7 +4591,7 @@
     "animeAccent": "#10b981",
     "nameRu": "Гаошунь",
     "nameEn": "Gaoshun",
-    "image": "/images/chars/gaoshun.png",
+    "image": "/images/chars/gaoshun.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b244317-zm6LeJmLN9kZ.png",
     "stats": {
       "str": 70,
@@ -4735,7 +4735,7 @@
     "animeAccent": "#10b981",
     "nameRu": "Басэнь",
     "nameEn": "Basen",
-    "image": "/images/chars/basen.png",
+    "image": "/images/chars/basen.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b327822-QGtwgIM2lxUq.png",
     "stats": {
       "str": 80,
@@ -4759,7 +4759,7 @@
     "animeAccent": "#10b981",
     "nameRu": "Луомэнь",
     "nameEn": "Luomen",
-    "image": "/images/chars/luomen.png",
+    "image": "/images/chars/luomen.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b261968-dz3PwsJ9Csl9.png",
     "stats": {
       "str": 20,
@@ -4783,7 +4783,7 @@
     "animeAccent": "#10b981",
     "nameRu": "Пайлинь",
     "nameEn": "Pairin",
-    "image": "/images/chars/pairin.png",
+    "image": "/images/chars/pairin.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b274189-HUP7GDBJMzXs.png",
     "stats": {
       "str": 34,
@@ -4807,7 +4807,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Ринтаро Окабэ (Хооин Кёма)",
     "nameEn": "Rintarou Okabe",
-    "image": "/images/chars/rintaro_okabe.png",
+    "image": "/images/chars/rintaro_okabe.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35252-DY9TW6pusqeh.png",
     "stats": {
       "str": 36,
@@ -4831,7 +4831,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Курису Макисэ",
     "nameEn": "Kurisu Makise",
-    "image": "/images/chars/kurisu_makise.png",
+    "image": "/images/chars/kurisu_makise.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b34470-Jw2LXZBL5R8i.png",
     "stats": {
       "str": 26,
@@ -4855,7 +4855,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Маюри Сиина",
     "nameEn": "Mayuri Shiina",
-    "image": "/images/chars/mayuri_shiina.png",
+    "image": "/images/chars/mayuri_shiina.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35253-u6QVgLLyHq2W.png",
     "stats": {
       "str": 18,
@@ -4879,7 +4879,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Итару Хасида (Дару)",
     "nameEn": "Itaru Hashida",
-    "image": "/images/chars/itaru_hashida.png",
+    "image": "/images/chars/itaru_hashida.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35258-FeTGR4LEUNvt.png",
     "stats": {
       "str": 38,
@@ -4903,7 +4903,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Сузуха Аманэ",
     "nameEn": "Suzuha Amane",
-    "image": "/images/chars/suzuha_amane.png",
+    "image": "/images/chars/suzuha_amane.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35255-Ra9Aq5Kn9lYq.png",
     "stats": {
       "str": 68,
@@ -4927,7 +4927,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Моэка Кирю",
     "nameEn": "Moeka Kiryuu",
-    "image": "/images/chars/moeka_kiryu.png",
+    "image": "/images/chars/moeka_kiryu.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35257-uepVZyOvuqhi.png",
     "stats": {
       "str": 48,
@@ -4951,7 +4951,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Рука Урусибара",
     "nameEn": "Luka Urushibara",
-    "image": "/images/chars/ruka_urushibara.png",
+    "image": "/images/chars/ruka_urushibara.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b30919-5PjiA4ucfuuJ.png",
     "stats": {
       "str": 38,
@@ -4975,7 +4975,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Фарис Нян-Нян",
     "nameEn": "Faris NyanNyan",
-    "image": "/images/chars/faris_nyannyan.png",
+    "image": "/images/chars/faris_nyannyan.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b35256-A729dmHEgSYQ.png",
     "stats": {
       "str": 28,
@@ -5023,7 +5023,7 @@
     "animeAccent": "#eab308",
     "nameRu": "Юго Тэннодзи (Мистер Браун)",
     "nameEn": "Yuugo Tennouji",
-    "image": "/images/chars/yugo_tennouji.png",
+    "image": "/images/chars/yugo_tennouji.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b38558-E4By0N5JXskJ.png",
     "stats": {
       "str": 76,
@@ -5047,7 +5047,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Лелуш ви Британия (Зеро)",
     "nameEn": "Lelouch Lamperouge",
-    "image": "/images/chars/lelouch_lamperouge.png",
+    "image": "/images/chars/lelouch_lamperouge.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png",
     "stats": {
       "str": 36,
@@ -5095,7 +5095,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "C.C. (Си-Цу)",
     "nameEn": "C.C.",
-    "image": "/images/chars/cc_code_geass.png",
+    "image": "/images/chars/cc_code_geass.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png",
     "stats": {
       "str": 44,
@@ -5143,7 +5143,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Шнайзель эль Британия",
     "nameEn": "Schneizel el Britannia",
-    "image": "/images/chars/schneizel_el_britannia.png",
+    "image": "/images/chars/schneizel_el_britannia.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1710-GA8qDtSsY4jN.png",
     "stats": {
       "str": 42,
@@ -5167,7 +5167,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Чарльз зи Британия",
     "nameEn": "Charles zi Britannia",
-    "image": "/images/chars/charles_zi_britannia.png",
+    "image": "/images/chars/charles_zi_britannia.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b5610-TuH7RZiCqQBd.png",
     "stats": {
       "str": 62,
@@ -5215,7 +5215,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Джеремия Готтвальд (Апельсин)",
     "nameEn": "Jeremiah Gottwald",
-    "image": "/images/chars/jeremiah_gottwald.png",
+    "image": "/images/chars/jeremiah_gottwald.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1113-HxXUV4z4jhvZ.png",
     "stats": {
       "str": 76,
@@ -5239,7 +5239,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Мао",
     "nameEn": "Mao",
-    "image": "/images/chars/mao_code_geass.png",
+    "image": "/images/chars/mao_code_geass.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1298-289nFDvHwEck.png",
     "stats": {
       "str": 30,
@@ -5263,7 +5263,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Роло Ламперуж",
     "nameEn": "Rolo Lamperouge",
-    "image": "/images/chars/rolo_lamperouge.png",
+    "image": "/images/chars/rolo_lamperouge.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b7771-yhQaoU3IXYk0.png",
     "stats": {
       "str": 52,
@@ -5287,7 +5287,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Ллойд Асплунд",
     "nameEn": "Lloyd Asplund",
-    "image": "/images/chars/lloyd_asplund.png",
+    "image": "/images/chars/lloyd_asplund.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1130-0yBifno91R4e.png",
     "stats": {
       "str": 28,
@@ -5311,7 +5311,7 @@
     "animeAccent": "#a855f7",
     "nameRu": "Наннали Ламперуж",
     "nameEn": "Nunnally Lamperouge",
-    "image": "/images/chars/nunnally_lamperouge.png",
+    "image": "/images/chars/nunnally_lamperouge.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1110-TSlN2WkhDJ1T.png",
     "stats": {
       "str": 14,
@@ -5335,7 +5335,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Аинз Оал Гоун",
     "nameEn": "Ainz Ooal Gown",
-    "image": "/images/chars/ainz_ooal_gown.png",
+    "image": "/images/chars/ainz_ooal_gown.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89103-ZsnA0r77GHsR.png",
     "stats": {
       "str": 82,
@@ -5359,7 +5359,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Альбедо",
     "nameEn": "Albedo",
-    "image": "/images/chars/albedo.png",
+    "image": "/images/chars/albedo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89122-Gj7MBs7F5cMJ.png",
     "stats": {
       "str": 91,
@@ -5383,7 +5383,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Шалтир Бладфоллен",
     "nameEn": "Shalltear Bloodfallen",
-    "image": "/images/chars/shalltear_bloodfallen.png",
+    "image": "/images/chars/shalltear_bloodfallen.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89121-N8hzLH4nfWna.png",
     "stats": {
       "str": 90,
@@ -5407,7 +5407,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Демиург",
     "nameEn": "Demiurge",
-    "image": "/images/chars/demiurge.png",
+    "image": "/images/chars/demiurge.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89125-pnLki4r5UyV5.png",
     "stats": {
       "str": 76,
@@ -5431,7 +5431,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Коцит",
     "nameEn": "Cocytus",
-    "image": "/images/chars/cocytus.png",
+    "image": "/images/chars/cocytus.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89138-HUcvLWduh6Mc.png",
     "stats": {
       "str": 94,
@@ -5455,7 +5455,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Себас Тиан",
     "nameEn": "Sebas Tian",
-    "image": "/images/chars/sebas_tian.png",
+    "image": "/images/chars/sebas_tian.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89155-yVyhseUF82s9.png",
     "stats": {
       "str": 93,
@@ -5479,7 +5479,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Аура Белла Фиора",
     "nameEn": "Aura Bella Fiora",
-    "image": "/images/chars/aura_bella_fiora.png",
+    "image": "/images/chars/aura_bella_fiora.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89129-2Qrm5TnoKYct.png",
     "stats": {
       "str": 76,
@@ -5503,7 +5503,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Маре Белло Фиоре",
     "nameEn": "Mare Bello Fiore",
-    "image": "/images/chars/mare_bello_fiore.png",
+    "image": "/images/chars/mare_bello_fiore.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89126-1WY1bWNYPg44.png",
     "stats": {
       "str": 72,
@@ -5527,7 +5527,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Нарберал Гамма",
     "nameEn": "Narberal Gamma",
-    "image": "/images/chars/narberal_gamma.png",
+    "image": "/images/chars/narberal_gamma.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89152-S3WrhOMakSCq.png",
     "stats": {
       "str": 58,
@@ -5575,7 +5575,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Газеф Стронофф",
     "nameEn": "Gazef Stronoff",
-    "image": "/images/chars/gazef_stronoff.png",
+    "image": "/images/chars/gazef_stronoff.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126869-oKHjOvk80dD6.png",
     "stats": {
       "str": 74,
@@ -5599,7 +5599,7 @@
     "animeAccent": "#d946ef",
     "nameRu": "Злоглазка",
     "nameEn": "Evileye",
-    "image": "/images/chars/evileye_overlord.png",
+    "image": "/images/chars/evileye_overlord.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n125881-G7IbEWaUyCqc.png",
     "stats": {
       "str": 52,
@@ -5623,7 +5623,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Сон Джин-Ву",
     "nameEn": "Jin-Woo Sung",
-    "image": "/images/chars/sung_jinwoo.png",
+    "image": "/images/chars/sung_jinwoo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png",
     "stats": {
       "str": 96,
@@ -5647,7 +5647,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Игрис (Кроваво-Красный)",
     "nameEn": "Igris",
-    "image": "/images/chars/igris.png",
+    "image": "/images/chars/igris.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145722-qSJ71S6vpeeM.png",
     "stats": {
       "str": 90,
@@ -5671,7 +5671,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Беру (Король Муравьёв)",
     "nameEn": "Beru",
-    "image": "/images/chars/beru.png",
+    "image": "/images/chars/beru.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b159849-p0Szb7KzD2DD.png",
     "stats": {
       "str": 91,
@@ -5695,7 +5695,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Ча Хэ Ин",
     "nameEn": "Hae-In Cha",
-    "image": "/images/chars/cha_hae_in.png",
+    "image": "/images/chars/cha_hae_in.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138789-AhE8m0LWjE7E.png",
     "stats": {
       "str": 84,
@@ -5719,7 +5719,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Томас Андре",
     "nameEn": "Thomas Andre",
-    "image": "/images/chars/thomas_andre.png",
+    "image": "/images/chars/thomas_andre.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b184540-JNscGAnjHExA.png",
     "stats": {
       "str": 95,
@@ -5743,7 +5743,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Го Гунхи",
     "nameEn": "Gun-Hee Go",
-    "image": "/images/chars/go_gunhee.png",
+    "image": "/images/chars/go_gunhee.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138792-TXFrDA1wpbmo.png",
     "stats": {
       "str": 84,
@@ -5767,7 +5767,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Чхве Джон Ин",
     "nameEn": "Jong-In Choi",
-    "image": "/images/chars/choi_jong_in.png",
+    "image": "/images/chars/choi_jong_in.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b138794-dZNdO0pvZ659.png",
     "stats": {
       "str": 60,
@@ -5791,7 +5791,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Бэк Юн Хо",
     "nameEn": "Yoon-Ho Baek",
-    "image": "/images/chars/baek_yoonho.png",
+    "image": "/images/chars/baek_yoonho.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136077-IIMqRmMK5Fgs.png",
     "stats": {
       "str": 86,
@@ -5839,7 +5839,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "У Джин Чхоль",
     "nameEn": "Jin-Cheol Woo",
-    "image": "/images/chars/woo_jinchul.png",
+    "image": "/images/chars/woo_jinchul.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136819-okbPuuFAefYX.png",
     "stats": {
       "str": 76,
@@ -5863,7 +5863,7 @@
     "animeAccent": "#6366f1",
     "nameRu": "Кан Тэ Сик",
     "nameEn": "Tae-Shik Kang",
-    "image": "/images/chars/kang_taeshik.png",
+    "image": "/images/chars/kang_taeshik.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b181155-IkXnHuzG6he9.png",
     "stats": {
       "str": 72,
@@ -5911,7 +5911,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Сэнку Исигами",
     "nameEn": "Senkuu Ishigami",
-    "image": "/images/chars/senku_ishigami.png",
+    "image": "/images/chars/senku_ishigami.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124142-XUO1g7wRqkaT.png",
     "stats": {
       "str": 22,
@@ -5935,7 +5935,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Цукаса Сисио",
     "nameEn": "Tsukasa Shishiou",
-    "image": "/images/chars/tsukasa_shishio.png",
+    "image": "/images/chars/tsukasa_shishio.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124144-KOjcmhunbvYn.png",
     "stats": {
       "str": 88,
@@ -5959,7 +5959,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Кохаку",
     "nameEn": "Kohaku",
-    "image": "/images/chars/kohaku_ds.png",
+    "image": "/images/chars/kohaku_ds.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124143-DABUFs3cPNrP.png",
     "stats": {
       "str": 76,
@@ -6007,7 +6007,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Гэн Асагири",
     "nameEn": "Gen Asagiri",
-    "image": "/images/chars/gen_asagiri.png",
+    "image": "/images/chars/gen_asagiri.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127445-oUCyS7Tl8l5D.png",
     "stats": {
       "str": 28,
@@ -6031,7 +6031,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Хром",
     "nameEn": "Chrome",
-    "image": "/images/chars/chrome_ds.png",
+    "image": "/images/chars/chrome_ds.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124145-EEvQmsj8jku4.png",
     "stats": {
       "str": 44,
@@ -6079,7 +6079,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Рюсуй Нанами",
     "nameEn": "Ryuusui Nanami",
-    "image": "/images/chars/ryusui_nanami.png",
+    "image": "/images/chars/ryusui_nanami.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145097-TYg5SshsyvUU.png",
     "stats": {
       "str": 58,
@@ -6127,7 +6127,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Укё Сайондзи",
     "nameEn": "Ukyou Saionji",
-    "image": "/images/chars/ukyo_saionji.png",
+    "image": "/images/chars/ukyo_saionji.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145064-cbgNBAEY9q4R.png",
     "stats": {
       "str": 54,
@@ -6175,7 +6175,7 @@
     "animeAccent": "#84cc16",
     "nameRu": "Стэнли Снайдер",
     "nameEn": "Stanley Snyder",
-    "image": "/images/chars/stanley_snyder.png",
+    "image": "/images/chars/stanley_snyder.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b186483-JFDyGA332HBa.png",
     "stats": {
       "str": 76,
@@ -6199,7 +6199,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Римуру Темпест",
     "nameEn": "Rimuru Tempest",
-    "image": "/images/chars/rimuru_tempest.png",
+    "image": "/images/chars/rimuru_tempest.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123962-eL9yGV0NLMF7.png",
     "stats": {
       "str": 94,
@@ -6223,7 +6223,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Милим Нава",
     "nameEn": "Milim Nava",
-    "image": "/images/chars/milim_nava.png",
+    "image": "/images/chars/milim_nava.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128036-lW0dxNwerqw4.png",
     "stats": {
       "str": 98,
@@ -6247,7 +6247,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Бэнимару",
     "nameEn": "Benimaru",
-    "image": "/images/chars/benimaru_slime.png",
+    "image": "/images/chars/benimaru_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128038-VgVcqf6NDGJ5.png",
     "stats": {
       "str": 88,
@@ -6295,7 +6295,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Шион",
     "nameEn": "Shion",
-    "image": "/images/chars/shion_slime.png",
+    "image": "/images/chars/shion_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128033-fLbTgW4M2yj3.png",
     "stats": {
       "str": 92,
@@ -6319,7 +6319,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Вельдора Темпест",
     "nameEn": "Veldora Tempest",
-    "image": "/images/chars/veldora_tempest.png",
+    "image": "/images/chars/veldora_tempest.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128034-Gg5MrpTFNSv8.png",
     "stats": {
       "str": 96,
@@ -6343,7 +6343,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Соэй",
     "nameEn": "Souei",
-    "image": "/images/chars/souei_slime.png",
+    "image": "/images/chars/souei_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128039-cce4njbCcb2M.png",
     "stats": {
       "str": 80,
@@ -6367,7 +6367,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Шуна",
     "nameEn": "Shuna",
-    "image": "/images/chars/shuna_slime.png",
+    "image": "/images/chars/shuna_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128040-QOhtFHgfOT5O.png",
     "stats": {
       "str": 46,
@@ -6415,7 +6415,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Ранга",
     "nameEn": "Ranga",
-    "image": "/images/chars/ranga_slime.png",
+    "image": "/images/chars/ranga_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128035-7r8BX1tt8BKg.png",
     "stats": {
       "str": 84,
@@ -6439,7 +6439,7 @@
     "animeAccent": "#0ea5e9",
     "nameRu": "Хакуро",
     "nameEn": "Hakurou",
-    "image": "/images/chars/hakurou_slime.png",
+    "image": "/images/chars/hakurou_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131043-AyEdKg1Xkjrd.png",
     "stats": {
       "str": 78,
@@ -6487,7 +6487,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Тандзиро Камадо",
     "nameEn": "Tanjirou Kamado",
-    "image": "/images/chars/tanjiro_kamado.png",
+    "image": "/images/chars/tanjiro_kamado.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
     "stats": {
       "str": 84,
@@ -6511,7 +6511,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Незуко Камадо",
     "nameEn": "Nezuko Kamado",
-    "image": "/images/chars/nezuko_kamado.png",
+    "image": "/images/chars/nezuko_kamado.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b127518-NRlq1CQ1v1ro.png",
     "stats": {
       "str": 84,
@@ -6535,7 +6535,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Зеницу Агацума",
     "nameEn": "Zenitsu Agatsuma",
-    "image": "/images/chars/zenitsu_agatsuma.png",
+    "image": "/images/chars/zenitsu_agatsuma.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b129131-FZrQ7lSlxmEr.png",
     "stats": {
       "str": 76,
@@ -6583,7 +6583,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Гию Томиока",
     "nameEn": "Giyuu Tomioka",
-    "image": "/images/chars/giyu_tomioka.png",
+    "image": "/images/chars/giyu_tomioka.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b130050-qsLThJs5VIbz.png",
     "stats": {
       "str": 84,
@@ -6607,7 +6607,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Кёджуро Рэнгоку",
     "nameEn": "Kyoujurou Rengoku",
-    "image": "/images/chars/kyojuro_rengoku.png",
+    "image": "/images/chars/kyojuro_rengoku.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b129133-VlTPowwt68rJ.png",
     "stats": {
       "str": 88,
@@ -6631,7 +6631,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Тэнгэн Узуй",
     "nameEn": "Tengen Uzui",
-    "image": "/images/chars/tengen_uzui.png",
+    "image": "/images/chars/tengen_uzui.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136071-99Kexnnn2PiV.png",
     "stats": {
       "str": 86,
@@ -6655,7 +6655,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Синобу Кочо",
     "nameEn": "Shinobu Kochou",
-    "image": "/images/chars/shinobu_kocho.png",
+    "image": "/images/chars/shinobu_kocho.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136070-MC9LLxJsHyHE.png",
     "stats": {
       "str": 52,
@@ -6679,7 +6679,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Муичиро Токито",
     "nameEn": "Muichirou Tokitou",
-    "image": "/images/chars/muichiro_tokito.png",
+    "image": "/images/chars/muichiro_tokito.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png",
     "stats": {
       "str": 80,
@@ -6727,7 +6727,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Санэми Синазугава",
     "nameEn": "Sanemi Shinazugawa",
-    "image": "/images/chars/sanemi_shinazugawa.png",
+    "image": "/images/chars/sanemi_shinazugawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b137774-O1iYrnGLB71l.png",
     "stats": {
       "str": 88,
@@ -6775,7 +6775,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Аказа",
     "nameEn": "Akaza",
-    "image": "/images/chars/akaza.png",
+    "image": "/images/chars/akaza.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b141694-0COi0GVXPuEn.png",
     "stats": {
       "str": 92,
@@ -6799,7 +6799,7 @@
     "animeAccent": "#ef4444",
     "nameRu": "Кокусибо",
     "nameEn": "Kokushibou",
-    "image": "/images/chars/kokushibo.png",
+    "image": "/images/chars/kokushibo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b141918-Bfgq88XJFOPz.png",
     "stats": {
       "str": 93,
@@ -6847,7 +6847,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Мака Албарн",
     "nameEn": "Maka Albarn",
-    "image": "/images/chars/maka_albarn.png",
+    "image": "/images/chars/maka_albarn.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8439-5TIyWlfClnMs.png",
     "stats": {
       "str": 74,
@@ -6871,7 +6871,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Соул Итер Эванс",
     "nameEn": "Soul Eater Evans",
-    "image": "/images/chars/soul_eater_evans.png",
+    "image": "/images/chars/soul_eater_evans.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8456-GtNbISpXhkvd.png",
     "stats": {
       "str": 78,
@@ -6895,7 +6895,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Смерть-младший (Кид)",
     "nameEn": "Death the Kid",
-    "image": "/images/chars/death_the_kid.png",
+    "image": "/images/chars/death_the_kid.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8455-0Ztel4ew5bNd.png",
     "stats": {
       "str": 84,
@@ -6919,7 +6919,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Блэк Стар",
     "nameEn": "Black☆Star",
-    "image": "/images/chars/black_star.png",
+    "image": "/images/chars/black_star.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8464-oKu98OyJ3eZt.png",
     "stats": {
       "str": 88,
@@ -6943,7 +6943,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Цубаки Накацукаса",
     "nameEn": "Tsubaki Nakatsukasa",
-    "image": "/images/chars/tsubaki_nakatsukasa.png",
+    "image": "/images/chars/tsubaki_nakatsukasa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8443-WtvTWl6zufoc.png",
     "stats": {
       "str": 68,
@@ -6967,7 +6967,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Франкен Штейн",
     "nameEn": "Franken Stein",
-    "image": "/images/chars/franken_stein.png",
+    "image": "/images/chars/franken_stein.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b8446-uTTlVv5DRQnr.png",
     "stats": {
       "str": 84,
@@ -6991,7 +6991,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Крона",
     "nameEn": "Crona",
-    "image": "/images/chars/crona_se.png",
+    "image": "/images/chars/crona_se.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b11919-a7TkrWsP3H1Z.png",
     "stats": {
       "str": 78,
@@ -7015,7 +7015,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Медуза Горгона",
     "nameEn": "Medusa Gorgon",
-    "image": "/images/chars/medusa_gorgon.png",
+    "image": "/images/chars/medusa_gorgon.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b11924-wDxD5PjqMmpf.png",
     "stats": {
       "str": 72,
@@ -7087,7 +7087,7 @@
     "animeAccent": "#f59e0b",
     "nameRu": "Кисин Асура",
     "nameEn": "Asura",
-    "image": "/images/chars/asura_kishin.png",
+    "image": "/images/chars/asura_kishin.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b15840-ueu3I4BIs3av.png",
     "stats": {
       "str": 92,
@@ -7135,7 +7135,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Фрирен",
     "nameEn": "Frieren",
-    "image": "/images/chars/frieren.png",
+    "image": "/images/chars/frieren.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png",
     "stats": {
       "str": 44,
@@ -7159,7 +7159,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Ферн",
     "nameEn": "Fern",
-    "image": "/images/chars/fern.png",
+    "image": "/images/chars/fern.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b183965-uGFohBjlFoTp.png",
     "stats": {
       "str": 36,
@@ -7207,7 +7207,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Химмель",
     "nameEn": "Himmel",
-    "image": "/images/chars/himmel.png",
+    "image": "/images/chars/himmel.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b184311-wQFySqYXEqf1.png",
     "stats": {
       "str": 82,
@@ -7231,7 +7231,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Айзен",
     "nameEn": "Eisen",
-    "image": "/images/chars/eisen_frieren.png",
+    "image": "/images/chars/eisen_frieren.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b184312-kxd5H6iOHIq4.png",
     "stats": {
       "str": 91,
@@ -7279,7 +7279,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Фламме",
     "nameEn": "Flamme",
-    "image": "/images/chars/flamme.png",
+    "image": "/images/chars/flamme.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b219733-FgXseEhMdDE9.png",
     "stats": {
       "str": 48,
@@ -7327,7 +7327,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Аура (Гильотина)",
     "nameEn": "Aura",
-    "image": "/images/chars/aura_the_guillotine.png",
+    "image": "/images/chars/aura_the_guillotine.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b219110-LEB5T4oG0gel.png",
     "stats": {
       "str": 48,
@@ -7351,7 +7351,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Юбель",
     "nameEn": "Ubel",
-    "image": "/images/chars/ubel_frieren.png",
+    "image": "/images/chars/ubel_frieren.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b246057-ixvDfpng6I1S.png",
     "stats": {
       "str": 50,
@@ -7375,7 +7375,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Денкен",
     "nameEn": "Denken",
-    "image": "/images/chars/denken_frieren.png",
+    "image": "/images/chars/denken_frieren.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b246058-FOtuSIUBQ4WJ.png",
     "stats": {
       "str": 62,
@@ -7399,7 +7399,7 @@
     "animeAccent": "#93c5fd",
     "nameRu": "Сенс",
     "nameEn": "Sense",
-    "image": "/images/chars/sense_frieren.png",
+    "image": "/images/chars/sense_frieren.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b321720-LRfYAvhD5I7l.png",
     "stats": {
       "str": 64,
@@ -7471,7 +7471,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Хисока Мороу",
     "nameEn": "Hisoka Morow",
-    "image": "/images/chars/hisoka_morow.png",
+    "image": "/images/chars/hisoka_morow.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b31-FZckOuu7L1un.png",
     "stats": {
       "str": 84,
@@ -7495,7 +7495,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Курапика",
     "nameEn": "Kurapika",
-    "image": "/images/chars/kurapika.png",
+    "image": "/images/chars/kurapika.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b28-ivA7UGnfE40a.png",
     "stats": {
       "str": 76,
@@ -7543,7 +7543,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Меруэм",
     "nameEn": "Meruem",
-    "image": "/images/chars/meruem.png",
+    "image": "/images/chars/meruem.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b23277-EYmIxzL64Mji.png",
     "stats": {
       "str": 97,
@@ -7615,7 +7615,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Неферпиту",
     "nameEn": "Neferpitou",
-    "image": "/images/chars/neferpitou.png",
+    "image": "/images/chars/neferpitou.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b12300-kYzopQUTLa9A.png",
     "stats": {
       "str": 90,
@@ -7663,7 +7663,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Иллуми Золдик",
     "nameEn": "Illumi Zoldyck",
-    "image": "/images/chars/illumi_zoldyck.png",
+    "image": "/images/chars/illumi_zoldyck.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b57-pTFguojSOQZW.png",
     "stats": {
       "str": 80,
@@ -7687,7 +7687,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Бискет Крюгер",
     "nameEn": "Biscuit Krueger",
-    "image": "/images/chars/biscuit_krueger.png",
+    "image": "/images/chars/biscuit_krueger.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b13898-nHq3fRmp9uPD.png",
     "stats": {
       "str": 88,
@@ -7711,7 +7711,7 @@
     "animeAccent": "#14b8a6",
     "nameRu": "Зено Золдик",
     "nameEn": "Zeno Zoldyck",
-    "image": "/images/chars/zeno_zoldyck.png",
+    "image": "/images/chars/zeno_zoldyck.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n59-6mnrlhnGe2mw.png",
     "stats": {
       "str": 82,
@@ -7759,7 +7759,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Изуми Миямура",
     "nameEn": "Izumi Miyamura",
-    "image": "/images/chars/izumi_miyamura.png",
+    "image": "/images/chars/izumi_miyamura.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66173-g8eU1LGWPB8O.png",
     "stats": {
       "str": 44,
@@ -7783,7 +7783,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Кёко Хори",
     "nameEn": "Kyouko Hori",
-    "image": "/images/chars/kyoko_hori.png",
+    "image": "/images/chars/kyoko_hori.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png",
     "stats": {
       "str": 48,
@@ -7807,7 +7807,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Тору Исикава",
     "nameEn": "Tooru Ishikawa",
-    "image": "/images/chars/toru_ishikawa.png",
+    "image": "/images/chars/toru_ishikawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66961-VZV5IwKUwYfp.png",
     "stats": {
       "str": 52,
@@ -7831,7 +7831,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Юки Ёсикава",
     "nameEn": "Yuki Yoshikawa",
-    "image": "/images/chars/yuki_yoshikawa.png",
+    "image": "/images/chars/yuki_yoshikawa.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66963-JBKCtpgwdgkG.png",
     "stats": {
       "str": 28,
@@ -7855,7 +7855,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Какеру Сэнгоку",
     "nameEn": "Kakeru Sengoku",
-    "image": "/images/chars/kakeru_sengoku.png",
+    "image": "/images/chars/kakeru_sengoku.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b72447-SH9Hth8ZGJam.png",
     "stats": {
       "str": 30,
@@ -7879,7 +7879,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Рэми Аясаки",
     "nameEn": "Remi Ayasaki",
-    "image": "/images/chars/remi_ayasaki.png",
+    "image": "/images/chars/remi_ayasaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66965-Kfqui6IitXaL.png",
     "stats": {
       "str": 22,
@@ -7903,7 +7903,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Сакура Коно",
     "nameEn": "Sakura Kouno",
-    "image": "/images/chars/sakura_kono.png",
+    "image": "/images/chars/sakura_kono.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b72449-wTynovkFnQpC.png",
     "stats": {
       "str": 28,
@@ -7927,7 +7927,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Сю Иура",
     "nameEn": "Shuu Iura",
-    "image": "/images/chars/shu_iura.png",
+    "image": "/images/chars/shu_iura.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b66967-driczOA04cxe.png",
     "stats": {
       "str": 44,
@@ -7951,7 +7951,7 @@
     "animeAccent": "#fb7185",
     "nameRu": "Аканэ Янаги",
     "nameEn": "Akane Yanagi",
-    "image": "/images/chars/akane_yanagi.png",
+    "image": "/images/chars/akane_yanagi.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b72453-f9gRbQBUjKo6.png",
     "stats": {
       "str": 36,
@@ -7999,7 +7999,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Торфинн",
     "nameEn": "Thorfinn",
-    "image": "/images/chars/thorfinn.png",
+    "image": "/images/chars/thorfinn.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b10138-zOPrka0ddZOR.png",
     "stats": {
       "str": 76,
@@ -8023,7 +8023,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Аскеладд",
     "nameEn": "Askeladd",
-    "image": "/images/chars/askeladd.png",
+    "image": "/images/chars/askeladd.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b13020-ZdiYlNmpRUNS.png",
     "stats": {
       "str": 78,
@@ -8047,7 +8047,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Торкелль Длинный",
     "nameEn": "Thorkell",
-    "image": "/images/chars/thorkell.png",
+    "image": "/images/chars/thorkell.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b17440-XvYe5JY862ZT.png",
     "stats": {
       "str": 94,
@@ -8071,7 +8071,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Торс (Тролль Йомсвикингов)",
     "nameEn": "Thors",
-    "image": "/images/chars/thors.png",
+    "image": "/images/chars/thors.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b13021-XJAVDHwMWek2.png",
     "stats": {
       "str": 92,
@@ -8095,7 +8095,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Кнут Великий",
     "nameEn": "Canute",
-    "image": "/images/chars/canute.png",
+    "image": "/images/chars/canute.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b17438-NwyOSMxycmck.png",
     "stats": {
       "str": 58,
@@ -8119,7 +8119,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Бьорн",
     "nameEn": "Bjorn",
-    "image": "/images/chars/bjorn_vs.png",
+    "image": "/images/chars/bjorn_vs.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b19485-GqL2A0NKp3Tf.png",
     "stats": {
       "str": 84,
@@ -8215,7 +8215,7 @@
     "animeAccent": "#ca8a04",
     "nameRu": "Гарм",
     "nameEn": "Garm",
-    "image": "/images/chars/garm_vs.png",
+    "image": "/images/chars/garm_vs.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b141927-8yQErUUaxlQX.png",
     "stats": {
       "str": 78,
@@ -8263,7 +8263,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Мандзиро Сано (Майки)",
     "nameEn": "Manjirou Sano",
-    "image": "/images/chars/mikey_sano.png",
+    "image": "/images/chars/mikey_sano.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145341-CuPldCLZMvvf.png",
     "stats": {
       "str": 80,
@@ -8287,7 +8287,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Кэн Рюгудзи (Дракен)",
     "nameEn": "Ken Ryuuguuji",
-    "image": "/images/chars/draken_ryuguji.png",
+    "image": "/images/chars/draken_ryuguji.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145345-zyirrSsKIDCb.png",
     "stats": {
       "str": 82,
@@ -8311,7 +8311,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Такэмити Ханагаки",
     "nameEn": "Takemichi Hanagaki",
-    "image": "/images/chars/takemichi_hanagaki.png",
+    "image": "/images/chars/takemichi_hanagaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145342-GSUutL83jGgI.png",
     "stats": {
       "str": 42,
@@ -8359,7 +8359,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Тифую Мацуно",
     "nameEn": "Chifuyu Matsuno",
-    "image": "/images/chars/chifuyu_matsuno.png",
+    "image": "/images/chars/chifuyu_matsuno.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145344-q4BqRljEBYNc.png",
     "stats": {
       "str": 62,
@@ -8383,7 +8383,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Тэтта Кисаки",
     "nameEn": "Tetta Kisaki",
-    "image": "/images/chars/kisaki_tetta.png",
+    "image": "/images/chars/kisaki_tetta.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b170483-mXcSRDNqVwCP.png",
     "stats": {
       "str": 36,
@@ -8407,7 +8407,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Сюдзи Ханма",
     "nameEn": "Shuuji Hanma",
-    "image": "/images/chars/shuji_hanma.png",
+    "image": "/images/chars/shuji_hanma.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b215868-NwLXplJ79C62.png",
     "stats": {
       "str": 76,
@@ -8503,7 +8503,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Сэндзю Кавараги",
     "nameEn": "Senju Kawaragi",
-    "image": "/images/chars/senju_kawaragi.png",
+    "image": "/images/chars/senju_kawaragi.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b235435-pHS4ESZhlztL.png",
     "stats": {
       "str": 74,
@@ -8527,7 +8527,7 @@
     "animeAccent": "#e11d48",
     "nameRu": "Саут Тэрано",
     "nameEn": "South Terano",
-    "image": "/images/chars/south_terano.png",
+    "image": "/images/chars/south_terano.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b255624-RTlZVxWaSvv9.png",
     "stats": {
       "str": 86,
@@ -8551,7 +8551,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Синдзи Икари (EVA-01)",
     "nameEn": "Shinji Ikari",
-    "image": "/images/chars/shinji_ikari.png",
+    "image": "/images/chars/shinji_ikari.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89-ZtZhXkh1rITn.png",
     "stats": {
       "str": 88,
@@ -8575,7 +8575,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Аска Лэнгли (EVA-02)",
     "nameEn": "Asuka Langley Souryuu",
-    "image": "/images/chars/asuka_langley.png",
+    "image": "/images/chars/asuka_langley.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png",
     "stats": {
       "str": 86,
@@ -8623,7 +8623,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Мисато Кацураги",
     "nameEn": "Misato Katsuragi",
-    "image": "/images/chars/misato_katsuragi.png",
+    "image": "/images/chars/misato_katsuragi.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1259-afTQkZ5SVMOn.png",
     "stats": {
       "str": 50,
@@ -8671,7 +8671,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Гэндо Икари",
     "nameEn": "Gendou Ikari",
-    "image": "/images/chars/gendo_ikari.png",
+    "image": "/images/chars/gendo_ikari.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1257-qByikcrE8KTG.png",
     "stats": {
       "str": 44,
@@ -8695,7 +8695,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Рицуко Акаги",
     "nameEn": "Ritsuko Akagi",
-    "image": "/images/chars/ritsuko_akagi.png",
+    "image": "/images/chars/ritsuko_akagi.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/1251-gLa2Arv5E8a9.png",
     "stats": {
       "str": 30,
@@ -8767,7 +8767,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Тодзи Судзухара",
     "nameEn": "Touji Suzuhara",
-    "image": "/images/chars/toji_suzuhara.png",
+    "image": "/images/chars/toji_suzuhara.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1262-srj1373Rz8dI.png",
     "stats": {
       "str": 62,
@@ -8791,7 +8791,7 @@
     "animeAccent": "#a3e635",
     "nameRu": "Кодзо Фуюцуки",
     "nameEn": "Kouzou Fuyutsuki",
-    "image": "/images/chars/ramiel_eva.png",
+    "image": "/images/chars/ramiel_eva.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1253-4VmJuD5jUSvJ.png",
     "stats": {
       "str": 34,
