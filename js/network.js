@@ -35,7 +35,7 @@ function sanitizeName(name, fallback) {
 }
 
 function createEmptySlots() {
-  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, wil: null };
+  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, lck: null, wil: null };
 }
 
 export class NetworkClient {

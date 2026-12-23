@@ -19,7 +19,7 @@ else:
         chars.extend(json.loads((DATA / p).read_text(encoding="utf-8")))
 
 seen_ids = set()
-stat_keys = {"str", "spd", "agi", "abl", "iq", "sta", "wil"}
+stat_keys = {"str", "spd", "agi", "abl", "iq", "sta", "lck", "wil"}
 ability_types = {"shield", "burst", "crit", "blitz", "counter", "drain", "regen", "mind", "hax", "summon", "buff", "will"}
 errors = []
 
@@ -67,6 +67,10 @@ if by_id["ichigo_kurosaki"]["stats"]["str"] <= by_id["thorkell"]["stats"]["str"]
     errors.append("Balance check failed: ichigo_kurosaki STR must exceed thorkell STR")
 if by_id["satoru_gojo"]["stats"]["spd"] <= by_id["levi_ackerman"]["stats"]["spd"]:
     errors.append("Balance check failed: satoru_gojo SPD must exceed levi_ackerman SPD")
+if by_id["king_opm"]["stats"]["lck"] != 100:
+    errors.append("Balance check failed: king_opm LCK must equal 100")
+if by_id["king_opm"]["stats"]["lck"] <= by_id["subaru_natsuki"]["stats"]["lck"]:
+    errors.append("Balance check failed: king_opm LCK must exceed subaru_natsuki LCK")
 
 counts = Counter(c["animeId"] for c in chars)
 print(f"Total anime: {len(anime)} | Total characters: {len(chars)}")

@@ -44,6 +44,7 @@ export const ICON_PATHS = {
   abl: '<polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>',
   iq: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><path d="M12 7v10M8 9.5l4 2.5 4-2.5M8 14.5l4-2.5 4 2.5"/>',
   sta: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/><path d="M12 7.5v9"/>',
+  lck: '<rect x="4" y="4" width="16" height="16"/><rect x="7.5" y="7.5" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="14.3" y="7.5" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="10.9" y="10.9" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="7.5" y="14.3" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="14.3" y="14.3" width="2.2" height="2.2" fill="currentColor" stroke="none"/>',
   wil: '<polygon points="12,2 19,8 19,16 12,22 5,16 5,8"/><path d="M12 6.5l3 5.5-3 5.5-3-5.5z" fill="currentColor" stroke="none"/>',
 
   // Reactions & battle badges
@@ -90,6 +91,7 @@ export const CATEGORY_ICON_NAME = {
   abl: 'abl',
   iq: 'iq',
   sta: 'sta',
+  lck: 'lck',
   wil: 'wil'
 };
 

@@ -1,4 +1,4 @@
-// Real downloaded SFX engine backed by Web Audio buffer cache (zero synth beeps)
+// Real downloaded SFX engine backed by Web Audio buffer cache with master volume control
 
 const SFX_FILES = {
   tick: './audio/tick.mp3',
@@ -16,22 +16,39 @@ const SFX_FILES = {
   defeat: './audio/defeat.mp3'
 };
 
+function readInitialVolume() {
+  try {
+    const raw = localStorage.getItem('animeBattleVolume');
+    if (raw === null) return 0.7;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return 0.7;
+    return Math.max(0, Math.min(1, n));
+  } catch {
+    return 0.7;
+  }
+}
+
 class SoundEngine {
   constructor() {
     this.ctx = null;
+    this.masterGain = null;
     this.buffers = new Map();
     this.loading = new Map();
     this.preloadStarted = false;
     this.lastTickAt = 0;
-    this.muted = localStorage.getItem('animeBattleMuted') === '1';
+    this.volume = readInitialVolume();
+    this.muted = localStorage.getItem('animeBattleMuted') === '1' || this.volume === 0;
   }
 
   ensureContext() {
-    if (this.muted) return null;
+    if (this.muted || this.volume <= 0) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime);
+      this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -40,6 +57,29 @@ class SoundEngine {
       this.preloadAll();
     }
     return this.ctx;
+  }
+
+  syncMasterGain() {
+    if (this.masterGain && this.ctx) {
+      const level = this.muted ? 0 : this.volume;
+      this.masterGain.gain.setValueAtTime(level, this.ctx.currentTime);
+    }
+  }
+
+  setVolume(nextVol) {
+    const v = Math.max(0, Math.min(1, Number(nextVol)));
+    this.volume = Number.isFinite(v) ? v : 0.7;
+    this.muted = this.volume <= 0;
+    try {
+      localStorage.setItem('animeBattleVolume', String(this.volume.toFixed(2)));
+      localStorage.setItem('animeBattleMuted', this.muted ? '1' : '0');
+    } catch {}
+    this.syncMasterGain();
+    return this.volume;
+  }
+
+  getVolume() {
+    return this.muted ? 0 : this.volume;
   }
 
   preloadAll() {
@@ -73,12 +113,12 @@ class SoundEngine {
   }
 
   play(key, { volume = 0.55, rate = 1, maxDur = null, startOffset = 0 } = {}) {
-    if (this.muted) return;
+    if (this.muted || this.volume <= 0) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const trigger = (buf) => {
-      if (!buf || this.muted) return;
+      if (!buf || this.muted || this.volume <= 0) return;
       try {
         const src = ctx.createBufferSource();
         src.buffer = buf;
@@ -91,7 +131,7 @@ class SoundEngine {
           gain.gain.linearRampToValueAtTime(0.0001, endAt);
         }
         src.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.masterGain || ctx.destination);
         src.start(ctx.currentTime, startOffset, maxDur || undefined);
       } catch {}
     };
@@ -101,15 +141,19 @@ class SoundEngine {
       trigger(cached);
     } else {
       this.loadBuffer(key).then((buf) => {
-        // Avoid delayed overlapping ticks
         if (key !== 'tick') trigger(buf);
       });
     }
   }
 
   toggleMute() {
+    if (this.muted && this.volume <= 0) {
+      this.volume = 0.7;
+      try { localStorage.setItem('animeBattleVolume', '0.70'); } catch {}
+    }
     this.muted = !this.muted;
-    localStorage.setItem('animeBattleMuted', this.muted ? '1' : '0');
+    try { localStorage.setItem('animeBattleMuted', this.muted ? '1' : '0'); } catch {}
+    this.syncMasterGain();
     return this.muted;
   }
 

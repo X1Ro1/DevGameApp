@@ -6,6 +6,7 @@ import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
 import { NetworkClient } from './network.js';
+import { formatWinrate, getDisplayNickname, getProfile, recordMatch, resetProfileStats, setNickname } from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
 
 const ACTION_ANIME_IDS = new Set([
@@ -162,9 +163,10 @@ function showScreen(name) {
 }
 
 function getPlayerName() {
-  const val = (document.getElementById('player-name-input').value || '').trim().slice(0, 20);
-  localStorage.setItem('animeBattleName', val);
-  return val || 'Игрок';
+  const input = document.getElementById('player-name-input');
+  const clean = setNickname(input ? input.value : getProfile().nickname);
+  syncProfileUi();
+  return clean || 'Игрок';
 }
 
 function getActivePool() {
@@ -365,7 +367,7 @@ function hideRoundReveal() {
 
 // ==================== BOT MODE ====================
 function createEmptySlots() {
-  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, wil: null };
+  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, lck: null, wil: null };
 }
 
 const SHOWCASE_TRIOS = [
@@ -625,7 +627,7 @@ function updateInviteUrl(code) {
   const hint = document.getElementById('lan-hint');
   if (net.isP2P()) {
     hint.classList.remove('hidden');
-    hint.innerHTML = `Прямое соединение <b>P2P (WebRTC)</b> — работает прямо на GitHub Pages. Не закрывайте вкладку во время игры.`;
+    hint.innerHTML = `Прямое соединение P2P работает прямо на GitHub Pages. Не закрывайте вкладку во время игры.`;
   } else if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     if (state.lanUrls?.length) {
       hint.classList.remove('hidden');
@@ -765,7 +767,7 @@ function handleOnlineState(room) {
           const liveMe = liveRoom.players.find((p) => p?.isYou);
           document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
           document.getElementById('roulette-status-badge').textContent = 'ВЫПАЛ ПЕРСОНАЖ';
-          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор зафиксирован — ждём соперника.' : 'Выберите свободную категорию ниже.');
+          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор сделан. Ждём соперника.' : 'Выберите свободную категорию ниже.');
           renderSlotsGrid('p1-slots-grid', liveMe?.slots || createEmptySlots(), !liveMe?.pickedCurrent, (catKey) => {
             sound.pickLock();
             net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
@@ -786,7 +788,7 @@ function handleOnlineState(room) {
           return true;
         });
       } else if (serverNow() >= room.spinEndsAt && me?.currentChar) {
-        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор зафиксирован — ждём соперника.' : 'Выберите свободную категорию ниже.');
+        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор сделан. Ждём соперника.' : 'Выберите свободную категорию ниже.');
       }
     } else if (room.phase === 'round_reveal') {
       stopDraftTimer();
@@ -975,19 +977,165 @@ function initVersionControl() {
   btn.addEventListener('click', () => modal.classList.remove('hidden'));
 }
 
+function syncProfileUi() {
+  const p = getProfile();
+  const label = document.getElementById('topbar-profile-label');
+  if (label) {
+    const totalOnline = p.onlineWins + p.onlineLosses;
+    const baseName = p.nickname || 'Профиль';
+    label.textContent = totalOnline > 0 ? `${baseName} ${p.onlineWins}W/${p.onlineLosses}L` : baseName;
+  }
+  const homeInput = document.getElementById('player-name-input');
+  if (homeInput && document.activeElement !== homeInput && homeInput.value !== p.nickname) {
+    homeInput.value = p.nickname;
+  }
+  const modalInput = document.getElementById('profile-nick-input');
+  if (modalInput && document.activeElement !== modalInput && modalInput.value !== p.nickname) {
+    modalInput.value = p.nickname;
+  }
+  const statsWrap = document.getElementById('profile-stats-grid');
+  if (statsWrap) {
+    const onTotal = p.onlineWins + p.onlineLosses;
+    const botTotal = p.botWins + p.botLosses;
+    statsWrap.innerHTML = `
+      <div class="prof-stat-card online">
+        <span class="prof-stat-label">Онлайн W / L</span>
+        <span class="prof-stat-val">${p.onlineWins} / ${p.onlineLosses}</span>
+        <span class="prof-stat-sub">${onTotal ? `Винрейт ${formatWinrate(p.onlineWins, p.onlineLosses)}` : 'Пока нет боёв'}</span>
+      </div>
+      <div class="prof-stat-card online">
+        <span class="prof-stat-label">Серия онлайн</span>
+        <span class="prof-stat-val">${p.onlineStreak}</span>
+        <span class="prof-stat-sub">Лучшая: ${p.onlineBestStreak}</span>
+      </div>
+      <div class="prof-stat-card bot">
+        <span class="prof-stat-label">Против бота</span>
+        <span class="prof-stat-val">${p.botWins} / ${p.botLosses}</span>
+        <span class="prof-stat-sub">${botTotal ? `Винрейт ${formatWinrate(p.botWins, p.botLosses)}` : 'Пока нет боёв'}</span>
+      </div>
+      <div class="prof-stat-card">
+        <span class="prof-stat-label">Лучший рейтинг</span>
+        <span class="prof-stat-val">${p.bestWinRating || '—'}</span>
+        <span class="prof-stat-sub">Всего игр: ${onTotal + botTotal}</span>
+      </div>
+    `;
+  }
+  const histWrap = document.getElementById('profile-history-list');
+  if (histWrap) {
+    histWrap.innerHTML = '';
+    if (!p.recentMatches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'lan-hint';
+      empty.textContent = 'Сыграйте первый бой. История сохранится в этом браузере.';
+      histWrap.appendChild(empty);
+    } else {
+      for (const m of p.recentMatches) {
+        const row = document.createElement('div');
+        row.className = 'ph-row';
+        const res = document.createElement('span');
+        res.className = `ph-res ${m.won ? 'win' : 'loss'}`;
+        res.textContent = m.won ? 'WIN' : 'LOSS';
+        const mode = document.createElement('span');
+        mode.className = 'ph-mode';
+        mode.textContent = m.mode;
+        const opp = document.createElement('span');
+        opp.className = 'ph-opp';
+        opp.textContent = m.opponent;
+        const score = document.createElement('span');
+        score.className = 'ph-score';
+        score.textContent = m.score;
+        const dt = document.createElement('span');
+        dt.className = 'ph-date';
+        dt.textContent = m.date;
+        row.append(res, mode, opp, score, dt);
+        histWrap.appendChild(row);
+      }
+    }
+  }
+}
+
+function initProfileModal() {
+  const modal = document.getElementById('modal-profile');
+  const openBtn = document.getElementById('btn-open-profile');
+  const homeInput = document.getElementById('player-name-input');
+  const modalInput = document.getElementById('profile-nick-input');
+  const saveBtn = document.getElementById('btn-save-profile-nick');
+  const resetBtn = document.getElementById('btn-reset-profile');
+
+  syncProfileUi();
+
+  homeInput?.addEventListener('input', () => {
+    setNickname(homeInput.value);
+    syncProfileUi();
+  });
+
+  saveBtn?.addEventListener('click', () => {
+    const saved = setNickname(modalInput?.value || '');
+    syncProfileUi();
+    showToast(saved ? `Никнейм сохранён: ${saved}` : 'Никнейм сброшен', 'gold');
+  });
+  modalInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveBtn?.click();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    resetProfileStats();
+    syncProfileUi();
+    showToast('Статистика профиля очищена', 'info');
+  });
+
+  openBtn?.addEventListener('click', () => {
+    syncProfileUi();
+    modal?.classList.remove('hidden');
+  });
+
+  battleView.onResult = (battle, mySeat) => {
+    const isOnline = state.mode === 'online';
+    const me = mySeat === 1 ? battle.p1 : battle.p2;
+    const opp = mySeat === 1 ? battle.p2 : battle.p1;
+    const key = isOnline ? `online_${state.onlineRoom?.code || ''}_${battle.seed}` : `bot_${battle.seed}`;
+    const saved = recordMatch({
+      key,
+      mode: isOnline ? 'online' : 'bot',
+      opponent: opp?.name || (isOnline ? 'Игрок' : 'Бот'),
+      won: battle.winner === mySeat,
+      score: `${me.roundsWon}:${opp.roundsWon}`,
+      rating: me.rating
+    });
+    if (saved) syncProfileUi();
+  };
+}
+
 // ==================== BOOT ====================
 async function init() {
   hydrateIcons();
   initVersionControl();
+  initProfileModal();
   startBgParticles();
 
-  const savedName = localStorage.getItem('animeBattleName') || '';
+  const savedName = getProfile().nickname || '';
   document.getElementById('player-name-input').value = savedName;
   const setMuteIcon = () => {
     const el = document.getElementById('mute-icon');
-    if (el) el.innerHTML = sound.muted ? ICON_PATHS.volumeOff : ICON_PATHS.volumeOn;
+    const isSilent = sound.muted || sound.volume <= 0;
+    if (el) el.innerHTML = isSilent ? ICON_PATHS.volumeOff : ICON_PATHS.volumeOn;
   };
-  setMuteIcon();
+  const volSlider = document.getElementById('volume-slider');
+  const syncVolSlider = () => {
+    if (!volSlider) return;
+    const pct = Math.round((sound.muted ? 0 : sound.volume) * 100);
+    volSlider.value = String(pct);
+    volSlider.style.setProperty('--vol-pct', `${pct}%`);
+    setMuteIcon();
+  };
+  syncVolSlider();
+  volSlider?.addEventListener('input', () => {
+    sound.setVolume(Number(volSlider.value) / 100);
+    syncVolSlider();
+  });
+  volSlider?.addEventListener('change', () => {
+    if (!sound.muted && sound.volume > 0) sound.pickLock();
+  });
 
   const data = await loadBootstrapData();
   state.animeList = data.anime;
@@ -997,7 +1145,7 @@ async function init() {
   net.configure(data.mode, { anime: data.anime, characters: data.characters });
 
   document.getElementById('hero-meta-text').textContent =
-    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 7 РАУНДОВ`;
+    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 8 РАУНДОВ`;
 
   renderHomeShowcase();
   document.getElementById('btn-shuffle-showcase')?.addEventListener('click', () => {
@@ -1018,7 +1166,7 @@ async function init() {
   // Topbar controls
   document.getElementById('btn-mute').addEventListener('click', () => {
     sound.toggleMute();
-    setMuteIcon();
+    syncVolSlider();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

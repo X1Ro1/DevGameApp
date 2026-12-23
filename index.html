@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anime Battle — Дуэль 1 на 1</title>
+  <title>Anime Battle. Дуэль 1 на 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
@@ -18,18 +18,24 @@
     <button class="brand-pill" id="btn-brand-home" title="На главную" aria-label="На главную">
       <span class="brand-logo-slot" data-logo-mark></span>
       <span class="brand-sub">DUEL</span>
-      <span class="brand-ver">// 07</span>
+      <span class="brand-ver">// 08</span>
     </button>
     <div class="topbar-actions">
+      <button class="icon-btn profile-btn" id="btn-open-profile" title="Профиль и статистика">
+        <svg data-icon="user"></svg><span class="btn-label" id="topbar-profile-label">Профиль</span>
+      </button>
       <button class="icon-btn" id="btn-open-catalog" title="Каталог персонажей">
         <svg data-icon="book"></svg><span class="btn-label">Персонажи</span>
       </button>
       <button class="icon-btn" id="btn-open-rules" title="Правила игры">
         <svg data-icon="help"></svg><span class="btn-label">Правила</span>
       </button>
-      <button class="icon-btn icon-only" id="btn-mute" title="Звук" aria-label="Переключить звук">
-        <svg id="mute-icon" data-icon="volumeOn"></svg>
-      </button>
+      <div class="audio-control">
+        <button class="icon-btn icon-only" id="btn-mute" title="Звук" aria-label="Переключить звук">
+          <svg id="mute-icon" data-icon="volumeOn"></svg>
+        </button>
+        <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="1" value="70" title="Громкость" aria-label="Громкость звука" />
+      </div>
     </div>
   </header>
 
@@ -39,7 +45,7 @@
   <div id="emoji-burst-layer" class="emoji-burst-layer"></div>
 
   <main id="app-root">
-    <!-- ==================== HOME SCREEN (ZZZ Asymmetric Game Menu) ==================== -->
+    <!-- ==================== HOME SCREEN (Asymmetric Game Menu) ==================== -->
     <section id="screen-home" class="screen screen-home active">
       <div class="home-backdrop"></div>
       <div class="home-vignette"></div>
@@ -48,8 +54,8 @@
       <div class="home-shell">
         <div class="home-menu-col">
           <div class="hero-kicker">
-            <span class="kicker-tag">ZZ // ARENA</span>
-            <span id="hero-meta-text">30 АНИМЕ / 367 ГЕРОЕВ / 7 РАУНДОВ</span>
+            <span class="kicker-tag">AB // ARENA</span>
+            <span id="hero-meta-text">30 АНИМЕ / 367 ГЕРОЕВ / 8 РАУНДОВ</span>
           </div>
 
           <h1 class="hero-title">
@@ -66,7 +72,7 @@
             </button>
           </div>
 
-          <nav class="zzz-menu" aria-label="Главное меню">
+          <nav class="main-menu-stack" aria-label="Главное меню">
             <div class="menu-block bot-block">
               <div class="menu-strip primary">
                 <span class="strip-idx">01</span>
@@ -109,7 +115,7 @@
         <aside class="home-showcase-col" aria-label="Постеры бойцов">
           <div class="showcase-panels" id="home-showcase-panels"></div>
           <div class="showcase-footer">
-            <span class="showcase-code">RND // 07 CATEGORIES</span>
+            <span class="showcase-code">RND // 08 CATEGORIES</span>
             <button id="btn-shuffle-showcase" class="pill-btn compact-pill" title="Сменить героев на постере">
               <svg data-icon="refresh"></svg><span>Ещё герои</span>
             </button>
@@ -196,7 +202,7 @@
         <div class="hud-left">
           <div class="round-chip">
             <span class="round-label">ТАЙМ</span>
-            <span class="round-val"><strong id="draft-round-num">1</strong> / 7</span>
+            <span class="round-val"><strong id="draft-round-num">1</strong> / 8</span>
           </div>
           <div class="mode-mini-chip" id="draft-mode-chip">БОТ</div>
         </div>
@@ -378,7 +384,7 @@
           </div>
 
           <div class="fight-round-center">
-            <div class="frc-round" id="fight-round-badge">РАУНД 1 / 7</div>
+            <div class="frc-round" id="fight-round-badge">РАУНД 1 / 8</div>
             <div class="frc-cat" id="fight-cat-badge">СКОРОСТЬ</div>
           </div>
 
@@ -548,6 +554,7 @@
           <option value="abl">По Способности</option>
           <option value="iq">По IQ</option>
           <option value="sta">По Выносливости</option>
+          <option value="lck">По Удаче</option>
           <option value="wil">По Воле</option>
         </select>
       </div>
@@ -563,11 +570,11 @@
         <button class="modal-close" data-close="modal-rules" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="rules-content">
-        <div class="rule-item"><span>01</span><p><strong>7 таймов по 20 секунд.</strong> Нечётное число категорий (включая решающую <b>Волю</b>) не даёт матчам скатываться в ничьи.</p></div>
-        <div class="rule-item"><span>02</span><p><strong>Осознанный выбор слота.</strong> Если время выйдет и игрок не выберет категорию, персонаж автоматически встанет в первую свободную ячейку сверху слева.</p></div>
-        <div class="rule-item"><span>03</span><p><strong>Синергия вселенной.</strong> Два и более героя из одного аниме усиливают характеристики и здоровье.</p></div>
-        <div class="rule-item"><span>04</span><p><strong>Динамичный бой.</strong> 7 раундов (Скорость, Сила, Ловкость, IQ, Способность, Выносливость, Воля) с диалогами бойцов, уклонениями, парированиями, сериями и вторым дыханием.</p></div>
-        <div class="rule-item"><span>05</span><p><strong>Игра с другом по ссылке.</strong> Создай комнату и отправь ссылку — таймер, рулетки, диалоги и бой синхронизированы.</p></div>
+        <div class="rule-item"><span>01</span><p><strong>8 таймов по 20 секунд.</strong> Есть категория <b>Удача</b>: у Кинга 100. Высокая удача даёт бонус к криту, увороту, джекпоту и шанс выжить на 1 HP.</p></div>
+        <div class="rule-item"><span>02</span><p><strong>Выбор слота.</strong> Если время выйдет, персонаж автоматически встанет в первую свободную ячейку сверху слева.</p></div>
+        <div class="rule-item"><span>03</span><p><strong>Синергия вселенной.</strong> Два и более героя из одного аниме усиливают статы и здоровье.</p></div>
+        <div class="rule-item"><span>04</span><p><strong>Бой без затяжного финала.</strong> Восемь раундов: скорость, сила, ловкость, IQ, способность, выносливость, удача и воля. Если оба устоят, исход решает один финальный удар.</p></div>
+        <div class="rule-item"><span>05</span><p><strong>Профиль и онлайн.</strong> Никнейм и статистика онлайн-боёв сохраняются прямо в браузере.</p></div>
       </div>
       <div class="modal-footer">
         <button class="cta-btn cta-orange compact" data-close="modal-rules">Понятно</button>
@@ -575,16 +582,37 @@
     </div>
   </div>
 
+  <div id="modal-profile" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h3><svg data-icon="user"></svg><span>Профиль игрока</span></h3>
+        <button class="modal-close" data-close="modal-profile" aria-label="Закрыть"><svg data-icon="close"></svg></button>
+      </div>
+      <div class="profile-nick-row">
+        <input id="profile-nick-input" type="text" maxlength="20" placeholder="Твой никнейм" autocomplete="off" />
+        <button id="btn-save-profile-nick" class="cta-btn cta-yellow compact">Сохранить</button>
+      </div>
+      <div class="profile-stats-grid" id="profile-stats-grid"></div>
+      <div class="profile-history-title">Последние матчи</div>
+      <div class="profile-history-list" id="profile-history-list"></div>
+      <div class="modal-footer">
+        <button id="btn-reset-profile" class="pill-btn compact-pill">Сбросить статистику</button>
+        <button class="cta-btn cta-orange compact" data-close="modal-profile">Готово</button>
+      </div>
+    </div>
+  </div>
+
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.1.0</span>
+    <span id="version-badge-text">v1.2.1</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.1.0</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.2.1</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="version-legend" id="version-legend"></div>

@@ -8,12 +8,13 @@ export const CATEGORIES = [
   { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#f3f1ea', desc: 'Уникальная техника и эффект героя' },
   { key: 'iq',  label: 'IQ', short: 'IQ', icon: 'iq', color: '#d4d8df', desc: 'Стратегия, расчёт и криты' },
   { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: 'sta', color: '#e68c2e', desc: 'Запас HP и стойкость в бою' },
+  { key: 'lck', label: 'Удача', short: 'УДЧ', icon: 'lck', color: '#5ce1b8', desc: 'Крит, джекпот, уворот и чудо-шанс' },
   { key: 'wil', label: 'Воля', short: 'ВОЛ', icon: 'wil', color: '#ffd900', desc: 'Боевой дух и решающий раунд' }
 ];
 
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c]));
 
-export const BATTLE_ORDER = ['spd', 'str', 'agi', 'iq', 'abl', 'sta', 'wil'];
+export const BATTLE_ORDER = ['spd', 'str', 'agi', 'iq', 'abl', 'sta', 'lck', 'wil'];
 
 export const ABILITY_TYPE_LABELS = {
   shield: 'Барьер',
@@ -88,20 +89,21 @@ export function calcSynergy(slots) {
 export function calcMaxHp(rawStats, synergyBonusPct = 0) {
   const sta = rawStats.sta ?? 50;
   const wil = rawStats.wil ?? 60;
-  const base = 1120 + Math.round(sta * 7.6 + wil * 1.4);
+  const base = 1080 + Math.round(sta * 6.8 + wil * 1.1);
   return Math.round(base * (1 + synergyBonusPct * 0.004));
 }
 
 export function calcPowerRating(rawStats, synergyBonusPct = 0) {
   const sum =
-    rawStats.str * 1.05 +
+    rawStats.str * 1.04 +
     rawStats.spd * 1.0 +
-    rawStats.agi * 0.95 +
-    rawStats.abl * 1.15 +
+    rawStats.agi * 0.94 +
+    rawStats.abl * 1.14 +
     rawStats.iq * 0.9 +
-    rawStats.sta * 1.0 +
-    (rawStats.wil ?? 60) * 0.95;
-  const avg = sum / 7.0;
+    rawStats.sta * 0.98 +
+    (rawStats.lck ?? 55) * 0.72 +
+    (rawStats.wil ?? 60) * 0.92;
+  const avg = sum / 7.64;
   return Math.round(avg * (1 + synergyBonusPct * 0.006));
 }
 
@@ -139,6 +141,7 @@ function vfxForCategory(catKey, abType) {
   if (catKey === 'agi') return 'slash';
   if (catKey === 'iq') return 'mind';
   if (catKey === 'sta') return 'aura';
+  if (catKey === 'lck') return 'resolve';
   if (catKey === 'wil') return 'resolve';
   if (catKey === 'abl') {
     if (abType === 'shield') return 'shield';
@@ -159,32 +162,35 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
   const dmg = winner === 1 ? d2 : d1;
 
   if (winner === 0) {
-    lines.push(`Равная стычка в категории «${CATEGORY_MAP[catKey]?.label || catKey}» — оба бойца обменялись ударами!`);
+    lines.push(`Равный обмен в категории «${CATEGORY_MAP[catKey]?.label || catKey}». Оба получили по зубам.`);
   } else {
     switch (catKey) {
       case 'spd':
-        lines.push(`${winChar.nameRu} приносит ${winName} молниеносную инициативу и наносит ${dmg} урона!`);
+        lines.push(`${winChar.nameRu} забирает инициативу для ${winName} и бьёт на ${dmg}!`);
         break;
       case 'str':
-        lines.push(`Мощь ${winChar.nameRu} пробивает оборону ${loserName}! ${dmg} сокрушительного урона!`);
+        lines.push(`${winChar.nameRu} пробивает защиту ${loserName} на ${dmg} урона!`);
         break;
       case 'agi':
-        lines.push(`${winChar.nameRu} уходит от атаки и проводит молниеносную контратаку на ${dmg} HP!`);
+        lines.push(`${winChar.nameRu} уходит в сторону и наказывает ${loserName} на ${dmg} HP!`);
         break;
       case 'iq':
-        lines.push(`${winChar.nameRu} просчитал ход ${loserName} заранее — тактический удар на ${dmg}!`);
+        lines.push(`${winChar.nameRu} прочитал план ${loserName} и влупил на ${dmg}!`);
         break;
       case 'abl':
-        lines.push(`КОЗЫРЬ: ${winChar.nameRu} активирует «${winChar.ability.name}» — ${dmg} урона!`);
+        lines.push(`${winChar.nameRu} жмёт «${winChar.ability.name}» на ${dmg} урона!`);
         break;
       case 'sta':
-        lines.push(`Битва на истощение: стойкость ${winChar.nameRu} выдерживает шквал и отнимает ${dmg} HP!`);
+        lines.push(`В затяжном обмене ${winChar.nameRu} оказывается крепче и снимает ${dmg} HP!`);
+        break;
+      case 'lck':
+        lines.push(`Удача на стороне ${winChar.nameRu}: прилетает ${dmg} урона!`);
         break;
       case 'wil':
-        lines.push(`СТОЛКНОВЕНИЕ ВОЛИ: дух ${winChar.nameRu} оказывается сильнее — ${dmg} решающего урона!`);
+        lines.push(`${winChar.nameRu} не ломается и выбивает ${dmg} решающего урона!`);
         break;
       default:
-        lines.push(`${winName} перехватывает финал и сносит ${dmg} HP!`);
+        lines.push(`${winName} добивает финал на ${dmg} HP!`);
     }
   }
 
@@ -222,6 +228,7 @@ function makeCombatant(side, name, slots, raw, syn) {
     dots: [],
     buff: 0,
     deathSaveUsed: false,
+    luckySaveUsed: false,
     roundsWon: 0,
     streak: 0,
     bestStreak: 0
@@ -322,15 +329,17 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     const eff1 = Math.round(raw1[catKey] * mult1 + (comeback1 ? 5 : 0) + haxEdge1 + (rng() * 8 - 4));
     const eff2 = Math.round(raw2[catKey] * mult2 + (comeback2 ? 5 : 0) + haxEdge2 + (rng() * 8 - 4));
 
+    const lckBonus1 = Math.max(0, (raw1.lck ?? 55) - 55);
+    const lckBonus2 = Math.max(0, (raw2.lck ?? 55) - 55);
     const iqCritChance1 = clamp(
-      0.08 + raw1.iq * 0.0018 + (!silenced1 ? f1.fx.critAdd : 0) + (comeback1 ? 0.08 : 0),
+      0.08 + raw1.iq * 0.0018 + lckBonus1 * 0.0032 + (!silenced1 ? f1.fx.critAdd : 0) + (comeback1 ? 0.08 : 0),
       0.06,
-      0.56
+      0.62
     );
     const iqCritChance2 = clamp(
-      0.08 + raw2.iq * 0.0018 + (!silenced2 ? f2.fx.critAdd : 0) + (comeback2 ? 0.08 : 0),
+      0.08 + raw2.iq * 0.0018 + lckBonus2 * 0.0032 + (!silenced2 ? f2.fx.critAdd : 0) + (comeback2 ? 0.08 : 0),
       0.06,
-      0.56
+      0.62
     );
 
     const diff = eff1 - eff2;
@@ -383,7 +392,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     const queuedWeaken = { 1: { pct: 0, rounds: 0 }, 2: { pct: 0, rounds: 0 } };
     const queuedDots = { 1: [], 2: [] };
 
-    const baseScale = catKey === 'abl' ? 205 : catKey === 'wil' ? 208 : catKey === 'str' ? 186 : 160;
+    const baseScale = catKey === 'abl' ? 210 : catKey === 'wil' ? 214 : catKey === 'str' ? 192 : catKey === 'lck' ? 170 : 165;
     const advantageBonus = Math.min(Math.abs(diff) * 4.1, 225);
     const momentumMult = winStreak >= 2 ? 1 + Math.min(0.12, (winStreak - 1) * 0.05) : 1;
 
@@ -396,7 +405,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
         dmgTo2 += 36;
         subEvents.push({ kind: 'streak', side: 1, targetSide: 2, value: 36, label: 'ПЕРЕХВАТ!' });
       }
-      if (crit1) dmgTo2 *= 1.24;
+      if (crit1) dmgTo2 *= (raw1.lck ?? 55) >= 82 ? 1.32 : 1.24;
     } else if (winner === 2) {
       f2.roundsWon++;
       crit2 = rng() < iqCritChance2;
@@ -406,25 +415,62 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
         dmgTo1 += 36;
         subEvents.push({ kind: 'streak', side: 2, targetSide: 1, value: 36, label: 'ПЕРЕХВАТ!' });
       }
-      if (crit2) dmgTo1 *= 1.24;
+      if (crit2) dmgTo1 *= (raw2.lck ?? 55) >= 82 ? 1.32 : 1.24;
     } else {
       dmgTo1 = (94 + raw2[catKey] * 0.80) * (1 - weak2);
       dmgTo2 = (94 + raw1[catKey] * 0.80) * (1 - weak1);
     }
 
-    // Dodge / Parry reactions (AGI, SPD for speedsters, and close clashes)
-    const allowDodgeRound = catKey === 'agi' || catKey === 'spd' || (catKey !== 'abl' && catKey !== 'iq' && Math.abs(diff) <= 16);
+    // Luck round (LCK): JACKPOT bonuses for high Luck, comic JINX stumbles for cursed Luck!
+    if (catKey === 'lck') {
+      const checkLuckEvent = (self, foe) => {
+        const isOne = self.side === 1;
+        const lck = self.raw.lck ?? 55;
+        const jackpotChance = lck >= 95 ? 1.0 : lck >= 82 ? clamp(0.38 + (lck - 80) * 0.03, 0.38, 0.85) : 0;
+        if (winner === self.side && jackpotChance > 0 && rng() < jackpotChance) {
+          const bonus = 88 + Math.round((lck - 75) * 2.2);
+          const reward = 90;
+          if (isOne) { dmgTo2 += bonus; heal1 += reward; }
+          else { dmgTo1 += bonus; heal2 += reward; }
+          triggers.push({
+            side: self.side,
+            name: 'Джекпот',
+            type: 'lck',
+            text: `ДЖЕКПОТ! ${self.char.nameRu} срывает куш: +${bonus} урона и +${reward} HP!`
+          });
+          subEvents.push({ kind: 'luck', side: self.side, targetSide: isOne ? 2 : 1, value: bonus, label: `ДЖЕКПОТ +${bonus}` });
+        } else if (lck <= 34 && rng() < 0.58) {
+          if (isOne) dmgTo1 += 42;
+          else dmgTo2 += 42;
+          triggers.push({
+            side: self.side,
+            name: 'Невезение',
+            type: 'lck',
+            text: `НЕВЕЗЕНИЕ! ${self.char.nameRu} оступается на ровном месте (+42 урона)!`
+          });
+          subEvents.push({ kind: 'jinx', side: self.side, targetSide: self.side, value: 42, label: 'НЕВЕЗЕНИЕ -42' });
+        }
+      };
+      checkLuckEvent(f1, f2);
+      checkLuckEvent(f2, f1);
+    }
+
+    // Dodge / Parry reactions (AGI, SPD for speedsters, close clashes, and Lucky Miss!)
+    const allowDodgeRound = catKey === 'agi' || catKey === 'spd' || catKey === 'lck' || (catKey !== 'abl' && catKey !== 'iq' && Math.abs(diff) <= 16);
     if (allowDodgeRound && winner > 0) {
       const def = winner === 1 ? f2 : f1;
       const atk = winner === 1 ? f1 : f2;
       const defSil = def.side === 1 ? silenced1 : silenced2;
       const dodgeBonus = defSil ? 0 : def.fx.dodgeAdd;
+      const luckyMiss = (def.raw.lck ?? 55) >= 78 ? clamp(((def.raw.lck ?? 55) - 74) * 0.0065, 0, 0.18) : 0;
       const baseDodge = catKey === 'agi'
         ? 0.14 + (def.raw.agi - atk.raw.spd) * 0.004
         : catKey === 'spd'
           ? 0.03 + dodgeBonus * 0.55
-          : 0.04 + (def.raw.agi - 68) * 0.003;
-      const dodgeChance = clamp(baseDodge + (catKey === 'spd' ? 0 : dodgeBonus * 0.48), 0.02, 0.44);
+          : catKey === 'lck'
+            ? luckyMiss
+            : 0.04 + (def.raw.agi - 68) * 0.003;
+      const dodgeChance = clamp(baseDodge + (catKey === 'spd' ? 0 : dodgeBonus * 0.45) + (catKey === 'lck' ? 0 : luckyMiss * 0.6), 0.02, 0.46);
       if (rng() < dodgeChance) {
         const isParry = rng() < 0.42;
         if (def.side === 1) {
@@ -796,6 +842,24 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     tryDeathSave(f1, triggers, subEvents, false);
     tryDeathSave(f2, triggers, subEvents, false);
 
+    // High-Luck Miracle Save (once per match, survives at 1 HP!)
+    const tryLuckySave = (self) => {
+      if (self.hp > 0 || self.luckySaveUsed || (self.raw.lck ?? 55) < 92) return;
+      const chance = self.raw.lck >= 100 ? 1.0 : 0.45;
+      if (rng() >= chance) return;
+      self.luckySaveUsed = true;
+      self.hp = 1;
+      triggers.push({
+        side: self.side,
+        name: 'Невероятная удача',
+        type: 'lck',
+        text: `ПОВЕЗЛО! ${self.char.nameRu} чудом выживает с 1 HP благодаря удаче!`
+      });
+      subEvents.push({ kind: 'luck', side: self.side, targetSide: self.side, value: 1, label: 'УДАЧА: 1 HP!' });
+    };
+    tryLuckySave(f1);
+    tryLuckySave(f2);
+
     // Decrement round-scoped statuses, then apply newly queued debuffs/DoTs
     if (f1.immortalRounds > 0) f1.immortalRounds -= 1;
     if (f2.immortalRounds > 0) f2.immortalRounds -= 1;
@@ -900,18 +964,19 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     if (f1.hp <= 0 || f2.hp <= 0) break;
   }
 
-  // Overtime / Final Finisher if both fighters still stand
-  let otCount = 0;
-  while (f1.hp > 0 && f2.hp > 0 && otCount < 3) {
-    otCount++;
+  // Single decisive Sudden-Death Finisher (never loops 3 rounds with the same character!)
+  if (f1.hp > 0 && f2.hp > 0) {
     const comeback1 = f1.hp <= f1.maxHp * 0.38;
     const comeback2 = f2.hp <= f2.maxHp * 0.38;
-    const roll1 = power1 * (1 + f1.buff) + (f1.hp / f1.maxHp) * 16 + (comeback1 ? 4 : 0) + rng() * 15;
-    const roll2 = power2 * (1 + f2.buff) + (f2.hp / f2.maxHp) * 16 + (comeback2 ? 4 : 0) + rng() * 15;
+    const roll1 = power1 * (1 + f1.buff) + (f1.hp / f1.maxHp) * 18 + ((raw1.lck ?? 55) * 0.08) + rng() * 14;
+    const roll2 = power2 * (1 + f2.buff) + (f2.hp / f2.maxHp) * 18 + ((raw2.lck ?? 55) * 0.08) + rng() * 14;
     const winner = roll1 >= roll2 ? 1 : 2;
-    const dmgBig = roundNum(275 + Math.abs(roll1 - roll2) * 6.2 + otCount * 115);
-    const dmgSmall = roundNum(125 + otCount * 55);
+    const loser = winner === 1 ? f2 : f1;
+    const winFighter = winner === 1 ? f1 : f2;
 
+    // Deal lethal decisive blow unless loser has active immortality sphere (still single round!)
+    const dmgBig = Math.max(roundNum(loser.hp + loser.shieldHp + 40), roundNum(360 + Math.abs(roll1 - roll2) * 8));
+    const dmgSmall = Math.min(Math.max(0, winFighter.hp - 1), roundNum(110 + rng() * 90));
     const rawTo1 = winner === 2 ? dmgBig : dmgSmall;
     const rawTo2 = winner === 1 ? dmgBig : dmgSmall;
 
@@ -919,56 +984,46 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     const abs2 = Math.min(f2.shieldHp, rawTo2);
     f1.shieldHp -= abs1;
     f2.shieldHp -= abs2;
-    const dmgTo1 = f1.immortalRounds > 0 ? Math.max(20, Math.round((rawTo1 - abs1) * 0.25)) : (rawTo1 - abs1);
-    const dmgTo2 = f2.immortalRounds > 0 ? Math.max(20, Math.round((rawTo2 - abs2) * 0.25)) : (rawTo2 - abs2);
+    const dmgTo1 = winner === 2 ? Math.max(f1.hp, rawTo1 - abs1) : (rawTo1 - abs1);
+    const dmgTo2 = winner === 1 ? Math.max(f2.hp, rawTo2 - abs2) : (rawTo2 - abs2);
 
     if (winner === 1) { f1.streak += 1; f2.streak = 0; f1.bestStreak = Math.max(f1.bestStreak, f1.streak); }
     else { f2.streak += 1; f1.streak = 0; f2.bestStreak = Math.max(f2.bestStreak, f2.streak); }
 
-    f1.hp = clamp(f1.hp - dmgTo1, f1.immortalRounds > 0 ? 1 : 0, f1.maxHp);
-    f2.hp = clamp(f2.hp - dmgTo2, f2.immortalRounds > 0 ? 1 : 0, f2.maxHp);
-
-    const triggers = [];
-    const subEvents = [];
-    if (f1.immortalRounds > 0) f1.immortalRounds -= 1;
-    if (f2.immortalRounds > 0) f2.immortalRounds -= 1;
-    tryDeathSave(f1, triggers, subEvents, true);
-    tryDeathSave(f2, triggers, subEvents, true);
+    f1.hp = clamp(f1.hp - dmgTo1, 0, f1.maxHp);
+    f2.hp = clamp(f2.hp - dmgTo2, 0, f2.maxHp);
 
     const winName = winner === 1 ? p1Name : p2Name;
-    const isKo = f1.hp <= 0 || f2.hp <= 0;
+    const mvp1 = getMvp(p1Slots)?.char || p1Slots.wil || p1Slots.abl;
+    const mvp2 = getMvp(p2Slots)?.char || p2Slots.wil || p2Slots.abl;
     const lines = [
-      isKo
-        ? `ФИНАЛЬНЫЙ УДАР! ${winName} сокрушает соперника решающей атакой на ${winner === 1 ? dmgTo2 : dmgTo1} HP!`
-        : `ОВЕРТАЙМ ${otCount}! Оба бойца на пределе — ${winName} забирает обмен ударами!`
+      `ФИНАЛЬНЫЙ УДАР! ${winName} ставит точку в дуэли решающей атакой на ${winner === 1 ? dmgTo2 : dmgTo1} HP!`
     ];
-    for (const tr of triggers) lines.push(tr.text);
 
-    const otWillSide = triggers.find((t) => t.type === 'will')?.side || 0;
     const otDialogue = buildRoundDialogue({
       roundNum: rounds.length + 1,
       category: 'overtime',
-      c1: p1Slots.wil || p1Slots.abl,
-      c2: p2Slots.wil || p2Slots.abl,
+      c1: mvp1,
+      c2: mvp2,
       winner,
-      crit1: winner === 1 && isKo,
-      crit2: winner === 2 && isKo,
+      crit1: winner === 1,
+      crit2: winner === 2,
       dodge1: false,
       dodge2: false,
       parry1: false,
       parry2: false,
-      willSide: otWillSide,
-      isKo
+      willSide: 0,
+      isKo: true
     }, rng);
 
     rounds.push({
       roundNum: rounds.length + 1,
       category: 'overtime',
-      categoryLabel: isKo ? 'Финальный удар' : `Овертайм ${otCount}`,
-      categoryIcon: isKo ? 'burst' : 'fire',
+      categoryLabel: 'Финальный удар',
+      categoryIcon: 'burst',
       categoryColor: '#f4d000',
-      p1Char: p1Slots.wil || p1Slots.abl,
-      p2Char: p2Slots.wil || p2Slots.abl,
+      p1Char: mvp1,
+      p2Char: mvp2,
       p1Stat: Math.round(power1),
       p2Stat: Math.round(power2),
       p1Effective: Math.round(roll1),
@@ -988,8 +1043,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       shieldAbsorbed2: abs2,
       shield1After: f1.shieldHp,
       shield2After: f2.shieldHp,
-      immortal1: f1.immortalRounds,
-      immortal2: f2.immortalRounds,
+      immortal1: 0,
+      immortal2: 0,
       silence1: 0,
       silence2: 0,
       weaken1: 0,
@@ -998,8 +1053,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       dots2: [],
       ab1Activated: false,
       ab2Activated: false,
-      crit1: winner === 1 && isKo,
-      crit2: winner === 2 && isKo,
+      crit1: winner === 1,
+      crit2: winner === 2,
       dodge1: false,
       dodge2: false,
       parry1: false,
@@ -1009,13 +1064,13 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       comeback1,
       comeback2,
       multiHit: false,
-      triggers,
-      subEvents,
+      triggers: [],
+      subEvents: [],
       dialogue: otDialogue,
       hp1After: f1.hp,
       hp2After: f2.hp,
       commentary: lines,
-      vfx: isKo ? 'ko' : 'clash'
+      vfx: 'ko'
     });
   }
 
@@ -1032,7 +1087,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     winner = power1 > power2 ? 1 : 2;
     finishReason = 'rating';
   } else {
-    winner = ((raw1.wil ?? 60) + raw1.spd) >= ((raw2.wil ?? 60) + raw2.spd) ? 1 : 2;
+    winner = ((raw1.lck ?? 55) * 1.2 + (raw1.wil ?? 60)) >= ((raw2.lck ?? 55) * 1.2 + (raw2.wil ?? 60)) ? 1 : 2;
     finishReason = 'photo';
   }
 

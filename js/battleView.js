@@ -624,6 +624,14 @@ class ArenaAnimator {
     } else if (sub.kind === 'dot') {
       this.spawnBurst(def.x, def.y, '#ff4c1f', 12, 5.5);
       this.spawnPopup(def.x, 112, sub.label, '#ff7d54', 22);
+    } else if (sub.kind === 'luck') {
+      this.rings.push({ x: atk.x, y: atk.y, r: 18, maxR: 220, color: '#5ce1b8', life: 1 });
+      this.spawnBurst(atk.x, atk.y, '#5ce1b8', 24, 8.5);
+      this.spawnPopup(def.x, 96, sub.label, '#5ce1b8', 28);
+      this.showStamp('JACKPOT!', '#5ce1b8');
+    } else if (sub.kind === 'jinx') {
+      this.spawnPopup(def.x, 116, sub.label, '#ff7d54', 24);
+      this.showStamp('JINXED', '#ff4c1f');
     } else if (sub.kind === 'hax') {
       this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f3f1ea', life: 0.95 });
       this.spawnBurst(atk.x, atk.y, '#f3f1ea', 16, 6);
@@ -939,7 +947,7 @@ class ArenaAnimator {
       ctx.translate(wave * s.shakeAmp * s.shakeDirX, Math.cos(s.shakePhase * 1.3) * s.shakeAmp * s.shakeDirY);
     }
 
-    // High-contrast ZZZ comic impact frame!
+    // High-contrast comic impact frame!
     if (s.impactFrame > 0) {
       ctx.fillStyle = s.impactFrame > 1.6 ? s.impactColor : '#09090b';
       ctx.globalAlpha = 0.28;
@@ -1113,7 +1121,7 @@ class ArenaAnimator {
 
     ctx.restore();
 
-    // Angled ZZZ Arcade Action Stamp (screen-space top center)
+    // Angled Arcade Action Stamp (screen-space top center)
     if (s.stamp) {
       const st = s.stamp;
       const sc = st.age < 6 ? 1 + (1 - st.age / 6) * 0.45 : 1;
@@ -1222,6 +1230,7 @@ export class BattleViewController {
     this.skipped = false;
     this.mySeat = 1;
     this.versusTimer = null;
+    this.onResult = null;
 
     document.getElementById('btn-battle-speed').addEventListener('click', (e) => {
       this.speed = this.speed === 1 ? 2 : 1;
@@ -1350,7 +1359,8 @@ export class BattleViewController {
       for (const cat of CATEGORIES) {
         const ch = p.slots[cat.key];
         const tile = document.createElement('div');
-        tile.className = `mosaic-tile${cat.key === 'wil' ? ' mosaic-wide' : ''}`;
+        tile.className = 'mosaic-tile';
+        tile.dataset.cat = cat.key;
         const img = document.createElement('img');
         img.src = charImgSrc(ch);
         img.alt = ch?.nameRu || '';
@@ -1358,9 +1368,7 @@ export class BattleViewController {
         attachImgFallback(img, ch);
         const cap = document.createElement('span');
         cap.innerHTML = `${iconSvg(cat.icon, 'ico-xs')}<span></span>`;
-        cap.querySelector('span').textContent = cat.key === 'wil'
-          ? `${cat.label.toUpperCase()} — ${ch?.nameRu || '—'}`
-          : (ch?.nameRu?.split(' ')[0] || '—');
+        cap.querySelector('span').textContent = ch?.nameRu?.split(' ')[0] || '—';
         tile.append(img, cap);
         mosaic.appendChild(tile);
       }
@@ -1512,7 +1520,7 @@ export class BattleViewController {
     document.getElementById('cutin-kicker').textContent = kicker;
     document.getElementById('cutin-title').textContent = char?.ability?.name || 'Техника';
     const typeLabel = getAbilityTag(char) || ABILITY_TYPE_LABELS[char?.ability?.type] || 'Эффект';
-    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''} — ${typeLabel}`;
+    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''}, ${typeLabel}`;
 
     void el.offsetWidth;
     el.className = `ability-cutin ${side === 1 ? 'p1-cut' : 'p2-cut'}`;
@@ -1564,10 +1572,10 @@ export class BattleViewController {
 
       document.getElementById('fight-round-badge').textContent =
         rd.category === 'overtime'
-          ? 'ФИНАЛ / ОВЕРТАЙМ'
+          ? 'ФИНАЛЬНЫЙ УДАР'
           : rd.category === 'wil'
-            ? 'РАУНД 7 / 7 — ФИНАЛ'
-            : `РАУНД ${rd.roundNum} / 7`;
+            ? 'РАУНД 8 / 8 ФИНАЛ'
+            : `РАУНД ${rd.roundNum} / 8`;
       document.getElementById('fight-cat-badge').innerHTML =
         `${iconSvg(rd.categoryIcon, 'ico-sm')}<span>${rd.categoryLabel.toUpperCase()}</span>`;
 
@@ -1686,9 +1694,9 @@ export class BattleViewController {
         this.spawnTriggerPills(pillEvents.slice(0, 4));
       }
 
-      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will / immortal / silence / dot!)
+      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will / immortal / silence / dot / luck!)
       const followUps = (rd.subEvents || []).filter((e) =>
-        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will', 'immortal', 'silence', 'dot'].includes(e.kind)
+        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will', 'immortal', 'silence', 'dot', 'luck', 'jinx'].includes(e.kind)
       );
       if (followUps.length > 0 && rd.vfx !== 'ko') {
         if (!(await this.sleep(360))) return;
@@ -1727,9 +1735,10 @@ export class BattleViewController {
       ko: 'Победа нокаутом на арене!',
       hp: 'Победа по остатку здоровья!',
       rating: 'Победа по суммарному рейтингу!',
-      photo: 'Фотофиниш! Выше воля и скорость!'
+      photo: 'Фотофиниш! Выше удача и воля!'
     };
     document.getElementById('result-subtitle').textContent = reasons[battle.finishReason] || 'Зрелищная победа!';
+    this.onResult?.(battle, this.mySeat);
 
     document.getElementById('res-p1-name').textContent = battle.p1.name;
     document.getElementById('res-p2-name').textContent = battle.p2.name;
