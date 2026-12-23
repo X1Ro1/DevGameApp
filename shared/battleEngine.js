@@ -200,11 +200,12 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
   return lines;
 }
 
-function makeCombatant(side, name, slots, raw, syn) {
+function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScale = null) {
+  const scaleRaw = rawForScale || raw;
   const char = slots.abl || { nameRu: name, ability: { name: 'Удар', type: 'burst', desc: '' } };
   const ab = char.ability || { name: 'Удар', type: 'burst', desc: '' };
   const fx = getAbilityFx(char);
-  const maxHp = calcMaxHp(raw, syn.bonusPct);
+  const maxHp = calcMaxHp(scaleRaw, syn.bonusPct) * hpMultiplier;
   const barrier = clamp(fx.shieldStart || (ab.type === 'shield' ? 0.12 : 0), 0, 0.30);
   const startShield = fx.shieldHp >= 140 ? Math.round(fx.shieldHp * 0.45) : 0;
   return {
@@ -215,6 +216,8 @@ function makeCombatant(side, name, slots, raw, syn) {
     ab,
     fx,
     raw,
+    scaleRaw,
+    hpMultiplier,
     syn,
     maxHp,
     hp: maxHp,
@@ -233,6 +236,50 @@ function makeCombatant(side, name, slots, raw, syn) {
     streak: 0,
     bestStreak: 0
   };
+}
+
+function calcSumSynergy(slotsA, slotsB) {
+  const counts = {};
+  for (const s of [slotsA, slotsB]) {
+    if (!s) continue;
+    for (const cat of CATEGORIES) {
+      const ch = s[cat.key];
+      if (!ch) continue;
+      const key = ch.animeId;
+      counts[key] = counts[key]
+        ? { count: counts[key].count + 1, name: ch.animeRu || ch.animeShort }
+        : { count: 1, name: ch.animeRu || ch.animeShort };
+    }
+  }
+  let bonus = 0;
+  const groups = [];
+  for (const info of Object.values(counts)) {
+    if (info.count >= 2) {
+      const add = (info.count - 1) * 2;
+      bonus += add;
+      groups.push({ name: info.name, count: info.count, bonusPct: add });
+    }
+  }
+  return {
+    bonusPct: Math.min(bonus, 12),
+    groups: groups.sort((a, b) => b.count - a.count).slice(0, 4)
+  };
+}
+
+function addStatsMap(a, b) {
+  const out = {};
+  for (const cat of CATEGORIES) {
+    out[cat.key] = (a[cat.key] ?? 50) + (b[cat.key] ?? 50);
+  }
+  return out;
+}
+
+function halveStatsMap(sumMap) {
+  const out = {};
+  for (const cat of CATEGORIES) {
+    out[cat.key] = Math.round((sumMap[cat.key] ?? 100) / 2);
+  }
+  return out;
 }
 
 function snapshotDots(f) {
@@ -265,21 +312,37 @@ function tryDeathSave(f, triggers, subEvents, isOvertime = false) {
 export function simulateBattle(p1Input, p2Input, options = {}) {
   const seed = options.seed ?? Math.floor(Math.random() * 2147483647);
   const rng = createRng(seed);
+  const isSum2v2 = options.mode === '2v2_sum' && Boolean(p1Input.partnerSlots) && Boolean(p2Input.partnerSlots);
+  const hpMult = isSum2v2 ? 2 : 1;
 
   const p1Name = p1Input.name || 'Игрок 1';
   const p2Name = p2Input.name || 'Игрок 2';
   const p1Slots = p1Input.slots;
   const p2Slots = p2Input.slots;
+  const p1PartnerSlots = isSum2v2 ? p1Input.partnerSlots : null;
+  const p2PartnerSlots = isSum2v2 ? p2Input.partnerSlots : null;
 
-  const raw1 = getBuildStats(p1Slots);
-  const raw2 = getBuildStats(p2Slots);
-  const syn1 = calcSynergy(p1Slots);
-  const syn2 = calcSynergy(p2Slots);
+  const raw1A = getBuildStats(p1Slots);
+  const raw2A = getBuildStats(p2Slots);
+  const raw1B = isSum2v2 ? getBuildStats(p1PartnerSlots) : null;
+  const raw2B = isSum2v2 ? getBuildStats(p2PartnerSlots) : null;
 
-  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1);
-  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2);
-  const power1 = calcPowerRating(raw1, syn1.bonusPct);
-  const power2 = calcPowerRating(raw2, syn2.bonusPct);
+  const displayRaw1 = isSum2v2 ? addStatsMap(raw1A, raw1B) : raw1A;
+  const displayRaw2 = isSum2v2 ? addStatsMap(raw2A, raw2B) : raw2A;
+  const raw1 = isSum2v2 ? halveStatsMap(displayRaw1) : raw1A;
+  const raw2 = isSum2v2 ? halveStatsMap(displayRaw2) : raw2A;
+
+  const syn1 = isSum2v2 ? calcSumSynergy(p1Slots, p1PartnerSlots) : calcSynergy(p1Slots);
+  const syn2 = isSum2v2 ? calcSumSynergy(p2Slots, p2PartnerSlots) : calcSynergy(p2Slots);
+
+  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1, hpMult, raw1);
+  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2, hpMult, raw2);
+  const power1Single = calcPowerRating(raw1A, syn1.bonusPct);
+  const power2Single = calcPowerRating(raw2A, syn2.bonusPct);
+  const power1 = isSum2v2 ? (power1Single + calcPowerRating(raw1B, syn1.bonusPct)) : power1Single;
+  const power2 = isSum2v2 ? (power2Single + calcPowerRating(raw2B, syn2.bonusPct)) : power2Single;
+  const power1Scale = isSum2v2 ? Math.round(power1 / 2) : power1;
+  const power2Scale = isSum2v2 ? Math.round(power2 / 2) : power2;
 
   const rounds = [];
 
@@ -807,8 +870,10 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       subEvents.push({ kind: 'shield', side: 2, targetSide: 2, value: m2.shieldAbsorbed, label: `ЩИТ -${m2.shieldAbsorbed}` });
     }
 
-    heal1 = roundNum(heal1);
-    heal2 = roundNum(heal2);
+    heal1 = roundNum(heal1 * hpMult);
+    heal2 = roundNum(heal2 * hpMult);
+    dmgTo1 = roundNum(dmgTo1 * hpMult);
+    dmgTo2 = roundNum(dmgTo2 * hpMult);
 
     f1.hp = clamp(f1.hp - dmgTo1 + heal1, f1.immortalRounds > 0 ? 1 : 0, f1.maxHp);
     f2.hp = clamp(f2.hp - dmgTo2 + heal2, f2.immortalRounds > 0 ? 1 : 0, f2.maxHp);
@@ -820,7 +885,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       let total = 0;
       const keep = [];
       for (const d of target.dots) {
-        const hit = target.immortalRounds > 0 ? Math.max(4, Math.round(d.dmg * 0.25)) : d.dmg;
+        const hit = (target.immortalRounds > 0 ? Math.max(4, Math.round(d.dmg * 0.25)) : d.dmg) * hpMult;
         total += hit;
         triggers.push({
           side: target.side,
@@ -904,6 +969,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       commentary.push(tr.text);
     }
 
+    const c1b = p1PartnerSlots ? p1PartnerSlots[catKey] : null;
+    const c2b = p2PartnerSlots ? p2PartnerSlots[catKey] : null;
     rounds.push({
       roundNum: i + 1,
       category: catKey,
@@ -911,26 +978,32 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       categoryIcon: cat.icon,
       categoryColor: cat.color,
       p1Char: c1,
+      p1PartnerChar: c1b,
       p2Char: c2,
-      p1Stat: raw1[catKey],
-      p2Stat: raw2[catKey],
-      p1Effective: eff1,
-      p2Effective: eff2,
+      p2PartnerChar: c2b,
+      p1Stat: displayRaw1[catKey],
+      p2Stat: displayRaw2[catKey],
+      p1StatA: raw1A[catKey],
+      p1StatB: raw1B ? raw1B[catKey] : null,
+      p2StatA: raw2A[catKey],
+      p2StatB: raw2B ? raw2B[catKey] : null,
+      p1Effective: eff1 * hpMult,
+      p2Effective: eff2 * hpMult,
       winner,
       damageToP1: dmgTo1 + dotDmg1,
       damageToP2: dmgTo2 + dotDmg2,
-      trueDmgTo1: roundNum(trueDmgTo1),
-      trueDmgTo2: roundNum(trueDmgTo2),
+      trueDmgTo1: roundNum(trueDmgTo1 * hpMult),
+      trueDmgTo2: roundNum(trueDmgTo2 * hpMult),
       dotDmg1,
       dotDmg2,
       healP1: heal1,
       healP2: heal2,
-      blocked1,
-      blocked2,
-      shieldAbsorbed1: m1.shieldAbsorbed,
-      shieldAbsorbed2: m2.shieldAbsorbed,
-      shield1After: f1.shieldHp,
-      shield2After: f2.shieldHp,
+      blocked1: roundNum(blocked1 * hpMult),
+      blocked2: roundNum(blocked2 * hpMult),
+      shieldAbsorbed1: roundNum(m1.shieldAbsorbed * hpMult),
+      shieldAbsorbed2: roundNum(m2.shieldAbsorbed * hpMult),
+      shield1After: roundNum(f1.shieldHp * hpMult),
+      shield2After: roundNum(f2.shieldHp * hpMult),
       immortal1: f1.immortalRounds,
       immortal2: f2.immortalRounds,
       silence1: f1.silenceRounds,
@@ -968,22 +1041,22 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
   if (f1.hp > 0 && f2.hp > 0) {
     const comeback1 = f1.hp <= f1.maxHp * 0.38;
     const comeback2 = f2.hp <= f2.maxHp * 0.38;
-    const roll1 = power1 * (1 + f1.buff) + (f1.hp / f1.maxHp) * 18 + ((raw1.lck ?? 55) * 0.08) + rng() * 14;
-    const roll2 = power2 * (1 + f2.buff) + (f2.hp / f2.maxHp) * 18 + ((raw2.lck ?? 55) * 0.08) + rng() * 14;
+    const roll1 = power1Scale * (1 + f1.buff) + (f1.hp / f1.maxHp) * 18 + ((raw1.lck ?? 55) * 0.08) + rng() * 14;
+    const roll2 = power2Scale * (1 + f2.buff) + (f2.hp / f2.maxHp) * 18 + ((raw2.lck ?? 55) * 0.08) + rng() * 14;
     const winner = roll1 >= roll2 ? 1 : 2;
     const loser = winner === 1 ? f2 : f1;
     const winFighter = winner === 1 ? f1 : f2;
 
     // Deal lethal decisive blow unless loser has active immortality sphere (still single round!)
-    const dmgBig = Math.max(roundNum(loser.hp + loser.shieldHp + 40), roundNum(360 + Math.abs(roll1 - roll2) * 8));
-    const dmgSmall = Math.min(Math.max(0, winFighter.hp - 1), roundNum(110 + rng() * 90));
+    const dmgBig = Math.max(roundNum(loser.hp + loser.shieldHp + 40), roundNum((360 + Math.abs(roll1 - roll2) * 8) * hpMult));
+    const dmgSmall = Math.min(Math.max(0, winFighter.hp - 1), roundNum((110 + rng() * 90) * hpMult));
     const rawTo1 = winner === 2 ? dmgBig : dmgSmall;
     const rawTo2 = winner === 1 ? dmgBig : dmgSmall;
 
-    const abs1 = Math.min(f1.shieldHp, rawTo1);
-    const abs2 = Math.min(f2.shieldHp, rawTo2);
-    f1.shieldHp -= abs1;
-    f2.shieldHp -= abs2;
+    const abs1 = Math.min(f1.shieldHp * hpMult, rawTo1);
+    const abs2 = Math.min(f2.shieldHp * hpMult, rawTo2);
+    f1.shieldHp = Math.max(0, f1.shieldHp - abs1 / hpMult);
+    f2.shieldHp = Math.max(0, f2.shieldHp - abs2 / hpMult);
     const dmgTo1 = winner === 2 ? Math.max(f1.hp, rawTo1 - abs1) : (rawTo1 - abs1);
     const dmgTo2 = winner === 1 ? Math.max(f2.hp, rawTo2 - abs2) : (rawTo2 - abs2);
 
@@ -1023,11 +1096,13 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       categoryIcon: 'burst',
       categoryColor: '#f4d000',
       p1Char: mvp1,
+      p1PartnerChar: p1PartnerSlots ? (getMvp(p1PartnerSlots)?.char || p1PartnerSlots.wil || p1PartnerSlots.abl) : null,
       p2Char: mvp2,
+      p2PartnerChar: p2PartnerSlots ? (getMvp(p2PartnerSlots)?.char || p2PartnerSlots.wil || p2PartnerSlots.abl) : null,
       p1Stat: Math.round(power1),
       p2Stat: Math.round(power2),
-      p1Effective: Math.round(roll1),
-      p2Effective: Math.round(roll2),
+      p1Effective: Math.round(roll1 * hpMult),
+      p2Effective: Math.round(roll2 * hpMult),
       winner,
       damageToP1: dmgTo1,
       damageToP2: dmgTo2,
@@ -1041,8 +1116,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       blocked2: abs2,
       shieldAbsorbed1: abs1,
       shieldAbsorbed2: abs2,
-      shield1After: f1.shieldHp,
-      shield2After: f2.shieldHp,
+      shield1After: roundNum(f1.shieldHp * hpMult),
+      shield2After: roundNum(f2.shieldHp * hpMult),
       immortal1: 0,
       immortal2: 0,
       silence1: 0,
@@ -1093,17 +1168,24 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
 
   return {
     seed,
+    mode: isSum2v2 ? '2v2_sum' : '1v1',
+    hpMultiplier: hpMult,
     winner,
     finishReason,
     p1: {
       name: p1Name,
       slots: p1Slots,
-      rawStats: raw1,
+      partnerSlots: p1PartnerSlots,
+      memberNames: p1Input.memberNames || [p1Name],
+      rawStats: displayRaw1,
+      rawStatsA: raw1A,
+      rawStatsB: raw1B,
+      radarStats: raw1,
       synergy: syn1,
       maxHp: f1.maxHp,
       finalHp: f1.hp,
-      startShield: f1.fx.shieldHp >= 140 ? Math.round(f1.fx.shieldHp * 0.45) : 0,
-      maxShieldHint: f1.maxShieldHint,
+      startShield: f1.fx.shieldHp >= 140 ? Math.round(f1.fx.shieldHp * 0.45 * hpMult) : 0,
+      maxShieldHint: f1.maxShieldHint * hpMult,
       abilityTag: getAbilityTag(f1.char),
       abilitySummary: formatAbilityEffects(f1.char),
       rating: power1,
@@ -1114,12 +1196,17 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     p2: {
       name: p2Name,
       slots: p2Slots,
-      rawStats: raw2,
+      partnerSlots: p2PartnerSlots,
+      memberNames: p2Input.memberNames || [p2Name],
+      rawStats: displayRaw2,
+      rawStatsA: raw2A,
+      rawStatsB: raw2B,
+      radarStats: raw2,
       synergy: syn2,
       maxHp: f2.maxHp,
       finalHp: f2.hp,
-      startShield: f2.fx.shieldHp >= 140 ? Math.round(f2.fx.shieldHp * 0.45) : 0,
-      maxShieldHint: f2.maxShieldHint,
+      startShield: f2.fx.shieldHp >= 140 ? Math.round(f2.fx.shieldHp * 0.45 * hpMult) : 0,
+      maxShieldHint: f2.maxShieldHint * hpMult,
       abilityTag: getAbilityTag(f2.char),
       abilitySummary: formatAbilityEffects(f2.char),
       rating: power2,

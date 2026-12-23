@@ -252,11 +252,15 @@ class ArenaAnimator {
     }
   }
 
-  setChars(c1, c2) {
+  setChars(c1, c2, c1b = null, c2b = null) {
     this.state.left.char = c1;
+    this.state.left.partnerChar = c1b;
     this.state.right.char = c2;
+    this.state.right.partnerChar = c2b;
     this.loadImage(c1);
     this.loadImage(c2);
+    if (c1b) this.loadImage(c1b);
+    if (c2b) this.loadImage(c2b);
   }
 
   start() {
@@ -823,6 +827,31 @@ class ArenaAnimator {
     ctx.drawImage(haloSprite, -hs / 2, -hs / 2, hs, hs);
     ctx.globalAlpha = 1;
 
+    // Optional 2v2 SUM partner token floating behind lead fighter
+    if (f.partnerChar) {
+      const pCanvas = this.getPortraitCanvas(f.partnerChar);
+      const px = f.homeX < 600 ? -62 : 62;
+      const py = -44;
+      const pr = 42;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.globalAlpha = 0.94;
+      if (pCanvas) {
+        ctx.drawImage(pCanvas, -pr, -pr, pr * 2, pr * 2);
+      } else {
+        ctx.fillStyle = '#18181f';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, pr + 1, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Pre-clipped circular portrait canvas (instant blit!)
     const portrait = this.getPortraitCanvas(f.char);
     if (portrait) {
@@ -1332,6 +1361,8 @@ export class BattleViewController {
 
     this.animator.preloadBuild(battle.p1.slots);
     this.animator.preloadBuild(battle.p2.slots);
+    if (battle.p1.partnerSlots) this.animator.preloadBuild(battle.p1.partnerSlots);
+    if (battle.p2.partnerSlots) this.animator.preloadBuild(battle.p2.partnerSlots);
     this.renderVersus(battle);
 
     this.versusTimer = setTimeout(() => {
@@ -1378,7 +1409,13 @@ export class BattleViewController {
 
     fillSide('vs-p1', battle.p1);
     fillSide('vs-p2', battle.p2);
-    drawHexRadar(document.getElementById('radar-canvas'), battle.p1.rawStats, battle.p2.rawStats);
+    const modeBadge = document.getElementById('vs-mode-badge');
+    if (modeBadge) modeBadge.classList.toggle('hidden', battle.mode !== '2v2_sum');
+    drawHexRadar(
+      document.getElementById('radar-canvas'),
+      battle.p1.radarStats || battle.p1.rawStats,
+      battle.p2.radarStats || battle.p2.rawStats
+    );
   }
 
   updateHp(p1Hp, max1, p2Hp, max2, opts = {}) {
@@ -1522,7 +1559,8 @@ export class BattleViewController {
     document.getElementById('cutin-kicker').textContent = kicker;
     document.getElementById('cutin-title').textContent = char?.ability?.name || 'Техника';
     const typeLabel = getAbilityTag(char) || ABILITY_TYPE_LABELS[char?.ability?.type] || 'Эффект';
-    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''}, ${typeLabel}`;
+    const animeTxt = char?.animeRu ? `${char.animeRu}, ` : '';
+    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''}, ${animeTxt}${typeLabel}`;
 
     void el.offsetWidth;
     el.className = `ability-cutin ${side === 1 ? 'p1-cut' : 'p2-cut'}`;
@@ -1563,7 +1601,13 @@ export class BattleViewController {
       { shieldHp: startSh2, hasBarrier: hasBarrier2 }
     );
 
-    this.animator.setChars(battle.p1.slots.spd, battle.p2.slots.spd);
+    const isSum = battle.mode === '2v2_sum';
+    this.animator.setChars(
+      battle.p1.slots.spd,
+      battle.p2.slots.spd,
+      isSum ? battle.p1.partnerSlots?.spd : null,
+      isSum ? battle.p2.partnerSlots?.spd : null
+    );
     this.animator.start();
 
     this.pushCommentary(['Бойцы занимают позиции на арене...']);
@@ -1581,7 +1625,7 @@ export class BattleViewController {
       document.getElementById('fight-cat-badge').innerHTML =
         `${iconSvg(rd.categoryIcon, 'ico-sm')}<span>${rd.categoryLabel.toUpperCase()}</span>`;
 
-      this.animator.setChars(rd.p1Char, rd.p2Char);
+      this.animator.setChars(rd.p1Char, rd.p2Char, rd.p1PartnerChar || null, rd.p2PartnerChar || null);
 
       const c1El = document.getElementById('clash-p1');
       const c2El = document.getElementById('clash-p2');
@@ -1590,18 +1634,69 @@ export class BattleViewController {
 
       const i1 = document.getElementById('clash-p1-img');
       const i2 = document.getElementById('clash-p2-img');
+      const i1b = document.getElementById('clash-p1b-img');
+      const i2b = document.getElementById('clash-p2b-img');
       i1.src = charImgSrc(rd.p1Char);
       i2.src = charImgSrc(rd.p2Char);
       attachImgFallback(i1, rd.p1Char);
       attachImgFallback(i2, rd.p2Char);
+      if (i1b) {
+        if (rd.p1PartnerChar) {
+          i1b.classList.remove('hidden');
+          i1b.src = charImgSrc(rd.p1PartnerChar);
+          attachImgFallback(i1b, rd.p1PartnerChar);
+        } else {
+          i1b.classList.add('hidden');
+        }
+      }
+      if (i2b) {
+        if (rd.p2PartnerChar) {
+          i2b.classList.remove('hidden');
+          i2b.src = charImgSrc(rd.p2PartnerChar);
+          attachImgFallback(i2b, rd.p2PartnerChar);
+        } else {
+          i2b.classList.add('hidden');
+        }
+      }
 
-      document.getElementById('clash-p1-char').textContent = rd.p1Char?.nameRu || '—';
-      document.getElementById('clash-p2-char').textContent = rd.p2Char?.nameRu || '—';
+      document.getElementById('clash-p1-char').textContent = rd.p1PartnerChar
+        ? `${rd.p1Char?.nameRu || ''} + ${rd.p1PartnerChar?.nameRu || ''}`
+        : (rd.p1Char?.nameRu || '—');
+      document.getElementById('clash-p2-char').textContent = rd.p2PartnerChar
+        ? `${rd.p2Char?.nameRu || ''} + ${rd.p2PartnerChar?.nameRu || ''}`
+        : (rd.p2Char?.nameRu || '—');
+
+      const a1El = document.getElementById('clash-p1-anime');
+      const a2El = document.getElementById('clash-p2-anime');
+      if (a1El) {
+        a1El.textContent = rd.p1PartnerChar
+          ? `${rd.p1Char?.animeShort || rd.p1Char?.animeRu || ''} / ${rd.p1PartnerChar?.animeShort || rd.p1PartnerChar?.animeRu || ''}`
+          : (rd.p1Char?.animeRu || '');
+      }
+      if (a2El) {
+        a2El.textContent = rd.p2PartnerChar
+          ? `${rd.p2Char?.animeShort || rd.p2Char?.animeRu || ''} / ${rd.p2PartnerChar?.animeShort || rd.p2PartnerChar?.animeRu || ''}`
+          : (rd.p2Char?.animeRu || '');
+      }
+
       document.getElementById('clash-p1-stat').textContent = rd.p1Stat;
       document.getElementById('clash-p2-stat').textContent = rd.p2Stat;
 
-      const t1 = getTier(rd.p1Stat);
-      const t2 = getTier(rd.p2Stat);
+      const s1SumEl = document.getElementById('clash-p1-sum');
+      const s2SumEl = document.getElementById('clash-p2-sum');
+      if (s1SumEl) {
+        const showSum = isSum && typeof rd.p1StatB === 'number';
+        s1SumEl.classList.toggle('hidden', !showSum);
+        if (showSum) s1SumEl.textContent = `(${rd.p1StatA} + ${rd.p1StatB})`;
+      }
+      if (s2SumEl) {
+        const showSum = isSum && typeof rd.p2StatB === 'number';
+        s2SumEl.classList.toggle('hidden', !showSum);
+        if (showSum) s2SumEl.textContent = `(${rd.p2StatA} + ${rd.p2StatB})`;
+      }
+
+      const t1 = getTier(isSum ? Math.round(rd.p1Stat / 2) : rd.p1Stat);
+      const t2 = getTier(isSum ? Math.round(rd.p2Stat / 2) : rd.p2Stat);
       const b1 = document.getElementById('clash-p1-tier');
       const b2 = document.getElementById('clash-p2-tier');
       b1.textContent = t1.grade;
@@ -1739,7 +1834,9 @@ export class BattleViewController {
       rating: 'Победа по суммарному рейтингу!',
       photo: 'Фотофиниш! Выше удача и воля!'
     };
-    document.getElementById('result-subtitle').textContent = reasons[battle.finishReason] || 'Зрелищная победа!';
+    const baseReason = reasons[battle.finishReason] || 'Зрелищная победа!';
+    document.getElementById('result-subtitle').textContent =
+      battle.mode === '2v2_sum' ? `2 на 2 сумма, HP x2. ${baseReason}` : baseReason;
 
     const teamBanner = document.getElementById('team-series-banner');
     const nextBtn = document.getElementById('btn-next-duel');
@@ -1794,9 +1891,12 @@ export class BattleViewController {
 
     const bd = document.getElementById('result-breakdown');
     bd.innerHTML = '';
+    const isSum = battle.mode === '2v2_sum';
     for (const cat of CATEGORIES) {
       const c1 = battle.p1.slots[cat.key];
+      const c1b = isSum ? battle.p1.partnerSlots?.[cat.key] : null;
       const c2 = battle.p2.slots[cat.key];
+      const c2b = isSum ? battle.p2.partnerSlots?.[cat.key] : null;
       const v1 = battle.p1.rawStats[cat.key];
       const v2 = battle.p2.rawStats[cat.key];
       const row = document.createElement('div');
@@ -1804,18 +1904,39 @@ export class BattleViewController {
 
       const left = document.createElement('div');
       left.className = `bd-cell ${v1 > v2 ? 'win' : ''}`;
-      const i1 = document.createElement('img');
-      i1.src = charImgSrc(c1);
-      i1.decoding = 'async';
-      attachImgFallback(i1, c1);
-      left.append(i1);
+      if (c1b) {
+        const pair = document.createElement('div');
+        pair.className = 'bd-imgs-pair';
+        const i1 = document.createElement('img');
+        i1.src = charImgSrc(c1); i1.decoding = 'async'; attachImgFallback(i1, c1);
+        const i1b = document.createElement('img');
+        i1b.className = 'partner'; i1b.src = charImgSrc(c1b); i1b.decoding = 'async'; attachImgFallback(i1b, c1b);
+        pair.append(i1, i1b);
+        left.append(pair);
+      } else {
+        const i1 = document.createElement('img');
+        i1.src = charImgSrc(c1); i1.decoding = 'async'; attachImgFallback(i1, c1);
+        left.append(i1);
+      }
       const lMeta = document.createElement('div');
       lMeta.style.minWidth = '0';
-      lMeta.innerHTML = `<div class="bd-name">${c1?.nameRu || '—'}</div>`;
+      const lNm = c1b ? `${c1?.nameRu?.split(' ')[0] || ''} + ${c1b?.nameRu?.split(' ')[0] || ''}` : (c1?.nameRu || '—');
+      const lAnime = c1b ? `${c1?.animeShort || ''} / ${c1b?.animeShort || ''}` : (c1?.animeRu || '');
+      lMeta.innerHTML = `<div class="bd-name"></div><div class="bd-anime-sub"></div>`;
+      lMeta.querySelector('.bd-name').textContent = lNm;
+      lMeta.querySelector('.bd-anime-sub').textContent = lAnime;
+      const lScoreWrap = document.createElement('div');
       const lScore = document.createElement('div');
       lScore.className = 'bd-score';
       lScore.textContent = v1;
-      left.append(lMeta, lScore);
+      lScoreWrap.appendChild(lScore);
+      if (isSum && battle.p1.rawStatsB) {
+        const sSub = document.createElement('div');
+        sSub.className = 'bd-sum-sub';
+        sSub.textContent = `${battle.p1.rawStatsA[cat.key]}+${battle.p1.rawStatsB[cat.key]}`;
+        lScoreWrap.appendChild(sSub);
+      }
+      left.append(lMeta, lScoreWrap);
 
       const center = document.createElement('div');
       center.className = 'bd-center';
@@ -1823,17 +1944,39 @@ export class BattleViewController {
 
       const right = document.createElement('div');
       right.className = `bd-cell right ${v2 > v1 ? 'win' : ''}`;
+      const rScoreWrap = document.createElement('div');
       const rScore = document.createElement('div');
       rScore.className = 'bd-score';
       rScore.textContent = v2;
+      rScoreWrap.appendChild(rScore);
+      if (isSum && battle.p2.rawStatsB) {
+        const sSub = document.createElement('div');
+        sSub.className = 'bd-sum-sub';
+        sSub.textContent = `${battle.p2.rawStatsA[cat.key]}+${battle.p2.rawStatsB[cat.key]}`;
+        rScoreWrap.appendChild(sSub);
+      }
       const rMeta = document.createElement('div');
       rMeta.style.minWidth = '0';
-      rMeta.innerHTML = `<div class="bd-name">${c2?.nameRu || '—'}</div>`;
-      const i2 = document.createElement('img');
-      i2.src = charImgSrc(c2);
-      i2.decoding = 'async';
-      attachImgFallback(i2, c2);
-      right.append(rScore, rMeta, i2);
+      const rNm = c2b ? `${c2?.nameRu?.split(' ')[0] || ''} + ${c2b?.nameRu?.split(' ')[0] || ''}` : (c2?.nameRu || '—');
+      const rAnime = c2b ? `${c2?.animeShort || ''} / ${c2b?.animeShort || ''}` : (c2?.animeRu || '');
+      rMeta.innerHTML = `<div class="bd-name"></div><div class="bd-anime-sub"></div>`;
+      rMeta.querySelector('.bd-name').textContent = rNm;
+      rMeta.querySelector('.bd-anime-sub').textContent = rAnime;
+      right.append(rScoreWrap, rMeta);
+      if (c2b) {
+        const pair = document.createElement('div');
+        pair.className = 'bd-imgs-pair';
+        const i2 = document.createElement('img');
+        i2.src = charImgSrc(c2); i2.decoding = 'async'; attachImgFallback(i2, c2);
+        const i2b = document.createElement('img');
+        i2b.className = 'partner'; i2b.src = charImgSrc(c2b); i2b.decoding = 'async'; attachImgFallback(i2b, c2b);
+        pair.append(i2, i2b);
+        right.append(pair);
+      } else {
+        const i2 = document.createElement('img');
+        i2.src = charImgSrc(c2); i2.decoding = 'async'; attachImgFallback(i2, c2);
+        right.append(i2);
+      }
 
       row.append(left, center, right);
       bd.appendChild(row);

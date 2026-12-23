@@ -38,30 +38,40 @@ function createEmptySlots() {
   return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, lck: null, wil: null };
 }
 
+function isTeamMode(mode) {
+  return mode === '2v2' || mode === '2v2_sum';
+}
+
+function normalizeMode(mode) {
+  if (mode === '2v2') return '2v2';
+  if (mode === '2v2_sum') return '2v2_sum';
+  return '1v1';
+}
+
 function teamOfSeat(mode, seatIdx) {
-  if (mode === '2v2') return seatIdx < 2 ? 0 : 1;
+  if (isTeamMode(mode)) return seatIdx < 2 ? 0 : 1;
   return seatIdx === 0 ? 0 : 1;
 }
 
 function activeSeatsForRound(mode, roundNum) {
-  if (mode === '2v2') {
-    return roundNum % 2 === 1 ? [0, 2] : [1, 3];
-  }
+  if (mode === '2v2_sum') return [0, 1, 2, 3];
+  if (mode === '2v2') return roundNum % 2 === 1 ? [0, 2] : [1, 3];
   return [0, 1];
 }
 
-function redactTeamSlotsForRound(team, currentRound, fullReveal) {
+function redactBoardForRound(slots, slotRounds, currentRound, fullReveal) {
+  const srcSlots = slots || createEmptySlots();
   if (fullReveal) {
-    return { slots: { ...team.slots }, fogPending: false };
+    return { slots: { ...srcSlots }, fogPending: false };
   }
   const out = createEmptySlots();
   let fogPending = false;
   for (const cat of CATEGORIES) {
     const k = cat.key;
-    if (!team.slots[k]) continue;
-    const placedRound = team.slotRounds?.[k] ?? 0;
+    if (!srcSlots[k]) continue;
+    const placedRound = slotRounds?.[k] ?? 0;
     if (placedRound < currentRound) {
-      out[k] = team.slots[k];
+      out[k] = srcSlots[k];
     } else {
       fogPending = true;
     }
@@ -86,6 +96,7 @@ export class NetworkClient {
     this.peer = null;
     this.guestConn = null;
     this.hostGuestConns = new Map(); // playerId -> DataConnection
+    this.disconnectTimers = new Map(); // playerId -> timeout
     this.p2pRoom = null;
 
     this.onState = null;
@@ -109,16 +120,21 @@ export class NetworkClient {
     }
   }
 
+  clearSession(code = this.roomCode) {
+    if (code) sessionStorage.removeItem(`ab_session_${String(code).toUpperCase()}`);
+  }
+
   loadSession(code) {
     return sessionStorage.getItem(`ab_session_${String(code || '').toUpperCase()}`);
   }
 
   // ==================== SERVER (SSE + POST) ====================
-  async post(url, body) {
+  async post(url, body, opts = {}) {
     const resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      ...opts
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
@@ -128,10 +144,11 @@ export class NetworkClient {
   }
 
   async createRoom(name, roundSeconds, selectedAnimeIds, roomMode = '1v1', botDifficulty = 'tactic') {
+    const mode = normalizeMode(roomMode);
     if (this.mode === 'p2p') {
-      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, roomMode, botDifficulty);
+      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty);
     }
-    const data = await this.post('./api/rooms', { name, roundSeconds, selectedAnimeIds, mode: roomMode, botDifficulty });
+    const data = await this.post('./api/rooms', { name, roundSeconds, selectedAnimeIds, mode, botDifficulty });
     this.roomCode = data.code;
     this.playerId = data.playerId;
     this.seat = data.seat;
@@ -175,7 +192,10 @@ export class NetworkClient {
     const es = new EventSource(url);
     es.addEventListener('state', (ev) => {
       try {
-        this.onState?.(JSON.parse(ev.data));
+        const st = JSON.parse(ev.data);
+        const my = st?.players?.find((p) => p?.isYou);
+        if (my?.seat) this.seat = my.seat;
+        this.onState?.(st);
       } catch {}
     });
     es.addEventListener('emoji', (ev) => {
@@ -184,7 +204,7 @@ export class NetworkClient {
       } catch {}
     });
     es.onerror = () => {
-      this.onError?.('Переподключение к комнате...');
+      if (this.roomCode) this.onError?.('Переподключение к комнате...');
     };
     this.source = es;
   }
@@ -196,7 +216,13 @@ export class NetworkClient {
     }
   }
 
+  clearDisconnectTimers() {
+    for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    this.disconnectTimers.clear();
+  }
+
   destroyPeer() {
+    this.clearDisconnectTimers();
     if (this.p2pRoom?.timer) {
       clearTimeout(this.p2pRoom.timer);
       this.p2pRoom.timer = null;
@@ -216,6 +242,28 @@ export class NetworkClient {
       try { this.peer.destroy(); } catch {}
       this.peer = null;
     }
+  }
+
+  leaveRoom() {
+    const code = this.roomCode;
+    const pid = this.playerId;
+    if (code && pid) {
+      this.clearSession(code);
+      if (this.mode === 'p2p') {
+        if (this.p2pRoom && pid === this.p2pRoom.hostId) {
+          for (const conn of this.hostGuestConns.values()) {
+            if (conn?.open) {
+              try { conn.send({ type: 'error', error: 'Хост закрыл комнату' }); } catch {}
+            }
+          }
+        } else {
+          this.guestSend({ type: 'leave', playerId: pid });
+        }
+      } else {
+        this.post(`./api/rooms/${encodeURIComponent(code)}/leave`, { playerId: pid }, { keepalive: true }).catch(() => {});
+      }
+    }
+    this.disconnect();
   }
 
   disconnect() {
@@ -242,6 +290,19 @@ export class NetworkClient {
     const res = await this.post(`./api/rooms/${this.roomCode}/team`, { playerId: this.playerId, targetSeat });
     if (res.seat) this.seat = res.seat;
     return res;
+  }
+
+  async suggestCategory(category) {
+    if (!this.roomCode) return;
+    if (this.mode === 'p2p') {
+      if (this.playerId === this.p2pRoom?.hostId) {
+        const idx = this.p2pRoom.players.findIndex((p) => p && p.id === this.playerId);
+        return this.p2pHostSuggest(idx, category);
+      }
+      this.guestSend({ type: 'suggest', playerId: this.playerId, category });
+      return { ok: true };
+    }
+    return this.post(`./api/rooms/${this.roomCode}/suggest`, { playerId: this.playerId, category });
   }
 
   async startMatch() {
@@ -291,7 +352,7 @@ export class NetworkClient {
     return this.post(`./api/rooms/${this.roomCode}/rematch`, { playerId: this.playerId });
   }
 
-  // ==================== PEERJS WEBRTC P2P (1v1 & 2v2!) ====================
+  // ==================== PEERJS WEBRTC P2P (1v1, 2v2, 2v2_sum) ====================
   ensurePeerJs() {
     if (!window.Peer) {
       throw new Error('Модуль P2P не загрузился. Обновите страницу.');
@@ -306,44 +367,82 @@ export class NetworkClient {
     return filtered.length >= 12 ? filtered : this.characters;
   }
 
-  p2pRollPair(room) {
+  p2pRollN(room, count) {
     const pool = this.p2pGetPool(room.selectedAnimeIds);
-    let avail = pool.filter((c) => !room.usedCharIds.has(c.id));
-    if (avail.length < 2) {
-      room.usedCharIds.clear();
-      avail = [...pool];
+    const picked = [];
+    for (let i = 0; i < count; i++) {
+      let avail = pool.filter((c) => !room.usedCharIds.has(c.id));
+      if (!avail.length) {
+        room.usedCharIds.clear();
+        avail = [...pool];
+      }
+      const idx = Math.floor(Math.random() * avail.length);
+      const ch = avail[idx];
+      room.usedCharIds.add(ch.id);
+      picked.push(ch);
     }
-    const i1 = Math.floor(Math.random() * avail.length);
-    const c1 = avail.splice(i1, 1)[0];
-    const i2 = Math.floor(Math.random() * avail.length);
-    const c2 = avail[i2];
-    room.usedCharIds.add(c1.id);
-    room.usedCharIds.add(c2.id);
-    return [c1, c2];
+    return picked;
   }
 
   p2pBuildPublicState(room, viewerPlayerId) {
     const viewerIdx = room.players.findIndex((p) => p && p.id === viewerPlayerId);
     const viewerTeam = viewerIdx >= 0 ? teamOfSeat(room.mode, viewerIdx) : 0;
     const fullReveal = room.phase === 'battle' || room.phase === 'finished';
+    const isSum = room.mode === '2v2_sum';
     const activeSeats = room.phase === 'drafting' || room.phase === 'round_reveal'
       ? activeSeatsForRound(room.mode, room.round)
       : [];
 
     const teamsView = room.teams.map((t, tIdx) => {
       const isMyTeam = tIdx === viewerTeam;
-      const red = redactTeamSlotsForRound(t, room.round, isMyTeam || fullReveal);
+      if (isSum) {
+        const seatIndices = tIdx === 0 ? [0, 1] : [2, 3];
+        let anyFog = false;
+        let allPicked = true;
+        const memberBoards = seatIndices.map((sIdx) => {
+          const pl = room.players[sIdx];
+          if (!pl?.pickedCurrent) allPicked = false;
+          const red = redactBoardForRound(pl?.slots, pl?.slotRounds, room.round, isMyTeam || fullReveal);
+          if (!isMyTeam && !fullReveal && red.fogPending) anyFog = true;
+          return {
+            seat: sIdx + 1,
+            slotIdx: sIdx,
+            name: pl?.name || `Игрок ${sIdx + 1}`,
+            isBot: Boolean(pl?.isBot),
+            isYou: sIdx === viewerIdx,
+            pickedCurrent: Boolean(pl?.pickedCurrent),
+            slots: red.slots,
+            fogPending: !isMyTeam && !fullReveal && red.fogPending
+          };
+        });
+        return {
+          teamIdx: tIdx,
+          name: t.name,
+          slots: memberBoards[0]?.slots || createEmptySlots(),
+          memberBoards,
+          fogPending: !isMyTeam && !fullReveal && anyFog,
+          activeSeat: null,
+          activeName: '',
+          pickedCurrent: allPicked,
+          currentChar: null,
+          suggestion: null
+        };
+      }
+
+      const red = redactBoardForRound(t.slots, t.slotRounds, room.round, isMyTeam || fullReveal);
       const actSeat = activeSeats[tIdx] ?? null;
       const actPlayer = actSeat !== null ? room.players[actSeat] : null;
       return {
         teamIdx: tIdx,
         name: t.name,
         slots: red.slots,
+        memberBoards: null,
         fogPending: !isMyTeam && !fullReveal && red.fogPending,
         activeSeat: actSeat,
         activeName: actPlayer?.name || '',
         pickedCurrent: Boolean(actPlayer?.pickedCurrent),
-        currentChar: (isMyTeam || fullReveal) ? (actPlayer?.currentChar || null) : null
+        currentChar: (isMyTeam || fullReveal) ? (actPlayer?.currentChar || null) : null,
+        suggestion: isMyTeam && room.mode === '2v2' ? (t.suggestion || null) : null
       };
     });
 
@@ -353,7 +452,9 @@ export class NetworkClient {
       const isMe = idx === viewerIdx;
       const sameTeam = tIdx === viewerTeam;
       const showNow = sameTeam || fullReveal;
-      const red = redactTeamSlotsForRound(room.teams[tIdx], room.round, showNow);
+      const red = isSum
+        ? redactBoardForRound(p.slots, p.slotRounds, room.round, showNow)
+        : redactBoardForRound(room.teams[tIdx].slots, room.teams[tIdx].slotRounds, room.round, showNow);
       return {
         seat: idx + 1,
         slotIdx: idx,
@@ -377,6 +478,15 @@ export class NetworkClient {
 
     const historyView = (room.roundHistory || []).map((h) => {
       const hideEnemy = !fullReveal && h.round === room.round;
+      if (isSum && Array.isArray(h.bySeat)) {
+        return {
+          round: h.round,
+          bySeat: h.bySeat.map((entry, sIdx) => {
+            const sameTeam = teamOfSeat(room.mode, sIdx) === viewerTeam;
+            return (sameTeam || !hideEnemy) ? entry : { hidden: true, autoPicked: Boolean(entry?.autoPicked) };
+          })
+        };
+      }
       return {
         round: h.round,
         t0: (viewerTeam === 0 || !hideEnemy) ? h.t0 : { hidden: true, autoPicked: Boolean(h.t0?.autoPicked) },
@@ -465,14 +575,16 @@ export class NetworkClient {
     if (!room) return;
     this.p2pClearTimers();
     room.round += 1;
-    const [c0, c1] = this.p2pRollPair(room);
     const active = activeSeatsForRound(room.mode, room.round);
+    const isSum = room.mode === '2v2_sum';
+    const rolled = this.p2pRollN(room, active.length);
     const now = Date.now();
     room.phase = 'drafting';
     room.spinEndsAt = now + SPIN_DURATION_MS;
     room.deadlineAt = room.spinEndsAt + room.roundSeconds * 1000 + ROUND_BUFFER_MS;
     room.revealEndsAt = 0;
 
+    for (const t of room.teams) t.suggestion = null;
     for (const p of room.players) {
       if (!p) continue;
       p.currentChar = null;
@@ -480,23 +592,22 @@ export class NetworkClient {
       p.pickedCategory = null;
       p.autoPicked = false;
     }
-    const p0 = room.players[active[0]];
-    const p1 = room.players[active[1]];
-    if (p0) p0.currentChar = c0;
-    if (p1) p1.currentChar = c1;
+    active.forEach((sIdx, i) => {
+      if (room.players[sIdx]) room.players[sIdx].currentChar = rolled[i];
+    });
 
     this.p2pBroadcastState();
 
-    // Schedule bots if any active seat is AI
-    [0, 1].forEach((tIdx) => {
-      const sIdx = active[tIdx];
+    active.forEach((sIdx) => {
       const pl = room.players[sIdx];
+      const tIdx = teamOfSeat(room.mode, sIdx);
       if (pl?.isBot) {
-        const delay = SPIN_DURATION_MS + 900 + Math.floor(Math.random() * 1400);
+        const delay = SPIN_DURATION_MS + 800 + Math.floor(Math.random() * 1400);
         const bt = setTimeout(() => {
           if (!this.p2pRoom || this.p2pRoom !== room || room.phase !== 'drafting') return;
-          const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
-          const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, room.teams[tIdx].slots);
+          const board = isSum ? pl.slots : room.teams[tIdx].slots;
+          const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
+          const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board);
           this.p2pHostPick(sIdx, pick, false);
         }, delay);
         room.botTimers.push(bt);
@@ -514,16 +625,38 @@ export class NetworkClient {
     const p = room.players[seatIdx];
     const tIdx = teamOfSeat(room.mode, seatIdx);
     const team = room.teams[tIdx];
+    const isSum = room.mode === '2v2_sum';
     if (!p || p.pickedCurrent) return false;
     if (!CATEGORIES.some((c) => c.key === category)) return false;
-    if (team.slots[category]) return false;
 
-    team.slots[category] = p.currentChar;
-    team.slotRounds[category] = room.round;
+    const targetSlots = isSum ? p.slots : team.slots;
+    const targetRounds = isSum ? p.slotRounds : team.slotRounds;
+    if (!targetSlots || targetSlots[category]) return false;
+
+    targetSlots[category] = p.currentChar;
+    targetRounds[category] = room.round;
     p.pickedCurrent = true;
     p.pickedCategory = category;
     p.autoPicked = isAuto;
+    if (!isSum) team.suggestion = null;
     return true;
+  }
+
+  p2pHostSuggest(seatIdx, category) {
+    const room = this.p2pRoom;
+    if (!room || room.phase !== 'drafting' || room.mode !== '2v2') return;
+    const active = activeSeatsForRound(room.mode, room.round);
+    if (seatIdx < 0 || active.includes(seatIdx)) return;
+    const p = room.players[seatIdx];
+    const tIdx = teamOfSeat(room.mode, seatIdx);
+    const team = room.teams[tIdx];
+    if (!p || !CATEGORIES.some((c) => c.key === category) || team.slots[category]) return;
+    if (team.suggestion?.category === category && team.suggestion?.fromSeat === seatIdx + 1) {
+      team.suggestion = null;
+    } else {
+      team.suggestion = { category, fromName: p.name, fromSeat: seatIdx + 1, ts: Date.now() };
+    }
+    this.p2pBroadcastState();
   }
 
   p2pHostPick(seatIdx, category, isAuto = false) {
@@ -541,11 +674,13 @@ export class NetworkClient {
     const room = this.p2pRoom;
     if (!room || room.phase !== 'drafting') return;
     const active = activeSeatsForRound(room.mode, room.round);
+    const isSum = room.mode === '2v2_sum';
     for (const sIdx of active) {
       const p = room.players[sIdx];
       const tIdx = teamOfSeat(room.mode, sIdx);
       if (p && !p.pickedCurrent) {
-        const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
+        const board = isSum ? p.slots : room.teams[tIdx].slots;
+        const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
         this.p2pCommitPick(sIdx, open[0], true);
       }
     }
@@ -558,13 +693,25 @@ export class NetworkClient {
     this.p2pClearTimers();
     room.phase = 'round_reveal';
     const active = activeSeatsForRound(room.mode, room.round);
-    const p0 = room.players[active[0]];
-    const p1 = room.players[active[1]];
-    room.roundHistory.push({
-      round: room.round,
-      t0: { char: p0?.currentChar, category: p0?.pickedCategory, autoPicked: Boolean(p0?.autoPicked), who: p0?.name },
-      t1: { char: p1?.currentChar, category: p1?.pickedCategory, autoPicked: Boolean(p1?.autoPicked), who: p1?.name }
-    });
+    if (room.mode === '2v2_sum') {
+      room.roundHistory.push({
+        round: room.round,
+        bySeat: room.players.map((p) => ({
+          char: p?.currentChar,
+          category: p?.pickedCategory,
+          autoPicked: Boolean(p?.autoPicked),
+          who: p?.name
+        }))
+      });
+    } else {
+      const p0 = room.players[active[0]];
+      const p1 = room.players[active[1]];
+      room.roundHistory.push({
+        round: room.round,
+        t0: { char: p0?.currentChar, category: p0?.pickedCategory, autoPicked: Boolean(p0?.autoPicked), who: p0?.name },
+        t1: { char: p1?.currentChar, category: p1?.pickedCategory, autoPicked: Boolean(p1?.autoPicked), who: p1?.name }
+      });
+    }
     const isFinal = room.round >= CATEGORIES.length;
     const wait = isFinal ? PRE_BATTLE_PAUSE_MS : INTER_ROUND_PAUSE_MS;
     room.revealEndsAt = Date.now() + wait;
@@ -574,11 +721,29 @@ export class NetworkClient {
       if (!this.p2pRoom || this.p2pRoom !== room) return;
       if (isFinal) {
         const seed = Math.floor(Math.random() * 2147483640) + 1;
-        room.battle = simulateBattle(
-          { name: this.p2pTeamDisplayName(room, 0), slots: room.teams[0].slots },
-          { name: this.p2pTeamDisplayName(room, 1), slots: room.teams[1].slots },
-          { seed }
-        );
+        if (room.mode === '2v2_sum') {
+          room.battle = simulateBattle(
+            {
+              name: this.p2pTeamDisplayName(room, 0),
+              slots: room.players[0].slots,
+              partnerSlots: room.players[1].slots,
+              memberNames: [room.players[0].name, room.players[1].name]
+            },
+            {
+              name: this.p2pTeamDisplayName(room, 1),
+              slots: room.players[2].slots,
+              partnerSlots: room.players[3].slots,
+              memberNames: [room.players[2].name, room.players[3].name]
+            },
+            { seed, mode: '2v2_sum' }
+          );
+        } else {
+          room.battle = simulateBattle(
+            { name: this.p2pTeamDisplayName(room, 0), slots: room.teams[0].slots },
+            { name: this.p2pTeamDisplayName(room, 1), slots: room.teams[1].slots },
+            { seed }
+          );
+        }
         room.phase = 'battle';
         this.p2pBroadcastState();
       } else {
@@ -596,6 +761,23 @@ export class NetworkClient {
     if (idx === target || room.players[target]) return;
     room.players[target] = room.players[idx];
     room.players[idx] = null;
+    this.p2pBroadcastState();
+  }
+
+  p2pRemoveGuestInLobby(playerId) {
+    const room = this.p2pRoom;
+    if (!room) return;
+    const t = this.disconnectTimers.get(playerId);
+    if (t) { clearTimeout(t); this.disconnectTimers.delete(playerId); }
+    this.hostGuestConns.delete(playerId);
+    const idx = room.players.findIndex((p) => p && !p.isBot && p.id === playerId);
+    if (idx === -1) return;
+    if (room.phase === 'lobby') {
+      room.players[idx] = null;
+      if (idx < room.rematchVotes.length) room.rematchVotes[idx] = false;
+    } else {
+      room.players[idx].connected = false;
+    }
     this.p2pBroadcastState();
   }
 
@@ -633,17 +815,25 @@ export class NetworkClient {
             currentChar: null,
             pickedCurrent: false,
             pickedCategory: null,
-            autoPicked: false
+            autoPicked: false,
+            slots: createEmptySlots(),
+            slotRounds: {}
           };
         }
       }
     }
     room.teams[0].name = this.p2pTeamDisplayName(room, 0);
     room.teams[1].name = this.p2pTeamDisplayName(room, 1);
-    room.teams[0].slots = createEmptySlots();
-    room.teams[0].slotRounds = {};
-    room.teams[1].slots = createEmptySlots();
-    room.teams[1].slotRounds = {};
+    for (const t of room.teams) {
+      t.slots = createEmptySlots();
+      t.slotRounds = {};
+      t.suggestion = null;
+    }
+    for (const p of room.players) {
+      if (!p) continue;
+      p.slots = createEmptySlots();
+      p.slotRounds = {};
+    }
     room.round = 0;
     room.roundHistory = [];
     room.usedCharIds.clear();
@@ -663,10 +853,16 @@ export class NetworkClient {
       room.roundHistory = [];
       room.usedCharIds.clear();
       room.rematchVotes = new Array(room.players.length).fill(false);
-      room.teams[0].slots = createEmptySlots();
-      room.teams[0].slotRounds = {};
-      room.teams[1].slots = createEmptySlots();
-      room.teams[1].slotRounds = {};
+      for (const t of room.teams) {
+        t.slots = createEmptySlots();
+        t.slotRounds = {};
+        t.suggestion = null;
+      }
+      for (const p of room.players) {
+        if (!p) continue;
+        p.slots = createEmptySlots();
+        p.slotRounds = {};
+      }
       this.p2pStartNextRound();
     } else {
       this.p2pBroadcastState();
@@ -683,6 +879,8 @@ export class NetworkClient {
         if (msg.playerId) {
           const exIdx = room.players.findIndex((p) => p && !p.isBot && p.id === msg.playerId);
           if (exIdx !== -1) {
+            const oldT = this.disconnectTimers.get(msg.playerId);
+            if (oldT) { clearTimeout(oldT); this.disconnectTimers.delete(msg.playerId); }
             boundPlayerId = msg.playerId;
             this.hostGuestConns.set(boundPlayerId, conn);
             room.players[exIdx].connected = true;
@@ -715,7 +913,9 @@ export class NetworkClient {
           currentChar: null,
           pickedCurrent: false,
           pickedCategory: null,
-          autoPicked: false
+          autoPicked: false,
+          slots: createEmptySlots(),
+          slotRounds: {}
         };
         conn.send({
           type: 'welcome',
@@ -728,10 +928,17 @@ export class NetworkClient {
         return;
       }
 
+      if (msg.type === 'leave' && msg.playerId) {
+        this.p2pRemoveGuestInLobby(msg.playerId);
+        try { conn.close(); } catch {}
+        return;
+      }
+
       const idx = room.players.findIndex((p) => p && !p.isBot && p.id === msg.playerId);
       if (idx === -1) return;
 
       if (msg.type === 'team') this.p2pSwitchSeat(msg.playerId, msg.targetSeat);
+      else if (msg.type === 'suggest') this.p2pHostSuggest(idx, msg.category);
       else if (msg.type === 'pick') this.p2pHostPick(idx, msg.category, false);
       else if (msg.type === 'emoji') this.p2pBroadcastEmoji(idx, ALLOWED_EMOJIS.includes(msg.emoji) ? msg.emoji : 'fire');
       else if (msg.type === 'rematch') this.p2pHostRematch(idx);
@@ -745,6 +952,17 @@ export class NetworkClient {
       if (room && idx >= 0) {
         room.players[idx].connected = false;
         this.p2pBroadcastState();
+        if (room.phase === 'lobby') {
+          const oldT = this.disconnectTimers.get(boundPlayerId);
+          if (oldT) clearTimeout(oldT);
+          const pid = boundPlayerId;
+          const t = setTimeout(() => {
+            if (this.p2pRoom === room && room.phase === 'lobby' && !this.hostGuestConns.has(pid)) {
+              this.p2pRemoveGuestInLobby(pid);
+            }
+          }, 5000);
+          this.disconnectTimers.set(pid, t);
+        }
       }
     });
   }
@@ -755,10 +973,10 @@ export class NetworkClient {
     const code = makeRoomCode();
     const playerId = makeToken();
     const validRound = [15, 20, 30].includes(Number(roundSeconds)) ? Number(roundSeconds) : 20;
-    const mode = roomMode === '2v2' ? '2v2' : '1v1';
+    const mode = normalizeMode(roomMode);
     const validAnimeSet = new Set(this.animeList.map((a) => a.id));
     const filteredIds = Array.isArray(selectedAnimeIds) ? selectedAnimeIds.filter((id) => validAnimeSet.has(id)) : [];
-    const seatCount = mode === '2v2' ? 4 : 2;
+    const seatCount = isTeamMode(mode) ? 4 : 2;
     const players = new Array(seatCount).fill(null);
     players[0] = {
       id: playerId,
@@ -769,7 +987,9 @@ export class NetworkClient {
       currentChar: null,
       pickedCurrent: false,
       pickedCategory: null,
-      autoPicked: false
+      autoPicked: false,
+      slots: createEmptySlots(),
+      slotRounds: {}
     };
 
     return new Promise((resolve, reject) => {
@@ -807,8 +1027,8 @@ export class NetworkClient {
           revealEndsAt: 0,
           players,
           teams: [
-            { name: 'Команда 1', slots: createEmptySlots(), slotRounds: {} },
-            { name: 'Команда 2', slots: createEmptySlots(), slotRounds: {} }
+            { name: 'Команда 1', slots: createEmptySlots(), slotRounds: {}, suggestion: null },
+            { name: 'Команда 2', slots: createEmptySlots(), slotRounds: {}, suggestion: null }
           ],
           usedCharIds: new Set(),
           roundHistory: [],
@@ -905,7 +1125,7 @@ export class NetworkClient {
         });
 
         conn.on('close', () => {
-          if (settled) this.onError?.('Связь с хостом прервана');
+          if (settled && this.roomCode) this.onError?.('Связь с хостом прервана');
         });
 
         conn.on('error', () => {

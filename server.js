@@ -156,31 +156,41 @@ function getFilteredPool(selectedAnimeIds) {
   return filtered.length >= 12 ? filtered : CHARACTERS;
 }
 
-function rollDistinctPair(room) {
+function rollDistinctN(room, count) {
   const pool = getFilteredPool(room.selectedAnimeIds);
-  let avail = pool.filter((c) => !room.usedCharIds.has(c.id));
-  if (avail.length < 2) {
-    room.usedCharIds.clear();
-    avail = [...pool];
+  const picked = [];
+  for (let i = 0; i < count; i++) {
+    let avail = pool.filter((c) => !room.usedCharIds.has(c.id));
+    if (!avail.length) {
+      room.usedCharIds.clear();
+      avail = [...pool];
+    }
+    const idx = crypto.randomInt(0, avail.length);
+    const ch = avail[idx];
+    room.usedCharIds.add(ch.id);
+    picked.push(ch);
   }
-  const i1 = crypto.randomInt(0, avail.length);
-  const c1 = avail.splice(i1, 1)[0];
-  const i2 = crypto.randomInt(0, avail.length);
-  const c2 = avail[i2];
-  room.usedCharIds.add(c1.id);
-  room.usedCharIds.add(c2.id);
-  return [c1, c2];
+  return picked;
+}
+
+function isTeamMode(mode) {
+  return mode === '2v2' || mode === '2v2_sum';
+}
+
+function normalizeMode(mode) {
+  if (mode === '2v2') return '2v2';
+  if (mode === '2v2_sum') return '2v2_sum';
+  return '1v1';
 }
 
 function teamOfSeat(mode, seatIdx) {
-  if (mode === '2v2') return seatIdx < 2 ? 0 : 1;
+  if (isTeamMode(mode)) return seatIdx < 2 ? 0 : 1;
   return seatIdx === 0 ? 0 : 1;
 }
 
 function activeSeatsForRound(mode, roundNum) {
-  if (mode === '2v2') {
-    return roundNum % 2 === 1 ? [0, 2] : [1, 3];
-  }
+  if (mode === '2v2_sum') return [0, 1, 2, 3];
+  if (mode === '2v2') return roundNum % 2 === 1 ? [0, 2] : [1, 3];
   return [0, 1];
 }
 
@@ -191,18 +201,19 @@ function teamDisplayName(room, tIdx) {
   return names.length ? names.join(' + ') : `Команда ${tIdx + 1}`;
 }
 
-function redactTeamSlotsForRound(team, currentRound, fullReveal) {
+function redactBoardForRound(slots, slotRounds, currentRound, fullReveal) {
+  const srcSlots = slots || createEmptySlots();
   if (fullReveal) {
-    return { slots: { ...team.slots }, fogPending: false };
+    return { slots: { ...srcSlots }, fogPending: false };
   }
   const out = createEmptySlots();
   let fogPending = false;
   for (const cat of CATEGORIES) {
     const k = cat.key;
-    if (!team.slots[k]) continue;
-    const placedRound = team.slotRounds?.[k] ?? 0;
+    if (!srcSlots[k]) continue;
+    const placedRound = slotRounds?.[k] ?? 0;
     if (placedRound < currentRound) {
-      out[k] = team.slots[k];
+      out[k] = srcSlots[k];
     } else {
       fogPending = true;
     }
@@ -215,24 +226,61 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
   const viewerIdx = room.players.findIndex((p) => p && p.id === viewerPlayerId);
   const viewerTeam = viewerIdx >= 0 ? teamOfSeat(room.mode, viewerIdx) : 0;
   const fullReveal = room.phase === 'battle' || room.phase === 'finished';
+  const isSum = room.mode === '2v2_sum';
   const activeSeats = room.phase === 'drafting' || room.phase === 'round_reveal'
     ? activeSeatsForRound(room.mode, room.round)
     : [];
 
   const teamsView = room.teams.map((t, tIdx) => {
     const isMyTeam = tIdx === viewerTeam;
-    const red = redactTeamSlotsForRound(t, room.round, isMyTeam || fullReveal);
+    if (isSum) {
+      const seatIndices = tIdx === 0 ? [0, 1] : [2, 3];
+      let anyFog = false;
+      let allPicked = true;
+      const memberBoards = seatIndices.map((sIdx) => {
+        const pl = room.players[sIdx];
+        if (!pl?.pickedCurrent) allPicked = false;
+        const red = redactBoardForRound(pl?.slots, pl?.slotRounds, room.round, isMyTeam || fullReveal);
+        if (!isMyTeam && !fullReveal && red.fogPending) anyFog = true;
+        return {
+          seat: sIdx + 1,
+          slotIdx: sIdx,
+          name: pl?.name || `Игрок ${sIdx + 1}`,
+          isBot: Boolean(pl?.isBot),
+          isYou: sIdx === viewerIdx,
+          pickedCurrent: Boolean(pl?.pickedCurrent),
+          slots: red.slots,
+          fogPending: !isMyTeam && !fullReveal && red.fogPending
+        };
+      });
+      return {
+        teamIdx: tIdx,
+        name: t.name,
+        slots: memberBoards[0]?.slots || createEmptySlots(),
+        memberBoards,
+        fogPending: !isMyTeam && !fullReveal && anyFog,
+        activeSeat: null,
+        activeName: '',
+        pickedCurrent: allPicked,
+        currentChar: null,
+        suggestion: null
+      };
+    }
+
+    const red = redactBoardForRound(t.slots, t.slotRounds, room.round, isMyTeam || fullReveal);
     const actSeat = activeSeats[tIdx] ?? null;
     const actPlayer = actSeat !== null ? room.players[actSeat] : null;
     return {
       teamIdx: tIdx,
       name: t.name,
       slots: red.slots,
+      memberBoards: null,
       fogPending: !isMyTeam && !fullReveal && red.fogPending,
       activeSeat: actSeat,
       activeName: actPlayer?.name || '',
       pickedCurrent: Boolean(actPlayer?.pickedCurrent),
-      currentChar: (isMyTeam || fullReveal) ? (actPlayer?.currentChar || null) : null
+      currentChar: (isMyTeam || fullReveal) ? (actPlayer?.currentChar || null) : null,
+      suggestion: isMyTeam && room.mode === '2v2' ? (t.suggestion || null) : null
     };
   });
 
@@ -240,8 +288,11 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
     if (!p) return null;
     const tIdx = teamOfSeat(room.mode, idx);
     const isMe = idx === viewerIdx;
-    const showNow = tIdx === viewerTeam || fullReveal;
-    const red = redactTeamSlotsForRound(room.teams[tIdx], room.round, showNow);
+    const sameTeam = tIdx === viewerTeam;
+    const showNow = sameTeam || fullReveal;
+    const red = isSum
+      ? redactBoardForRound(p.slots, p.slotRounds, room.round, showNow)
+      : redactBoardForRound(room.teams[tIdx].slots, room.teams[tIdx].slotRounds, room.round, showNow);
     return {
       seat: idx + 1,
       slotIdx: idx,
@@ -265,6 +316,15 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
 
   const historyView = (room.roundHistory || []).map((h) => {
     const hideEnemy = !fullReveal && h.round === room.round;
+    if (isSum && Array.isArray(h.bySeat)) {
+      return {
+        round: h.round,
+        bySeat: h.bySeat.map((entry, sIdx) => {
+          const sameTeam = teamOfSeat(room.mode, sIdx) === viewerTeam;
+          return (sameTeam || !hideEnemy) ? entry : { hidden: true, autoPicked: Boolean(entry?.autoPicked) };
+        })
+      };
+    }
     return {
       round: h.round,
       t0: (viewerTeam === 0 || !hideEnemy) ? h.t0 : { hidden: true, autoPicked: Boolean(h.t0?.autoPicked) },
@@ -334,17 +394,65 @@ function clearRoomTimers(room) {
   }
 }
 
+function clearDisconnectTimer(room, playerId) {
+  const t = room.disconnectTimers?.get(playerId);
+  if (t) {
+    clearTimeout(t);
+    room.disconnectTimers.delete(playerId);
+  }
+}
+
+function removePlayerFromLobby(room, playerId) {
+  if (!room || !playerId) return;
+  clearDisconnectTimer(room, playerId);
+  const idx = room.players.findIndex((p) => p && !p.isBot && p.id === playerId);
+  const clientSet = room.streams.get(playerId);
+  if (clientSet) {
+    for (const r of clientSet) {
+      try { r.end(); } catch {}
+    }
+    room.streams.delete(playerId);
+  }
+  if (idx === -1) return;
+
+  if (room.phase === 'lobby') {
+    room.players[idx] = null;
+    if (Array.isArray(room.rematchVotes) && idx < room.rematchVotes.length) {
+      room.rematchVotes[idx] = false;
+    }
+    const nextHuman = room.players.find((p) => p && !p.isBot);
+    if (!nextHuman) {
+      clearRoomTimers(room);
+      if (room.disconnectTimers) {
+        for (const t of room.disconnectTimers.values()) clearTimeout(t);
+        room.disconnectTimers.clear();
+      }
+      rooms.delete(room.code);
+      return;
+    }
+    if (room.hostId === playerId) {
+      room.hostId = nextHuman.id;
+    }
+    broadcastRoom(room, 'state');
+  } else {
+    room.players[idx].connected = false;
+    broadcastRoom(room, 'state');
+  }
+}
+
 function startNextRound(room) {
   clearRoomTimers(room);
   room.round += 1;
-  const [c0, c1] = rollDistinctPair(room);
   const active = activeSeatsForRound(room.mode, room.round);
+  const isSum = room.mode === '2v2_sum';
+  const rolled = rollDistinctN(room, active.length);
   const now = Date.now();
   room.phase = 'drafting';
   room.spinEndsAt = now + SPIN_DURATION_MS;
   room.deadlineAt = room.spinEndsAt + room.roundSeconds * 1000 + ROUND_BUFFER_MS;
   room.revealEndsAt = 0;
 
+  for (const t of room.teams) t.suggestion = null;
   for (const p of room.players) {
     if (!p) continue;
     p.currentChar = null;
@@ -352,20 +460,22 @@ function startNextRound(room) {
     p.pickedCategory = null;
     p.autoPicked = false;
   }
-  if (room.players[active[0]]) room.players[active[0]].currentChar = c0;
-  if (room.players[active[1]]) room.players[active[1]].currentChar = c1;
+  active.forEach((sIdx, i) => {
+    if (room.players[sIdx]) room.players[sIdx].currentChar = rolled[i];
+  });
 
   broadcastRoom(room, 'state');
 
-  [0, 1].forEach((tIdx) => {
-    const sIdx = active[tIdx];
+  active.forEach((sIdx) => {
     const pl = room.players[sIdx];
+    const tIdx = teamOfSeat(room.mode, sIdx);
     if (pl?.isBot) {
-      const delay = SPIN_DURATION_MS + 900 + Math.floor(Math.random() * 1400);
+      const delay = SPIN_DURATION_MS + 800 + Math.floor(Math.random() * 1400);
       const bt = setTimeout(() => {
         if (room.phase !== 'drafting') return;
-        const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
-        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, room.teams[tIdx].slots);
+        const board = isSum ? pl.slots : room.teams[tIdx].slots;
+        const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
+        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board);
         if (commitPick(room, sIdx, pick, false)) {
           const allPicked = active.every((idx) => room.players[idx]?.pickedCurrent);
           if (allPicked) finishRound(room);
@@ -387,26 +497,33 @@ function commitPick(room, seatIndex, category, isAuto = false) {
   const player = room.players[seatIndex];
   const tIdx = teamOfSeat(room.mode, seatIndex);
   const team = room.teams[tIdx];
+  const isSum = room.mode === '2v2_sum';
   if (!player || player.pickedCurrent) return false;
   if (!CATEGORIES.some((c) => c.key === category)) return false;
-  if (team.slots[category]) return false;
 
-  team.slots[category] = player.currentChar;
-  team.slotRounds[category] = room.round;
+  const targetSlots = isSum ? player.slots : team.slots;
+  const targetRounds = isSum ? player.slotRounds : team.slotRounds;
+  if (!targetSlots || targetSlots[category]) return false;
+
+  targetSlots[category] = player.currentChar;
+  targetRounds[category] = room.round;
   player.pickedCurrent = true;
   player.pickedCategory = category;
   player.autoPicked = isAuto;
+  if (!isSum) team.suggestion = null;
   return true;
 }
 
 function forceAutoPickRemaining(room) {
   if (room.phase !== 'drafting') return;
   const active = activeSeatsForRound(room.mode, room.round);
+  const isSum = room.mode === '2v2_sum';
   for (const sIdx of active) {
     const p = room.players[sIdx];
     const tIdx = teamOfSeat(room.mode, sIdx);
     if (p && !p.pickedCurrent) {
-      const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
+      const targetSlots = isSum ? p.slots : room.teams[tIdx].slots;
+      const open = CATEGORIES.map((c) => c.key).filter((k) => !targetSlots[k]);
       commitPick(room, sIdx, open[0], true);
     }
   }
@@ -417,13 +534,25 @@ function finishRound(room) {
   clearRoomTimers(room);
   room.phase = 'round_reveal';
   const active = activeSeatsForRound(room.mode, room.round);
-  const p0 = room.players[active[0]];
-  const p1 = room.players[active[1]];
-  room.roundHistory.push({
-    round: room.round,
-    t0: { char: p0?.currentChar, category: p0?.pickedCategory, autoPicked: Boolean(p0?.autoPicked), who: p0?.name },
-    t1: { char: p1?.currentChar, category: p1?.pickedCategory, autoPicked: Boolean(p1?.autoPicked), who: p1?.name }
-  });
+  if (room.mode === '2v2_sum') {
+    room.roundHistory.push({
+      round: room.round,
+      bySeat: room.players.map((p) => ({
+        char: p?.currentChar,
+        category: p?.pickedCategory,
+        autoPicked: Boolean(p?.autoPicked),
+        who: p?.name
+      }))
+    });
+  } else {
+    const p0 = room.players[active[0]];
+    const p1 = room.players[active[1]];
+    room.roundHistory.push({
+      round: room.round,
+      t0: { char: p0?.currentChar, category: p0?.pickedCategory, autoPicked: Boolean(p0?.autoPicked), who: p0?.name },
+      t1: { char: p1?.currentChar, category: p1?.pickedCategory, autoPicked: Boolean(p1?.autoPicked), who: p1?.name }
+    });
+  }
 
   const isFinal = room.round >= CATEGORIES.length;
   room.revealEndsAt = Date.now() + (isFinal ? PRE_BATTLE_PAUSE_MS : INTER_ROUND_PAUSE_MS);
@@ -432,11 +561,29 @@ function finishRound(room) {
   room.timer = setTimeout(() => {
     if (isFinal) {
       const seed = crypto.randomInt(1, 2147483640);
-      room.battle = simulateBattle(
-        { name: teamDisplayName(room, 0), slots: room.teams[0].slots },
-        { name: teamDisplayName(room, 1), slots: room.teams[1].slots },
-        { seed }
-      );
+      if (room.mode === '2v2_sum') {
+        room.battle = simulateBattle(
+          {
+            name: teamDisplayName(room, 0),
+            slots: room.players[0].slots,
+            partnerSlots: room.players[1].slots,
+            memberNames: [room.players[0].name, room.players[1].name]
+          },
+          {
+            name: teamDisplayName(room, 1),
+            slots: room.players[2].slots,
+            partnerSlots: room.players[3].slots,
+            memberNames: [room.players[2].name, room.players[3].name]
+          },
+          { seed, mode: '2v2_sum' }
+        );
+      } else {
+        room.battle = simulateBattle(
+          { name: teamDisplayName(room, 0), slots: room.teams[0].slots },
+          { name: teamDisplayName(room, 1), slots: room.teams[1].slots },
+          { seed }
+        );
+      }
       room.phase = 'battle';
       broadcastRoom(room, 'state');
     } else {
@@ -452,10 +599,16 @@ function resetRoomForRematch(room) {
   room.rematchVotes = new Array(room.players.length).fill(false);
   room.roundHistory = [];
   room.usedCharIds.clear();
-  room.teams[0].slots = createEmptySlots();
-  room.teams[0].slotRounds = {};
-  room.teams[1].slots = createEmptySlots();
-  room.teams[1].slotRounds = {};
+  for (const t of room.teams) {
+    t.slots = createEmptySlots();
+    t.slotRounds = {};
+    t.suggestion = null;
+  }
+  for (const p of room.players) {
+    if (!p) continue;
+    p.slots = createEmptySlots();
+    p.slotRounds = {};
+  }
   startNextRound(room);
 }
 
@@ -563,14 +716,14 @@ const server = http.createServer(async (req, res) => {
       while (rooms.has(code)) code = makeRoomCode();
 
       const playerId = makeToken();
-      const mode = body.mode === '2v2' ? '2v2' : '1v1';
+      const mode = normalizeMode(body.mode);
       const botDifficulty = ['novice', 'tactic', 'master', 'otaku'].includes(body.botDifficulty) ? body.botDifficulty : 'tactic';
       const roundSeconds = [15, 20, 30].includes(Number(body.roundSeconds)) ? Number(body.roundSeconds) : 20;
       const validAnimeSet = new Set(ANIME_LIST.map((a) => a.id));
       const selectedAnimeIds = Array.isArray(body.selectedAnimeIds)
         ? body.selectedAnimeIds.filter((id) => validAnimeSet.has(id))
         : [];
-      const seatCount = mode === '2v2' ? 4 : 2;
+      const seatCount = isTeamMode(mode) ? 4 : 2;
       const players = new Array(seatCount).fill(null);
       players[0] = {
         id: playerId,
@@ -581,7 +734,9 @@ const server = http.createServer(async (req, res) => {
         currentChar: null,
         pickedCurrent: false,
         pickedCategory: null,
-        autoPicked: false
+        autoPicked: false,
+        slots: createEmptySlots(),
+        slotRounds: {}
       };
 
       const room = {
@@ -598,8 +753,8 @@ const server = http.createServer(async (req, res) => {
         revealEndsAt: 0,
         players,
         teams: [
-          { name: 'Команда 1', slots: createEmptySlots(), slotRounds: {} },
-          { name: 'Команда 2', slots: createEmptySlots(), slotRounds: {} }
+          { name: 'Команда 1', slots: createEmptySlots(), slotRounds: {}, suggestion: null },
+          { name: 'Команда 2', slots: createEmptySlots(), slotRounds: {}, suggestion: null }
         ],
         usedCharIds: new Set(),
         roundHistory: [],
@@ -607,6 +762,7 @@ const server = http.createServer(async (req, res) => {
         lastEmoji: null,
         rematchVotes: new Array(seatCount).fill(false),
         streams: new Map(),
+        disconnectTimers: new Map(),
         timer: null,
         botTimers: [],
         updatedAt: Date.now()
@@ -671,8 +827,11 @@ const server = http.createServer(async (req, res) => {
           currentChar: null,
           pickedCurrent: false,
           pickedCategory: null,
-          autoPicked: false
+          autoPicked: false,
+          slots: createEmptySlots(),
+          slotRounds: {}
         };
+        if (!room.hostId) room.hostId = playerId;
         broadcastRoom(room, 'state');
         return sendJson(res, 200, {
           code: room.code,
@@ -680,6 +839,36 @@ const server = http.createServer(async (req, res) => {
           seat: emptyIdx + 1,
           state: buildPublicRoomState(room, playerId)
         });
+      }
+
+      if (req.method === 'POST' && action === 'leave') {
+        const body = await readJsonBody(req).catch(() => ({}));
+        if (body.playerId) removePlayerFromLobby(room, body.playerId);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (req.method === 'POST' && action === 'suggest') {
+        const body = await readJsonBody(req);
+        if (room.phase !== 'drafting' || room.mode !== '2v2') {
+          return sendJson(res, 400, { error: 'Советы доступны только в режиме 2 на 2 общий драфт' });
+        }
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
+        if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
+        const active = activeSeatsForRound(room.mode, room.round);
+        if (active.includes(idx)) return sendJson(res, 400, { error: 'Сейчас ваш ход, ставьте героя сразу' });
+        const tIdx = teamOfSeat(room.mode, idx);
+        const team = room.teams[tIdx];
+        const cat = body.category;
+        if (!CATEGORIES.some((c) => c.key === cat) || team.slots[cat]) {
+          return sendJson(res, 400, { error: 'Категория уже занята' });
+        }
+        if (team.suggestion?.category === cat && team.suggestion?.fromSeat === idx + 1) {
+          team.suggestion = null;
+        } else {
+          team.suggestion = { category: cat, fromName: room.players[idx].name, fromSeat: idx + 1, ts: Date.now() };
+        }
+        broadcastRoom(room, 'state');
+        return sendJson(res, 200, { ok: true });
       }
 
       if (req.method === 'POST' && action === 'team') {
@@ -712,6 +901,7 @@ const server = http.createServer(async (req, res) => {
           'X-Accel-Buffering': 'no'
         });
 
+        clearDisconnectTimer(room, playerId);
         let set = room.streams.get(playerId);
         if (!set) {
           set = new Set();
@@ -730,6 +920,16 @@ const server = http.createServer(async (req, res) => {
             if (curIdx !== -1 && room.players[curIdx]) {
               room.players[curIdx].connected = false;
               broadcastRoom(room, 'state');
+              if (room.phase === 'lobby') {
+                clearDisconnectTimer(room, playerId);
+                const t = setTimeout(() => {
+                  if (room.phase === 'lobby' && !room.streams.has(playerId)) {
+                    removePlayerFromLobby(room, playerId);
+                  }
+                }, 6000);
+                t.unref?.();
+                room.disconnectTimers.set(playerId, t);
+              }
             }
           }
         });
@@ -774,17 +974,25 @@ const server = http.createServer(async (req, res) => {
                 currentChar: null,
                 pickedCurrent: false,
                 pickedCategory: null,
-                autoPicked: false
+                autoPicked: false,
+                slots: createEmptySlots(),
+                slotRounds: {}
               };
             }
           }
         }
         room.teams[0].name = teamDisplayName(room, 0);
         room.teams[1].name = teamDisplayName(room, 1);
-        room.teams[0].slots = createEmptySlots();
-        room.teams[0].slotRounds = {};
-        room.teams[1].slots = createEmptySlots();
-        room.teams[1].slotRounds = {};
+        for (const t of room.teams) {
+          t.slots = createEmptySlots();
+          t.slotRounds = {};
+          t.suggestion = null;
+        }
+        for (const p of room.players) {
+          if (!p) continue;
+          p.slots = createEmptySlots();
+          p.slotRounds = {};
+        }
         room.round = 0;
         room.roundHistory = [];
         room.usedCharIds.clear();

@@ -673,6 +673,26 @@ select:focus {
   gap: 8px;
 }
 
+.online-create-row.tri-row {
+  grid-template-columns: 0.85fr 1fr 1fr;
+}
+
+.cta-sum {
+  background: #ffd166;
+  color: #09090b;
+}
+
+.cta-sum:not(:disabled):hover {
+  background: #ffe08a;
+}
+
+.online-mode-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b7b8c0;
+  line-height: 1.35;
+}
+
 .cta-btn.compact-cta {
   width: 100%;
   padding: 9px 12px;
@@ -1245,6 +1265,8 @@ select:focus {
   border: 2px solid #09090b;
   box-shadow: 3px 3px 0 #09090b;
   transform: skewX(-8deg);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .round-chip > * {
@@ -1261,6 +1283,7 @@ select:focus {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .round-val strong {
@@ -1277,6 +1300,7 @@ select:focus {
   border: 2px solid #09090b;
   color: var(--ivory);
   transform: skewX(-8deg);
+  white-space: nowrap;
 }
 
 /* Radial Timer */
@@ -1539,9 +1563,9 @@ select:focus {
 }
 
 .roulette-item-anime {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--yellow);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffe866;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1600,13 +1624,15 @@ select:focus {
 .spotlight-anime-badge {
   display: inline-block;
   align-self: flex-start;
-  padding: 2px 8px;
-  font-size: 10px;
+  padding: 2px 9px;
+  font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: var(--yellow);
-  color: #09090b;
+  background: rgba(244, 208, 0, 0.2);
+  border: 1px solid var(--yellow);
+  color: #f8f6f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
 }
 
 .spotlight-name {
@@ -1619,7 +1645,7 @@ select:focus {
 
 .spotlight-en {
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: #d2d4dc;
   font-weight: 600;
 }
 
@@ -1921,11 +1947,205 @@ button.slot-card.selectable:hover {
 }
 
 .slot-anime-mini {
-  font-size: 10px;
-  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #d2d4dc;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+button.slot-card.suggestable {
+  cursor: pointer;
+  background: #101918;
+  border-color: rgba(92, 225, 184, 0.48);
+}
+
+button.slot-card.suggestable:hover {
+  border-color: #5ce1b8;
+  background: #152523;
+}
+
+.slot-card.suggested {
+  border-color: #5ce1b8 !important;
+  box-shadow: 0 0 0 1px #5ce1b8, 3px 3px 0 #09090b !important;
+  background: #142825 !important;
+}
+
+.slot-suggest-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #7ff0cb;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 2v2 SUM mini boards */
+.sum-mini-board,
+.enemy-sum-card {
+  margin-top: 6px;
+  padding: 7px 8px;
+  background: #0e0e13;
+  border: 1px solid rgba(243, 241, 234, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.enemy-sum-boards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sum-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7ff0cb;
+}
+
+.enemy-sum-card .sum-mini-head {
+  color: #ffb29e;
+}
+
+.sum-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sum-mini-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 5px;
+  background: #15151b;
+  border: 1px solid rgba(243, 241, 234, 0.1);
+}
+
+.sum-mini-cell.filled {
+  border-color: rgba(243, 241, 234, 0.28);
+  background: #1c1c24;
+}
+
+.sum-mini-cell img {
+  width: 24px;
+  height: 28px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+}
+
+.sum-mini-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sum-mini-cat {
+  font-size: 8.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sum-mini-name {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f3f1ea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Battle mode badge, partner portraits & bright anime labels */
+.vs-mode-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 6px;
+  background: #ffd166;
+  color: #09090b;
+  border: 2px solid #09090b;
+  box-shadow: 3px 3px 0 #09090b;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transform: skewX(-8deg);
+}
+
+.clash-imgs {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.clash-imgs .partner-img {
+  width: 44px;
+  height: 52px;
+  margin-left: -12px;
+  border-color: #ffd166;
+  opacity: 0.95;
+}
+
+.clash-fighter.p2 .clash-imgs .partner-img {
+  margin-left: 0;
+  margin-right: -12px;
+}
+
+.clash-anime {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f2efe4;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clash-sum-detail {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe866;
+  white-space: nowrap;
+}
+
+.bd-imgs-pair {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.bd-imgs-pair img.partner {
+  margin-left: -10px;
+  width: 28px;
+  height: 36px;
+  border: 1px solid #ffd166;
+}
+
+.bd-anime-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #e4e1d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bd-sum-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: #ffe866;
+  text-align: center;
 }
 
 .slot-action-tag {
@@ -3343,7 +3563,8 @@ button.slot-card.selectable:hover {
   .versus-layout,
   .lobby-versus,
   .lobby-2v2-grid,
-  .online-create-row {
+  .online-create-row,
+  .online-create-row.tri-row {
     grid-template-columns: 1fr;
   }
 
