@@ -1,5 +1,5 @@
 import { formatAbilityEffects, getAbilityTag } from '../shared/abilities.js';
-import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
+import { BOT_DIFFICULTY_LABELS, CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
 import { APP_VERSION, CHANGELOG, VERSION_SCHEME } from '../shared/version.js';
 import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
@@ -146,7 +146,8 @@ function spawnEmojiBurst(evt) {
   const layer = document.getElementById('emoji-burst-layer');
   const el = document.createElement('div');
   el.className = 'floating-emoji';
-  const left = evt.seat === 1 ? 12 + Math.random() * 18 : 68 + Math.random() * 18;
+  const isLeft = typeof evt.team === 'number' ? evt.team === 0 : evt.seat === 1;
+  const left = isLeft ? 12 + Math.random() * 18 : 68 + Math.random() * 18;
   el.style.left = `${left}%`;
   const meta = REACTION_META[evt.emoji] || REACTION_META.fire;
   el.innerHTML = iconSvg(meta.icon);
@@ -272,47 +273,30 @@ function hideSpotlight() {
   document.getElementById('roulette-viewport')?.classList.remove('settled');
 }
 
+function setBoardStrip(elId, text, cls = '', iconName = null) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.className = `board-sub-strip ${cls}`.trim();
+  if (iconName) {
+    el.innerHTML = `${iconSvg(iconName, 'ico-xs')}<span></span>`;
+    const sp = el.querySelector('span');
+    if (sp) sp.textContent = text;
+  } else {
+    el.textContent = text;
+  }
+}
+
 function renderSlotsGrid(containerId, slots, canPickNow, onPick, opts = {}) {
   const grid = document.getElementById(containerId);
   grid.innerHTML = '';
-  const isFog = Boolean(opts.fog);
-  const lockedCount = isFog
-    ? (typeof opts.hiddenCount === 'number' ? opts.hiddenCount : Object.values(slots || {}).filter(Boolean).length)
-    : 0;
+  const safeSlots = slots || createEmptySlots();
+  const isEnemy = Boolean(opts.enemyBoard);
 
-  let idx = 0;
   for (const cat of CATEGORIES) {
-    if (isFog) {
-      const isLocked = idx < lockedCount;
-      idx++;
-      const el = document.createElement('div');
-      el.className = `slot-card fogged ${isLocked ? 'fog-locked' : ''}`;
-      el.dataset.cat = cat.key;
-
-      const thumb = document.createElement('div');
-      thumb.className = 'slot-thumb';
-      thumb.innerHTML = iconSvg('eyeOff');
-      thumb.style.color = isLocked ? '#ff4c1f' : '#6c6e78';
-
-      const meta = document.createElement('div');
-      meta.className = 'slot-meta';
-      const catRow = document.createElement('div');
-      catRow.className = 'slot-cat';
-      catRow.style.color = isLocked ? '#ffb293' : '#7b7d87';
-      catRow.textContent = isLocked ? 'ТУМАН ВОЙНЫ' : 'СКРЫТО';
-      const sub = document.createElement('div');
-      sub.className = 'slot-anime-mini';
-      sub.textContent = isLocked ? 'Слот занят соперником' : 'Ожидание выбора';
-      meta.append(catRow, sub);
-      el.append(thumb, meta);
-      grid.appendChild(el);
-      continue;
-    }
-
-    const ch = slots[cat.key];
+    const ch = safeSlots[cat.key];
     const isInteractive = Boolean(onPick && canPickNow && !ch);
     const el = document.createElement(onPick ? 'button' : 'div');
-    el.className = `slot-card ${ch ? 'filled' : ''} ${isInteractive ? 'selectable' : ''}`;
+    el.className = `slot-card ${ch ? 'filled' : ''} ${isInteractive ? 'selectable' : ''} ${isEnemy && !ch ? 'enemy-empty' : ''}`;
     el.dataset.cat = cat.key;
     if (onPick) {
       el.type = 'button';
@@ -394,9 +378,10 @@ function showRoundReveal(roundNum, p1Who, p1Char, p1Cat, p2Who, p2Char, p2Cat, p
   if (hideOpp || !p2Char) {
     i2.src = './images/bg-arena.webp';
     i2.style.filter = 'brightness(0.25) contrast(1.2)';
+    const revealHint = roundNum < CATEGORIES.length ? `Откроется в раунде ${roundNum + 1}` : 'Откроется на Versus';
     document.getElementById('reveal-p2-char').textContent = 'Скрыто туманом войны';
     document.getElementById('reveal-p2-cat').innerHTML =
-      `${iconSvg('eyeOff', 'ico-xs')}<span>Откроется на Versus</span>`;
+      `${iconSvg('eyeOff', 'ico-xs')}<span>${revealHint}</span>`;
   } else {
     i2.style.filter = '';
     i2.src = charImgSrc(p2Char);
@@ -485,11 +470,35 @@ function buildAiSquad(usedSet, difficulty) {
     }
     const ch = avail[Math.floor(Math.random() * avail.length)];
     usedSet.add(ch.id);
-    const pick = pickBotSlot(ch, open, difficulty);
+    const pick = pickBotSlot(ch, open, difficulty, slots);
     slots[pick] = ch;
     open.splice(open.indexOf(pick), 1);
   }
   return slots;
+}
+
+function getRedactedBotEnemy(g) {
+  const slots = createEmptySlots();
+  let fogPending = false;
+  let visibleCount = 0;
+  for (const cat of CATEGORIES) {
+    const k = cat.key;
+    if (!g.p2Slots[k]) continue;
+    const placedRound = g.p2SlotRounds?.[k] ?? 0;
+    if (placedRound < g.round) {
+      slots[k] = g.p2Slots[k];
+      visibleCount += 1;
+    } else {
+      fogPending = true;
+    }
+  }
+  return { slots, fogPending, visibleCount };
+}
+
+function fogStripText(roundNum) {
+  return roundNum < CATEGORIES.length
+    ? `ТУМАН ВОЙНЫ: выбор откроется в раунде ${roundNum + 1}`
+    : 'ТУМАН ВОЙНЫ: последний выбор откроется на Versus';
 }
 
 function startBotMatch(isTeam = false) {
@@ -501,7 +510,7 @@ function startBotMatch(isTeam = false) {
 
   state.mode = isTeam ? 'team' : 'bot';
   const playerName = getPlayerName();
-  const diffShort = state.botDifficulty === 'novice' ? 'Новичок' : state.botDifficulty === 'god' ? 'Мастер' : 'Тактик';
+  const diffShort = BOT_DIFFICULTY_LABELS[state.botDifficulty] || 'Мидл';
   const diffLabel = isTeam ? 'Соперник 1' : `Бот • ${diffShort}`;
 
   state.botGame = {
@@ -512,6 +521,7 @@ function startBotMatch(isTeam = false) {
     botName: diffLabel,
     p1Slots: createEmptySlots(),
     p2Slots: createEmptySlots(),
+    p2SlotRounds: {},
     used: new Set(),
     p1Current: null,
     p2Current: null,
@@ -530,6 +540,7 @@ function startBotMatch(isTeam = false) {
   document.getElementById('draft-mode-chip').textContent = isTeam ? `2 НА 2 • ${diffShort.toUpperCase()}` : diffLabel;
   document.getElementById('draft-emoji-bar').classList.add('hidden');
   document.getElementById('draft-p1-name').textContent = playerName;
+  document.getElementById('draft-p1-badge').textContent = 'P1';
   document.getElementById('draft-p2-name').textContent = isTeam ? 'Команда соперника' : diffLabel;
   document.getElementById('draft-p2-badge').textContent = isTeam ? '2×БОТ' : 'БОТ';
 
@@ -598,18 +609,22 @@ async function nextBotRound() {
   g.p1Current = c1;
   g.p2Current = c2;
 
+  const enemyView = getRedactedBotEnemy(g);
   document.getElementById('draft-round-num').textContent = String(g.round);
   document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
   document.getElementById('roulette-status-badge').textContent = 'РУЛЕТКА';
   document.getElementById('draft-p1-state').className = 'board-state';
   document.getElementById('draft-p1-state').textContent = 'Крутится...';
   document.getElementById('draft-p2-state').className = 'board-state';
-  document.getElementById('draft-p2-state').textContent = `Скрыто: ${Object.values(g.p2Slots).filter(Boolean).length} / 8`;
+  document.getElementById('draft-p2-state').textContent = `Открыто: ${enemyView.visibleCount} / 8`;
   document.getElementById('roulette-viewport').classList.remove('hidden');
+
+  setBoardStrip('draft-p1-strip', 'Ваш состав: ждём рулетку', '');
+  setBoardStrip('draft-p2-strip', enemyView.visibleCount > 0 ? 'Прошлые раунды раскрыты' : 'Туман войны скрывает 1 раунд', '');
 
   updateTimerVisual(g.roundSeconds, g.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
   renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
-  renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null, { fog: true });
+  renderSlotsGrid('p2-slots-grid', enemyView.slots, false, null, { enemyBoard: true });
 
   await roulette.spin(getActivePool(), c1, 2500);
   if (!state.botGame || state.botGame !== g || (state.mode !== 'bot' && state.mode !== 'team')) return;
@@ -620,9 +635,10 @@ async function nextBotRound() {
   document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
   document.getElementById('roulette-status-badge').textContent = 'ВЫПАЛ ПЕРСОНАЖ';
   document.getElementById('draft-p1-state').textContent = 'Выбирай категорию';
-  document.getElementById('draft-p2-state').textContent = 'Туман войны...';
+  document.getElementById('draft-p2-state').textContent = 'Думает...';
+  setBoardStrip('draft-p1-strip', 'ТВОЙ ХОД: выбери свободную категорию', 'my-turn');
 
-  showSpotlight(c1, 'Выберите свободную категорию ниже. Выбор соперника скрыт.');
+  showSpotlight(c1, 'Выберите свободную категорию ниже. Текущий выбор соперника скрыт на 1 раунд.');
   renderSlotsGrid('p1-slots-grid', g.p1Slots, true, (catKey) => botHandlePlayerPick(catKey, false));
 
   // Schedule bot decision realistically during the 20s window
@@ -630,13 +646,16 @@ async function nextBotRound() {
   g.botPickTimer = setTimeout(() => {
     if (!state.botGame || state.botGame !== g || g.p2Picked) return;
     const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
-    const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
+    const pick = pickBotSlot(g.p2Current, open, state.botDifficulty, g.p2Slots);
     g.p2Slots[pick] = g.p2Current;
+    g.p2SlotRounds[pick] = g.round;
     g.p2Picked = true;
     g.p2Cat = pick;
+    const ev = getRedactedBotEnemy(g);
     document.getElementById('draft-p2-state').className = 'board-state done';
-    document.getElementById('draft-p2-state').textContent = `Готов (${Object.values(g.p2Slots).filter(Boolean).length}/8)`;
-    renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null, { fog: true });
+    document.getElementById('draft-p2-state').textContent = 'Выбрал (туман)';
+    setBoardStrip('draft-p2-strip', fogStripText(g.round), 'fog-active', 'eyeOff');
+    renderSlotsGrid('p2-slots-grid', ev.slots, false, null, { enemyBoard: true });
     if (g.p1Picked) finishBotRound();
   }, botDelay);
 
@@ -658,6 +677,7 @@ async function nextBotRound() {
         const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
         const firstOpen = open[0];
         g.p2Slots[firstOpen] = g.p2Current;
+        g.p2SlotRounds[firstOpen] = g.round;
         g.p2Picked = true;
         g.p2Cat = firstOpen;
       }
@@ -679,6 +699,7 @@ function botHandlePlayerPick(catKey, isAuto) {
 
   document.getElementById('draft-p1-state').className = 'board-state done';
   document.getElementById('draft-p1-state').textContent = `Взял: ${CATEGORY_MAP[catKey].label}${isAuto ? ' авто' : ''}`;
+  setBoardStrip('draft-p1-strip', 'Выбор сделан, ждём соперника', '');
   renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
 
   if (isAuto) return;
@@ -688,8 +709,9 @@ function botHandlePlayerPick(catKey, isAuto) {
     g.botPickTimer = setTimeout(() => {
       if (!state.botGame || state.botGame !== g || g.p2Picked) return;
       const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
-      const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
+      const pick = pickBotSlot(g.p2Current, open, state.botDifficulty, g.p2Slots);
       g.p2Slots[pick] = g.p2Current;
+      g.p2SlotRounds[pick] = g.round;
       g.p2Picked = true;
       g.p2Cat = pick;
       finishBotRound();
@@ -706,11 +728,13 @@ function finishBotRound() {
   stopDraftTimer();
   if (g.botPickTimer) { clearTimeout(g.botPickTimer); g.botPickTimer = null; }
 
+  const ev = getRedactedBotEnemy(g);
   renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
-  renderSlotsGrid('p2-slots-grid', g.p2Slots, false, null, { fog: true });
+  renderSlotsGrid('p2-slots-grid', ev.slots, false, null, { enemyBoard: true });
+  setBoardStrip('draft-p2-strip', fogStripText(g.round), 'fog-active', 'eyeOff');
   battleView.animator.loadImage(g.p1Current);
   battleView.animator.loadImage(g.p2Current);
-  // Fog of War: hide opponent character and category until Versus!
+  // Fog of War: hide opponent pick for THIS round only (revealed next round)
   showRoundReveal(g.round, g.playerName, g.p1Current, g.p1Cat, g.isTeam ? 'Команда соперника' : g.botName, null, null, g.p1Auto, false, true);
 
   const isLast = g.round >= CATEGORIES.length;
@@ -774,16 +798,62 @@ function updateInviteUrl(code) {
   }
 }
 
+function renderLobbyTeamColumn(containerId, seatIndices, room) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let order = 0; order < seatIndices.length; order++) {
+    const sIdx = seatIndices[order];
+    const pl = room.players[sIdx];
+    const row = document.createElement('div');
+    row.className = `lobby-seat-row ${pl ? (pl.isYou ? 'is-me' : '') : 'empty'}`;
+
+    const info = document.createElement('div');
+    info.className = 'lobby-seat-info';
+    const tag = document.createElement('div');
+    tag.className = 'lobby-seat-tag';
+    tag.textContent = pl
+      ? `Слот ${order + 1}${pl.isHost ? ' / ХОСТ' : ''}${pl.isYou ? ' / ВЫ' : ''}`
+      : `Слот ${order + 1} / ход в ${order === 0 ? 'нечётных' : 'чётных'} раундах`;
+    const nm = document.createElement('div');
+    nm.className = 'lobby-seat-name';
+    nm.textContent = pl ? pl.name : 'Свободно (бот или игрок)';
+    info.append(tag, nm);
+    row.appendChild(info);
+
+    if (pl) {
+      const st = document.createElement('span');
+      st.className = `lobby-seat-status ${pl.connected ? '' : 'off'}`;
+      st.textContent = pl.connected ? 'В сети' : 'Офлайн';
+      row.appendChild(st);
+    } else {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lobby-claim-btn';
+      btn.textContent = 'ЗАНЯТЬ';
+      btn.addEventListener('click', () => {
+        net.switchSeat(sIdx).catch((e) => showToast(e.message, 'error'));
+      });
+      row.appendChild(btn);
+    }
+    wrap.appendChild(row);
+  }
+}
+
 function handleOnlineState(room) {
   state.onlineRoom = room;
   if (typeof room.serverNow === 'number') {
     state.onlineClockOffset = room.serverNow - Date.now();
   }
   const serverNow = () => Date.now() + state.onlineClockOffset;
-  const me = room.players.find((p) => p?.isYou) || room.players[0];
-  const opp = room.players.find((p) => p && !p.isYou) || null;
-  const mySeat = me?.seat || 1;
-  const isHost = mySeat === 1;
+  const is2v2 = room.mode === '2v2';
+  const me = room.players.find((p) => p?.isYou) || room.players.find(Boolean);
+  const myTeamIdx = typeof me?.team === 'number' ? me.team : 0;
+  const oppTeamIdx = myTeamIdx === 0 ? 1 : 0;
+  const myTeam = room.teams?.[myTeamIdx] || null;
+  const oppTeam = room.teams?.[oppTeamIdx] || null;
+  const opp = room.players.find((p) => p && !p.isYou && p.team === oppTeamIdx) || null;
+  const isHost = Boolean(me?.isHost || (me && room.hostId && room.players.some((p) => p?.isYou && p.isHost)));
 
   if (room.phase === 'lobby') {
     stopDraftTimer();
@@ -794,25 +864,40 @@ function handleOnlineState(room) {
     document.getElementById('lobby-room-code').textContent = room.code;
     updateInviteUrl(room.code);
 
-    const p1 = room.players[0];
-    const p2 = room.players[1];
-    document.getElementById('lobby-p1-name').textContent = p1?.name || 'Ожидание...';
-    document.getElementById('lobby-p1-status').textContent = p1?.connected ? 'В сети ●' : 'Подключается...';
-    document.getElementById('lobby-p1-status').className = `seat-status ${p1?.connected ? 'online' : ''}`;
+    const lobbyCard = document.querySelector('#screen-lobby .lobby-card');
+    lobbyCard?.classList.toggle('wide-2v2', is2v2);
+    document.getElementById('lobby-versus-1v1')?.classList.toggle('hidden', is2v2);
+    document.getElementById('lobby-2v2-grid')?.classList.toggle('hidden', !is2v2);
+    document.getElementById('lobby-bot-diff-wrap')?.classList.toggle('hidden', !is2v2);
 
-    const p2Avatar = document.querySelector('#lobby-p2-slot .seat-avatar');
-    if (p2) {
-      document.getElementById('lobby-p2-name').textContent = p2.name;
-      document.getElementById('lobby-p2-status').textContent = p2.connected ? 'В сети' : 'Отключился';
-      document.getElementById('lobby-p2-status').className = `seat-status ${p2.connected ? 'online' : ''}`;
-      p2Avatar.innerHTML = iconSvg('user');
-      p2Avatar.classList.remove('waiting');
+    if (is2v2) {
+      renderLobbyTeamColumn('lobby-team1-seats', [0, 1], room);
+      renderLobbyTeamColumn('lobby-team2-seats', [2, 3], room);
+      document.querySelectorAll('#lobby-bot-diff-pills .diff-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.diff === room.botDifficulty);
+        btn.disabled = !isHost;
+      });
     } else {
-      document.getElementById('lobby-p2-name').textContent = 'Ждём соперника...';
-      document.getElementById('lobby-p2-status').textContent = 'Передайте ссылку';
-      document.getElementById('lobby-p2-status').className = 'seat-status';
-      p2Avatar.innerHTML = iconSvg('help');
-      p2Avatar.classList.add('waiting');
+      const p1 = room.players[0];
+      const p2 = room.players[1];
+      document.getElementById('lobby-p1-name').textContent = p1?.name || 'Ожидание...';
+      document.getElementById('lobby-p1-status').textContent = p1?.connected ? 'В сети' : 'Подключается...';
+      document.getElementById('lobby-p1-status').className = `seat-status ${p1?.connected ? 'online' : ''}`;
+
+      const p2Avatar = document.querySelector('#lobby-p2-slot .seat-avatar');
+      if (p2) {
+        document.getElementById('lobby-p2-name').textContent = p2.name;
+        document.getElementById('lobby-p2-status').textContent = p2.connected ? 'В сети' : 'Отключился';
+        document.getElementById('lobby-p2-status').className = `seat-status ${p2.connected ? 'online' : ''}`;
+        p2Avatar.innerHTML = iconSvg('user');
+        p2Avatar.classList.remove('waiting');
+      } else {
+        document.getElementById('lobby-p2-name').textContent = 'Ждём соперника...';
+        document.getElementById('lobby-p2-status').textContent = 'Передайте ссылку';
+        document.getElementById('lobby-p2-status').className = 'seat-status';
+        p2Avatar.innerHTML = iconSvg('help');
+        p2Avatar.classList.add('waiting');
+      }
     }
 
     document.querySelectorAll('#lobby-time-pills .diff-pill').forEach((btn) => {
@@ -824,15 +909,29 @@ function handleOnlineState(room) {
       room.selectedAnimeIds?.length ? `${room.selectedAnimeIds.length} / ${state.animeList.length} аниме` : `${state.animeList.length} / ${state.animeList.length} аниме`;
 
     const startBtn = document.getElementById('btn-start-multiplayer');
-    if (!p2) {
-      startBtn.disabled = true;
-      startBtn.textContent = 'ЖДЁМ ВТОРОГО ИГРОКА...';
-    } else if (!isHost) {
-      startBtn.disabled = true;
-      startBtn.textContent = 'ЖДЁМ СТАРТА ОТ ХОСТА...';
+    if (is2v2) {
+      const humans = room.players.filter((p) => p && !p.isBot).length;
+      const botsNeeded = 4 - humans;
+      if (!isHost) {
+        startBtn.disabled = true;
+        startBtn.textContent = `ЖДЁМ СТАРТА ОТ ХОСТА (${humans}/4)`;
+      } else {
+        startBtn.disabled = false;
+        const suffix = botsNeeded > 0 ? `, +${botsNeeded} БОТ.` : '';
+        startBtn.innerHTML = `<span>СТАРТ 2 НА 2 (${humans}/4${suffix})</span>${iconSvg('swords', 'btn-arrow')}`;
+      }
     } else {
-      startBtn.disabled = false;
-      startBtn.innerHTML = `<span>НАЧАТЬ БОЙ 1 НА 1</span>${iconSvg('swords', 'btn-arrow')}`;
+      const p2 = room.players[1];
+      if (!p2) {
+        startBtn.disabled = true;
+        startBtn.textContent = 'ЖДЁМ ВТОРОГО ИГРОКА...';
+      } else if (!isHost) {
+        startBtn.disabled = true;
+        startBtn.textContent = 'ЖДЁМ СТАРТА ОТ ХОСТА...';
+      } else {
+        startBtn.disabled = false;
+        startBtn.innerHTML = `<span>НАЧАТЬ БОЙ 1 НА 1</span>${iconSvg('swords', 'btn-arrow')}`;
+      }
     }
     return;
   }
@@ -843,47 +942,66 @@ function handleOnlineState(room) {
     }
     battleView.destroy();
     showScreen('draft');
-    document.getElementById('draft-mode-chip').textContent = `КОМНАТА ${room.code}`;
+    document.getElementById('draft-mode-chip').textContent = is2v2 ? `2 НА 2 • ${room.code}` : `КОМНАТА ${room.code}`;
     document.getElementById('draft-emoji-bar').classList.remove('hidden');
     document.getElementById('draft-round-num').textContent = String(room.round);
-    document.getElementById('draft-p1-name').textContent = me?.name || 'Вы';
-    document.getElementById('draft-p2-name').textContent = opp?.name || 'Друг';
-    document.getElementById('draft-p2-badge').textContent = 'ДРУГ';
+    document.getElementById('draft-p1-badge').textContent = is2v2 ? `К${myTeamIdx + 1}` : 'P1';
+    document.getElementById('draft-p1-name').textContent = is2v2 ? (myTeam?.name || 'Ваша команда') : (me?.name || 'Вы');
+    document.getElementById('draft-p2-badge').textContent = is2v2 ? `К${oppTeamIdx + 1}` : 'ДРУГ';
+    document.getElementById('draft-p2-name').textContent = is2v2 ? (oppTeam?.name || 'Соперники') : (opp?.name || 'Друг');
 
-    const canPick = room.phase === 'drafting' && !me?.pickedCurrent && serverNow() >= room.spinEndsAt - 50;
+    const myTurn = Boolean(me?.isActiveDrafter);
+    const teamPicked = Boolean(myTeam?.pickedCurrent);
+    const oppPicked = Boolean(oppTeam?.pickedCurrent);
+    const spinDone = serverNow() >= room.spinEndsAt - 50;
+    const canPick = room.phase === 'drafting' && myTurn && !teamPicked && spinDone;
     const p1State = document.getElementById('draft-p1-state');
     const p2State = document.getElementById('draft-p2-state');
 
-    if (me?.pickedCurrent) {
+    if (teamPicked) {
       p1State.className = 'board-state done';
-      p1State.textContent = `Взял: ${CATEGORY_MAP[me.pickedCategory]?.label || ''}`;
+      p1State.textContent = 'Ход сделан';
+      setBoardStrip('draft-p1-strip', 'Выбор сделан, ждём соперника', '');
+    } else if (!spinDone) {
+      p1State.className = 'board-state';
+      p1State.textContent = 'Крутится...';
+      setBoardStrip('draft-p1-strip', is2v2 ? `Выбирает в раунде: ${myTeam?.activeName || ''}` : 'Ваш состав', '');
+    } else if (myTurn) {
+      p1State.className = 'board-state';
+      p1State.textContent = 'Выбирай категорию';
+      setBoardStrip('draft-p1-strip', 'ТВОЙ ХОД: выбери свободную категорию', 'my-turn');
     } else {
       p1State.className = 'board-state';
-      p1State.textContent = canPick ? 'Выбирай категорию' : 'Крутится...';
+      p1State.textContent = 'Ход союзника';
+      setBoardStrip('draft-p1-strip', `ХОД СОЮЗНИКА: ${myTeam?.activeName || 'Напарник'}`, 'ally-turn');
     }
 
-    if (opp?.pickedCurrent) {
+    const oppFogPending = Boolean(oppTeam?.fogPending);
+    if (oppPicked) {
       p2State.className = 'board-state done';
-      p2State.textContent = 'Выбрал';
+      p2State.textContent = 'Выбрал (туман)';
     } else {
       p2State.className = 'board-state';
-      p2State.textContent = opp?.connected === false ? 'Переподключение...' : (canPick ? 'Думает...' : 'Крутит рулетку...');
+      p2State.textContent = spinDone ? 'Думает...' : 'Крутит рулетку...';
+    }
+    if (oppFogPending) {
+      setBoardStrip('draft-p2-strip', fogStripText(room.round), 'fog-active', 'eyeOff');
+    } else {
+      const openedOpp = Object.values(oppTeam?.slots || {}).filter(Boolean).length;
+      setBoardStrip('draft-p2-strip', openedOpp > 0 ? `Прошлые раунды раскрыты (${openedOpp}/8)` : 'Туман войны скрывает 1 раунд', '');
     }
 
-    renderSlotsGrid('p1-slots-grid', me?.slots || createEmptySlots(), canPick, (catKey) => {
+    renderSlotsGrid('p1-slots-grid', myTeam?.slots || createEmptySlots(), canPick, (catKey) => {
       sound.pickLock();
       net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
     });
-    renderSlotsGrid('p2-slots-grid', opp?.slots || createEmptySlots(), false, null, {
-      fog: opp?.fogged !== false,
-      hiddenCount: typeof opp?.hiddenCount === 'number' ? opp.hiddenCount : Object.values(opp?.slots || {}).filter(Boolean).length
-    });
+    renderSlotsGrid('p2-slots-grid', oppTeam?.slots || createEmptySlots(), false, null, { enemyBoard: true });
 
-    // Handle roulette spin once per round
+    const activeChar = myTeam?.currentChar || me?.currentChar || null;
     if (room.phase === 'drafting') {
       hideRoundReveal();
       const spinKey = `${room.code}_r${room.round}_${room.spinEndsAt}`;
-      if (state.onlineLastSpinKey !== spinKey && me?.currentChar) {
+      if (state.onlineLastSpinKey !== spinKey && activeChar) {
         state.onlineLastSpinKey = spinKey;
         state.lastUrgentSec = -1;
         hideSpotlight();
@@ -897,14 +1015,19 @@ function handleOnlineState(room) {
         const pool = room.selectedAnimeIds?.length
           ? state.characters.filter((c) => room.selectedAnimeIds.includes(c.animeId))
           : state.characters;
-        roulette.spin(pool.length >= 12 ? pool : state.characters, me.currentChar, dur).then(() => {
+        roulette.spin(pool.length >= 12 ? pool : state.characters, activeChar, dur).then(() => {
           const liveRoom = state.onlineRoom;
           if (!liveRoom || liveRoom.round !== room.round || liveRoom.phase !== 'drafting') return;
           const liveMe = liveRoom.players.find((p) => p?.isYou);
+          const liveTeam = liveRoom.teams?.[liveMe?.team ?? 0];
+          const liveCanPick = Boolean(liveMe?.isActiveDrafter && !liveTeam?.pickedCurrent);
+          const livePrompt = liveTeam?.pickedCurrent
+            ? 'Выбор сделан. Ждём соперника.'
+            : (liveMe?.isActiveDrafter ? 'Выберите свободную категорию ниже.' : `Сейчас выбирает ваш союзник: ${liveTeam?.activeName || ''}`);
           document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
           document.getElementById('roulette-status-badge').textContent = 'ВЫПАЛ ПЕРСОНАЖ';
-          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор сделан. Ждём соперника.' : 'Выберите свободную категорию ниже.');
-          renderSlotsGrid('p1-slots-grid', liveMe?.slots || createEmptySlots(), !liveMe?.pickedCurrent, (catKey) => {
+          showSpotlight(liveTeam?.currentChar || activeChar, livePrompt);
+          renderSlotsGrid('p1-slots-grid', liveTeam?.slots || createEmptySlots(), liveCanPick, (catKey) => {
             sound.pickLock();
             net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
           });
@@ -919,24 +1042,32 @@ function handleOnlineState(room) {
           } else {
             const rem = (r.deadlineAt - now) / 1000;
             const myP = r.players.find((p) => p?.isYou);
-            updateTimerVisual(rem, r.roundSeconds, myP?.pickedCurrent ? 'ЖДЁМ ДРУГА...' : 'ОСТАЛОСЬ ВРЕМЕНИ');
+            const myT = r.teams?.[myP?.team ?? 0];
+            const cap = myT?.pickedCurrent
+              ? 'ЖДЁМ СОПЕРНИКА...'
+              : (myP?.isActiveDrafter ? 'ОСТАЛОСЬ ВРЕМЕНИ' : 'ХОД СОЮЗНИКА');
+            updateTimerVisual(rem, r.roundSeconds, cap);
           }
           return true;
         });
-      } else if (serverNow() >= room.spinEndsAt && me?.currentChar) {
-        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор сделан. Ждём соперника.' : 'Выберите свободную категорию ниже.');
+      } else if (serverNow() >= room.spinEndsAt && activeChar) {
+        const prompt = teamPicked
+          ? 'Выбор сделан. Ждём соперника.'
+          : (myTurn ? 'Выберите свободную категорию ниже.' : `Сейчас выбирает ваш союзник: ${myTeam?.activeName || ''}`);
+        showSpotlight(activeChar, prompt);
       }
     } else if (room.phase === 'round_reveal') {
       stopDraftTimer();
       const last = room.roundHistory?.[room.roundHistory.length - 1];
       if (last) {
-        const myEntry = mySeat === 1 ? last.p1 : last.p2;
-        const oppEntry = mySeat === 1 ? last.p2 : last.p1;
+        const myEntry = myTeamIdx === 0 ? last.t0 : last.t1;
+        const oppEntry = myTeamIdx === 0 ? last.t1 : last.t0;
         if (myEntry?.char) battleView.animator.loadImage(myEntry.char);
+        const oppLabel = is2v2 ? (oppTeam?.name || 'Соперники') : (opp?.name || 'Друг');
         showRoundReveal(
           last.round,
-          me?.name || 'Вы', myEntry?.char, myEntry?.category,
-          opp?.name || 'Друг', null, null,
+          myEntry?.who || me?.name || 'Вы', myEntry?.char, myEntry?.category,
+          oppLabel, null, null,
           Boolean(myEntry?.autoPicked), Boolean(oppEntry?.autoPicked), true
         );
       }
@@ -951,18 +1082,21 @@ function handleOnlineState(room) {
     if (state.onlineBattleKey !== bKey) {
       state.onlineBattleKey = bKey;
       showScreen('battle');
-      battleView.present(room.battle, mySeat);
+      battleView.present(room.battle, myTeamIdx + 1);
     }
 
-    // Rematch vote button status
+    // Rematch vote button status (count human players only)
     const rematchBtn = document.getElementById('btn-rematch');
-    const votes = room.rematchVotes || [false, false];
-    const count = (votes[0] ? 1 : 0) + (votes[1] ? 1 : 0);
-    if (votes[mySeat - 1]) {
-      rematchBtn.innerHTML = `${iconSvg('clock')}<span>ЖДЁМ СОПЕРНИКА (${count}/2)</span>`;
+    const votes = room.rematchVotes || [];
+    const humanIndices = room.players.map((p, idx) => (p && !p.isBot ? idx : -1)).filter((i) => i >= 0);
+    const totalHumans = Math.max(1, humanIndices.length);
+    const count = humanIndices.filter((i) => Boolean(votes[i])).length;
+    const myIdx = room.players.findIndex((p) => p?.isYou);
+    if (myIdx >= 0 && votes[myIdx]) {
+      rematchBtn.innerHTML = `${iconSvg('clock')}<span>ЖДЁМ ИГРОКОВ (${count}/${totalHumans})</span>`;
       rematchBtn.disabled = true;
     } else {
-      rematchBtn.innerHTML = `${iconSvg('refresh')}<span>${count > 0 ? `ПРИНЯТЬ РЕВАНШ (${count}/2)` : 'РЕВАНШ'}</span>`;
+      rematchBtn.innerHTML = `${iconSvg('refresh')}<span>${count > 0 ? `ПРИНЯТЬ РЕВАНШ (${count}/${totalHumans})` : 'РЕВАНШ'}</span>`;
       rematchBtn.disabled = false;
     }
   }
@@ -1011,10 +1145,11 @@ function buildAnimeFilterModal() {
     if (state.selectedAnimeIds.size === 0) {
       state.selectedAnimeIds = new Set(state.animeList.map((a) => a.id));
       render();
-      showToast('Выбраны все 30 аниме (нужно хотя бы 12 персонажей)', 'gold');
+      showToast(`Выбраны все ${state.animeList.length} аниме, нужно хотя бы 12 персонажей`, 'gold');
     }
     document.getElementById('modal-anime-filter').classList.add('hidden');
-    if (state.mode === 'online' && state.onlineRoom?.phase === 'lobby' && net.seat === 1) {
+    const amHost = Boolean(state.onlineRoom?.players?.find((p) => p?.isYou)?.isHost);
+    if (state.mode === 'online' && state.onlineRoom?.phase === 'lobby' && amHost) {
       net.updateSettings({ selectedAnimeIds: [...state.selectedAnimeIds] }).catch((e) => showToast(e.message, 'error'));
     }
   });
@@ -1381,28 +1516,34 @@ async function init() {
     }
   });
 
-  // Create online room
-  document.getElementById('btn-create-room').addEventListener('click', async (e) => {
+  // Create online room (1v1 or 2v2)
+  const createOnlineRoom = async (roomMode, btn) => {
     sound.ensureContext();
-    const btn = e.currentTarget;
     const prevHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = net.isP2P() ? 'СОЗДАЁМ P2P-КОМНАТУ...' : 'СОЗДАЁМ КОМНАТУ...';
+    btn.textContent = net.isP2P() ? 'СОЗДАЁМ P2P...' : 'СОЗДАЁМ...';
     try {
       state.mode = 'online';
       state.onlineLastSpinKey = '';
       state.onlineBattleKey = '';
       const ids = state.selectedAnimeIds.size === state.animeList.length ? [] : [...state.selectedAnimeIds];
-      const res = await net.createRoom(getPlayerName(), 20, ids);
+      const res = await net.createRoom(getPlayerName(), 20, ids, roomMode, state.botDifficulty);
       window.history.replaceState({}, '', `${window.location.pathname}?room=${res.code}`);
       handleOnlineState(res.state);
-      showToast(`Комната ${res.code} создана! Отправь ссылку другу`, 'gold');
+      const label = roomMode === '2v2' ? '2 на 2' : '1 на 1';
+      showToast(`Комната ${label} ${res.code} создана`, 'gold');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = prevHtml;
     }
+  };
+  document.getElementById('btn-create-room').addEventListener('click', (e) => {
+    createOnlineRoom('1v1', e.currentTarget);
+  });
+  document.getElementById('btn-create-room-2v2')?.addEventListener('click', (e) => {
+    createOnlineRoom('2v2', e.currentTarget);
   });
 
   // Join online room
@@ -1459,8 +1600,18 @@ async function init() {
 
   document.querySelectorAll('#lobby-time-pills .diff-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (state.mode === 'online' && net.seat === 1) {
+      const amHost = Boolean(state.onlineRoom?.players?.find((p) => p?.isYou)?.isHost);
+      if (state.mode === 'online' && amHost) {
         net.updateSettings({ roundSeconds: Number(btn.dataset.sec) }).catch((e) => showToast(e.message, 'error'));
+      }
+    });
+  });
+
+  document.querySelectorAll('#lobby-bot-diff-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const amHost = Boolean(state.onlineRoom?.players?.find((p) => p?.isYou)?.isHost);
+      if (state.mode === 'online' && amHost) {
+        net.updateSettings({ botDifficulty: btn.dataset.diff }).catch((e) => showToast(e.message, 'error'));
       }
     });
   });
@@ -1503,7 +1654,7 @@ async function init() {
         } else if (info?.full) {
           const saved = net.loadSession(upper);
           if (saved) await joinByCode(info.code);
-          else showToast('В этой комнате уже 2 игрока', 'error');
+          else showToast('Комната уже заполнена', 'error');
         }
       }
     } catch {

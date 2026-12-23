@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIES, simulateBattle } from './shared/battleEngine.js';
+import { BOT_DIFFICULTY_LABELS, CATEGORIES, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -172,47 +172,111 @@ function rollDistinctPair(room) {
   return [c1, c2];
 }
 
-function redactSlotsForFog(slots) {
-  const count = Object.values(slots || {}).filter(Boolean).length;
-  return { slots: createEmptySlots(), hiddenCount: count };
+function teamOfSeat(mode, seatIdx) {
+  if (mode === '2v2') return seatIdx < 2 ? 0 : 1;
+  return seatIdx === 0 ? 0 : 1;
+}
+
+function activeSeatsForRound(mode, roundNum) {
+  if (mode === '2v2') {
+    return roundNum % 2 === 1 ? [0, 2] : [1, 3];
+  }
+  return [0, 1];
+}
+
+function teamDisplayName(room, tIdx) {
+  if (room.mode === '1v1') return room.players[tIdx]?.name || `Игрок ${tIdx + 1}`;
+  const seats = tIdx === 0 ? [0, 1] : [2, 3];
+  const names = seats.map((i) => room.players[i]?.name).filter(Boolean);
+  return names.length ? names.join(' + ') : `Команда ${tIdx + 1}`;
+}
+
+function redactTeamSlotsForRound(team, currentRound, fullReveal) {
+  if (fullReveal) {
+    return { slots: { ...team.slots }, fogPending: false };
+  }
+  const out = createEmptySlots();
+  let fogPending = false;
+  for (const cat of CATEGORIES) {
+    const k = cat.key;
+    if (!team.slots[k]) continue;
+    const placedRound = team.slotRounds?.[k] ?? 0;
+    if (placedRound < currentRound) {
+      out[k] = team.slots[k];
+    } else {
+      fogPending = true;
+    }
+  }
+  return { slots: out, fogPending };
 }
 
 function buildPublicRoomState(room, viewerPlayerId = null) {
   const now = Date.now();
   const viewerIdx = room.players.findIndex((p) => p && p.id === viewerPlayerId);
+  const viewerTeam = viewerIdx >= 0 ? teamOfSeat(room.mode, viewerIdx) : 0;
   const fullReveal = room.phase === 'battle' || room.phase === 'finished';
-  const playersView = room.players.map((p, idx) => {
-    if (!p) return null;
-    const isMe = idx === viewerIdx;
-    const showDetails = isMe || fullReveal;
-    const fog = showDetails ? { slots: p.slots, hiddenCount: 0 } : redactSlotsForFog(p.slots);
+  const activeSeats = room.phase === 'drafting' || room.phase === 'round_reveal'
+    ? activeSeatsForRound(room.mode, room.round)
+    : [];
+
+  const teamsView = room.teams.map((t, tIdx) => {
+    const isMyTeam = tIdx === viewerTeam;
+    const red = redactTeamSlotsForRound(t, room.round, isMyTeam || fullReveal);
+    const actSeat = activeSeats[tIdx] ?? null;
+    const actPlayer = actSeat !== null ? room.players[actSeat] : null;
     return {
-      seat: idx + 1,
-      name: p.name,
-      connected: p.connected,
-      ready: p.ready,
-      pickedCurrent: Boolean(p.pickedCurrent),
-      pickedCategory: showDetails ? p.pickedCategory : null,
-      autoPicked: Boolean(p.autoPicked),
-      slots: fog.slots,
-      hiddenCount: fog.hiddenCount,
-      fogged: !showDetails,
-      currentChar: showDetails ? p.currentChar : null,
-      isYou: isMe,
-      isHost: idx === 0
+      teamIdx: tIdx,
+      name: t.name,
+      slots: red.slots,
+      fogPending: !isMyTeam && !fullReveal && red.fogPending,
+      activeSeat: actSeat,
+      activeName: actPlayer?.name || '',
+      pickedCurrent: Boolean(actPlayer?.pickedCurrent),
+      currentChar: (isMyTeam || fullReveal) ? (actPlayer?.currentChar || null) : null
     };
   });
 
-  const historyView = fullReveal
-    ? room.roundHistory
-    : (room.roundHistory || []).map((h) => ({
-        round: h.round,
-        p1: viewerIdx === 0 ? h.p1 : { hidden: true, autoPicked: Boolean(h.p1?.autoPicked) },
-        p2: viewerIdx === 1 ? h.p2 : { hidden: true, autoPicked: Boolean(h.p2?.autoPicked) }
-      }));
+  const playersView = room.players.map((p, idx) => {
+    if (!p) return null;
+    const tIdx = teamOfSeat(room.mode, idx);
+    const isMe = idx === viewerIdx;
+    const showNow = tIdx === viewerTeam || fullReveal;
+    const red = redactTeamSlotsForRound(room.teams[tIdx], room.round, showNow);
+    return {
+      seat: idx + 1,
+      slotIdx: idx,
+      team: tIdx,
+      name: p.name,
+      isBot: Boolean(p.isBot),
+      connected: Boolean(p.connected),
+      ready: true,
+      pickedCurrent: Boolean(p.pickedCurrent),
+      pickedCategory: showNow ? p.pickedCategory : null,
+      autoPicked: Boolean(p.autoPicked),
+      isActiveDrafter: activeSeats.includes(idx),
+      slots: red.slots,
+      fogPending: !showNow && red.fogPending,
+      fogged: !showNow,
+      currentChar: showNow ? p.currentChar : null,
+      isYou: isMe,
+      isHost: p.id === room.hostId
+    };
+  });
+
+  const historyView = (room.roundHistory || []).map((h) => {
+    const hideEnemy = !fullReveal && h.round === room.round;
+    return {
+      round: h.round,
+      t0: (viewerTeam === 0 || !hideEnemy) ? h.t0 : { hidden: true, autoPicked: Boolean(h.t0?.autoPicked) },
+      t1: (viewerTeam === 1 || !hideEnemy) ? h.t1 : { hidden: true, autoPicked: Boolean(h.t1?.autoPicked) }
+    };
+  });
 
   return {
     code: room.code,
+    mode: room.mode,
+    botDifficulty: room.botDifficulty,
+    hostId: room.hostId,
     phase: room.phase,
     round: room.round,
     totalRounds: CATEGORIES.length,
@@ -223,6 +287,8 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
     deadlineAt: room.deadlineAt,
     revealEndsAt: room.revealEndsAt,
     players: playersView,
+    teams: teamsView,
+    activeSeats,
     battle: room.battle,
     lastEmoji: room.lastEmoji,
     rematchVotes: room.rematchVotes,
@@ -262,29 +328,53 @@ function clearRoomTimers(room) {
     clearTimeout(room.timer);
     room.timer = null;
   }
+  if (room.botTimers) {
+    for (const t of room.botTimers) clearTimeout(t);
+    room.botTimers = [];
+  }
 }
 
 function startNextRound(room) {
   clearRoomTimers(room);
   room.round += 1;
-  const [c1, c2] = rollDistinctPair(room);
+  const [c0, c1] = rollDistinctPair(room);
+  const active = activeSeatsForRound(room.mode, room.round);
   const now = Date.now();
   room.phase = 'drafting';
   room.spinEndsAt = now + SPIN_DURATION_MS;
   room.deadlineAt = room.spinEndsAt + room.roundSeconds * 1000 + ROUND_BUFFER_MS;
   room.revealEndsAt = 0;
 
-  room.players[0].currentChar = c1;
-  room.players[0].pickedCurrent = false;
-  room.players[0].pickedCategory = null;
-  room.players[0].autoPicked = false;
-
-  room.players[1].currentChar = c2;
-  room.players[1].pickedCurrent = false;
-  room.players[1].pickedCategory = null;
-  room.players[1].autoPicked = false;
+  for (const p of room.players) {
+    if (!p) continue;
+    p.currentChar = null;
+    p.pickedCurrent = false;
+    p.pickedCategory = null;
+    p.autoPicked = false;
+  }
+  if (room.players[active[0]]) room.players[active[0]].currentChar = c0;
+  if (room.players[active[1]]) room.players[active[1]].currentChar = c1;
 
   broadcastRoom(room, 'state');
+
+  [0, 1].forEach((tIdx) => {
+    const sIdx = active[tIdx];
+    const pl = room.players[sIdx];
+    if (pl?.isBot) {
+      const delay = SPIN_DURATION_MS + 900 + Math.floor(Math.random() * 1400);
+      const bt = setTimeout(() => {
+        if (room.phase !== 'drafting') return;
+        const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
+        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, room.teams[tIdx].slots);
+        if (commitPick(room, sIdx, pick, false)) {
+          const allPicked = active.every((idx) => room.players[idx]?.pickedCurrent);
+          if (allPicked) finishRound(room);
+          else broadcastRoom(room, 'state');
+        }
+      }, delay);
+      room.botTimers.push(bt);
+    }
+  });
 
   room.timer = setTimeout(() => {
     forceAutoPickRemaining(room);
@@ -292,12 +382,17 @@ function startNextRound(room) {
 }
 
 function commitPick(room, seatIndex, category, isAuto = false) {
+  const active = activeSeatsForRound(room.mode, room.round);
+  if (!active.includes(seatIndex)) return false;
   const player = room.players[seatIndex];
+  const tIdx = teamOfSeat(room.mode, seatIndex);
+  const team = room.teams[tIdx];
   if (!player || player.pickedCurrent) return false;
   if (!CATEGORIES.some((c) => c.key === category)) return false;
-  if (player.slots[category]) return false;
+  if (team.slots[category]) return false;
 
-  player.slots[category] = player.currentChar;
+  team.slots[category] = player.currentChar;
+  team.slotRounds[category] = room.round;
   player.pickedCurrent = true;
   player.pickedCategory = category;
   player.autoPicked = isAuto;
@@ -306,12 +401,13 @@ function commitPick(room, seatIndex, category, isAuto = false) {
 
 function forceAutoPickRemaining(room) {
   if (room.phase !== 'drafting') return;
-  for (let i = 0; i < 2; i++) {
-    const p = room.players[i];
+  const active = activeSeatsForRound(room.mode, room.round);
+  for (const sIdx of active) {
+    const p = room.players[sIdx];
+    const tIdx = teamOfSeat(room.mode, sIdx);
     if (p && !p.pickedCurrent) {
-      const open = CATEGORIES.map((c) => c.key).filter((k) => !p.slots[k]);
-      const pick = open[0];
-      commitPick(room, i, pick, true);
+      const open = CATEGORIES.map((c) => c.key).filter((k) => !room.teams[tIdx].slots[k]);
+      commitPick(room, sIdx, open[0], true);
     }
   }
   finishRound(room);
@@ -320,10 +416,13 @@ function forceAutoPickRemaining(room) {
 function finishRound(room) {
   clearRoomTimers(room);
   room.phase = 'round_reveal';
+  const active = activeSeatsForRound(room.mode, room.round);
+  const p0 = room.players[active[0]];
+  const p1 = room.players[active[1]];
   room.roundHistory.push({
     round: room.round,
-    p1: { char: room.players[0].currentChar, category: room.players[0].pickedCategory, autoPicked: room.players[0].autoPicked },
-    p2: { char: room.players[1].currentChar, category: room.players[1].pickedCategory, autoPicked: room.players[1].autoPicked }
+    t0: { char: p0?.currentChar, category: p0?.pickedCategory, autoPicked: Boolean(p0?.autoPicked), who: p0?.name },
+    t1: { char: p1?.currentChar, category: p1?.pickedCategory, autoPicked: Boolean(p1?.autoPicked), who: p1?.name }
   });
 
   const isFinal = room.round >= CATEGORIES.length;
@@ -334,8 +433,8 @@ function finishRound(room) {
     if (isFinal) {
       const seed = crypto.randomInt(1, 2147483640);
       room.battle = simulateBattle(
-        { name: room.players[0].name, slots: room.players[0].slots },
-        { name: room.players[1].name, slots: room.players[1].slots },
+        { name: teamDisplayName(room, 0), slots: room.teams[0].slots },
+        { name: teamDisplayName(room, 1), slots: room.teams[1].slots },
         { seed }
       );
       room.phase = 'battle';
@@ -349,23 +448,14 @@ function finishRound(room) {
 function resetRoomForRematch(room) {
   clearRoomTimers(room);
   room.round = 0;
-  room.phase = 'lobby';
-  room.spinEndsAt = 0;
-  room.deadlineAt = 0;
-  room.revealEndsAt = 0;
   room.battle = null;
-  room.rematchVotes = [false, false];
+  room.rematchVotes = new Array(room.players.length).fill(false);
   room.roundHistory = [];
   room.usedCharIds.clear();
-  for (const p of room.players) {
-    if (!p) continue;
-    p.slots = createEmptySlots();
-    p.currentChar = null;
-    p.pickedCurrent = false;
-    p.pickedCategory = null;
-    p.autoPicked = false;
-    p.ready = true;
-  }
+  room.teams[0].slots = createEmptySlots();
+  room.teams[0].slotRounds = {};
+  room.teams[1].slots = createEmptySlots();
+  room.teams[1].slotRounds = {};
   startNextRound(room);
 }
 
@@ -466,21 +556,39 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Create room
+    // Create room (1v1 or 2v2!)
     if (req.method === 'POST' && pathname === '/api/rooms') {
       const body = await readJsonBody(req);
       let code = makeRoomCode();
       while (rooms.has(code)) code = makeRoomCode();
 
       const playerId = makeToken();
+      const mode = body.mode === '2v2' ? '2v2' : '1v1';
+      const botDifficulty = ['novice', 'tactic', 'master', 'otaku'].includes(body.botDifficulty) ? body.botDifficulty : 'tactic';
       const roundSeconds = [15, 20, 30].includes(Number(body.roundSeconds)) ? Number(body.roundSeconds) : 20;
       const validAnimeSet = new Set(ANIME_LIST.map((a) => a.id));
       const selectedAnimeIds = Array.isArray(body.selectedAnimeIds)
         ? body.selectedAnimeIds.filter((id) => validAnimeSet.has(id))
         : [];
+      const seatCount = mode === '2v2' ? 4 : 2;
+      const players = new Array(seatCount).fill(null);
+      players[0] = {
+        id: playerId,
+        name: sanitizeName(body.name, 'Игрок 1'),
+        isBot: false,
+        connected: false,
+        ready: true,
+        currentChar: null,
+        pickedCurrent: false,
+        pickedCategory: null,
+        autoPicked: false
+      };
 
       const room = {
         code,
+        mode,
+        hostId: playerId,
+        botDifficulty,
         phase: 'lobby',
         round: 0,
         roundSeconds,
@@ -488,27 +596,19 @@ const server = http.createServer(async (req, res) => {
         spinEndsAt: 0,
         deadlineAt: 0,
         revealEndsAt: 0,
-        players: [
-          {
-            id: playerId,
-            name: sanitizeName(body.name, 'Игрок 1'),
-            connected: false,
-            ready: true,
-            slots: createEmptySlots(),
-            currentChar: null,
-            pickedCurrent: false,
-            pickedCategory: null,
-            autoPicked: false
-          },
-          null
+        players,
+        teams: [
+          { name: 'Команда 1', slots: createEmptySlots(), slotRounds: {} },
+          { name: 'Команда 2', slots: createEmptySlots(), slotRounds: {} }
         ],
         usedCharIds: new Set(),
         roundHistory: [],
         battle: null,
         lastEmoji: null,
-        rematchVotes: [false, false],
+        rematchVotes: new Array(seatCount).fill(false),
         streams: new Map(),
         timer: null,
+        botTimers: [],
         updatedAt: Date.now()
       };
       rooms.set(code, room);
@@ -533,11 +633,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'GET' && action === 'info') {
+        const host = room.players.find((p) => p && p.id === room.hostId) || room.players[0];
         return sendJson(res, 200, {
           code: room.code,
+          mode: room.mode,
           phase: room.phase,
-          full: Boolean(room.players[0] && room.players[1]),
-          hostName: room.players[0]?.name || 'Игрок 1',
+          full: room.players.every(Boolean),
+          hostName: host?.name || 'Игрок 1',
           roundSeconds: room.roundSeconds
         });
       }
@@ -545,7 +647,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && action === 'join') {
         const body = await readJsonBody(req);
         if (body.playerId) {
-          const existingIdx = room.players.findIndex((p) => p && p.id === body.playerId);
+          const existingIdx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
           if (existingIdx !== -1) {
             return sendJson(res, 200, {
               code: room.code,
@@ -555,16 +657,17 @@ const server = http.createServer(async (req, res) => {
             });
           }
         }
-        if (room.players[1]) {
-          return sendJson(res, 409, { error: 'В комнате уже есть два игрока' });
+        const emptyIdx = room.players.findIndex((p) => !p);
+        if (emptyIdx === -1) {
+          return sendJson(res, 409, { error: 'Комната уже заполнена' });
         }
         const playerId = makeToken();
-        room.players[1] = {
+        room.players[emptyIdx] = {
           id: playerId,
-          name: sanitizeName(body.name, 'Игрок 2'),
+          name: sanitizeName(body.name, `Игрок ${emptyIdx + 1}`),
+          isBot: false,
           connected: false,
           ready: true,
-          slots: createEmptySlots(),
           currentChar: null,
           pickedCurrent: false,
           pickedCategory: null,
@@ -574,14 +677,30 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           code: room.code,
           playerId,
-          seat: 2,
+          seat: emptyIdx + 1,
           state: buildPublicRoomState(room, playerId)
         });
       }
 
+      if (req.method === 'POST' && action === 'team') {
+        const body = await readJsonBody(req);
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
+        const target = Number(body.targetSeat);
+        if (idx === -1 || room.phase !== 'lobby') {
+          return sendJson(res, 403, { error: 'Сменить команду можно только в лобби' });
+        }
+        if (!Number.isInteger(target) || target < 0 || target >= room.players.length || room.players[target]) {
+          return sendJson(res, 409, { error: 'Слот уже занят' });
+        }
+        room.players[target] = room.players[idx];
+        room.players[idx] = null;
+        broadcastRoom(room, 'state');
+        return sendJson(res, 200, { ok: true, seat: target + 1 });
+      }
+
       if (req.method === 'GET' && action === 'stream') {
         const playerId = urlObj.searchParams.get('playerId') || '';
-        const idx = room.players.findIndex((p) => p && p.id === playerId);
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === playerId);
         if (idx === -1) {
           return sendJson(res, 403, { error: 'Недействительный токен игрока' });
         }
@@ -607,8 +726,9 @@ const server = http.createServer(async (req, res) => {
           set.delete(res);
           if (set.size === 0) {
             room.streams.delete(playerId);
-            if (room.players[idx]) {
-              room.players[idx].connected = false;
+            const curIdx = room.players.findIndex((p) => p && p.id === playerId);
+            if (curIdx !== -1 && room.players[curIdx]) {
+              room.players[curIdx].connected = false;
               broadcastRoom(room, 'state');
             }
           }
@@ -618,12 +738,14 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && action === 'settings') {
         const body = await readJsonBody(req);
-        const idx = room.players.findIndex((p) => p && p.id === body.playerId);
-        if (idx !== 0 || room.phase !== 'lobby') {
+        if (body.playerId !== room.hostId || room.phase !== 'lobby') {
           return sendJson(res, 403, { error: 'Настройки доступны только хосту в лобби' });
         }
         if ([15, 20, 30].includes(Number(body.roundSeconds))) {
           room.roundSeconds = Number(body.roundSeconds);
+        }
+        if (['novice', 'tactic', 'master', 'otaku'].includes(body.botDifficulty)) {
+          room.botDifficulty = body.botDifficulty;
         }
         if (Array.isArray(body.selectedAnimeIds)) {
           const valid = new Set(ANIME_LIST.map((a) => a.id));
@@ -635,23 +757,52 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && action === 'start') {
         const body = await readJsonBody(req);
-        const idx = room.players.findIndex((p) => p && p.id === body.playerId);
-        if (idx !== 0) return sendJson(res, 403, { error: 'Только создатель комнаты может начать бой' });
-        if (!room.players[1]) return sendJson(res, 400, { error: 'Дождитесь подключения друга' });
+        if (body.playerId !== room.hostId) return sendJson(res, 403, { error: 'Только создатель комнаты может начать бой' });
         if (room.phase !== 'lobby') return sendJson(res, 400, { error: 'Матч уже идёт' });
+        if (room.mode === '1v1') {
+          if (!room.players[0] || !room.players[1]) return sendJson(res, 400, { error: 'Дождитесь подключения друга' });
+        } else {
+          const botLbl = BOT_DIFFICULTY_LABELS[room.botDifficulty] || 'Мидл';
+          for (let i = 0; i < 4; i++) {
+            if (!room.players[i]) {
+              room.players[i] = {
+                id: `bot_${i}_${makeToken().slice(0, 6)}`,
+                name: `Бот ${botLbl} ${i + 1}`,
+                isBot: true,
+                connected: true,
+                ready: true,
+                currentChar: null,
+                pickedCurrent: false,
+                pickedCategory: null,
+                autoPicked: false
+              };
+            }
+          }
+        }
+        room.teams[0].name = teamDisplayName(room, 0);
+        room.teams[1].name = teamDisplayName(room, 1);
+        room.teams[0].slots = createEmptySlots();
+        room.teams[0].slotRounds = {};
+        room.teams[1].slots = createEmptySlots();
+        room.teams[1].slotRounds = {};
+        room.round = 0;
+        room.roundHistory = [];
+        room.usedCharIds.clear();
+        room.rematchVotes = new Array(room.players.length).fill(false);
         startNextRound(room);
         return sendJson(res, 200, { ok: true });
       }
 
       if (req.method === 'POST' && action === 'pick') {
         const body = await readJsonBody(req);
-        const idx = room.players.findIndex((p) => p && p.id === body.playerId);
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
         if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
         if (room.phase !== 'drafting') return sendJson(res, 400, { error: 'Сейчас нельзя выбирать' });
         const ok = commitPick(room, idx, body.category, false);
-        if (!ok) return sendJson(res, 400, { error: 'Категория занята или недоступна' });
+        if (!ok) return sendJson(res, 400, { error: 'Сейчас не ваш ход или категория занята' });
 
-        if (room.players[0].pickedCurrent && room.players[1].pickedCurrent) {
+        const active = activeSeatsForRound(room.mode, room.round);
+        if (active.every((sIdx) => room.players[sIdx]?.pickedCurrent)) {
           finishRound(room);
         } else {
           broadcastRoom(room, 'state');
@@ -661,11 +812,11 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && action === 'emoji') {
         const body = await readJsonBody(req);
-        const idx = room.players.findIndex((p) => p && p.id === body.playerId);
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
         if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
         const allowed = ['fire', 'shock', 'skull', 'mind', 'crown', 'bolt', 'gg'];
         const emoji = allowed.includes(body.emoji) ? body.emoji : 'fire';
-        const evt = { seat: idx + 1, name: room.players[idx].name, emoji, ts: Date.now() };
+        const evt = { seat: idx + 1, team: teamOfSeat(room.mode, idx), name: room.players[idx].name, emoji, ts: Date.now() };
         room.lastEmoji = evt;
         broadcastRawEvent(room, 'emoji', evt);
         return sendJson(res, 200, { ok: true });
@@ -673,10 +824,11 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && action === 'rematch') {
         const body = await readJsonBody(req);
-        const idx = room.players.findIndex((p) => p && p.id === body.playerId);
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
         if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
         room.rematchVotes[idx] = true;
-        if (room.rematchVotes[0] && room.rematchVotes[1]) {
+        const humans = room.players.map((p, i) => (p && !p.isBot ? i : -1)).filter((i) => i >= 0);
+        if (humans.every((i) => room.rematchVotes[i])) {
           resetRoomForRematch(room);
         } else {
           broadcastRoom(room, 'state');

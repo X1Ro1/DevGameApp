@@ -68,7 +68,7 @@
             <input id="player-name-input" type="text" maxlength="20" placeholder="Твой позывной" value="" autocomplete="off" />
             <button id="btn-anime-filter" class="pill-btn" title="Выбрать аниме для рулетки">
               <svg data-icon="film"></svg>
-              <span id="anime-filter-count">30 / 30</span>
+              <span id="anime-filter-count">31 / 31</span>
             </button>
           </div>
 
@@ -79,11 +79,12 @@
                 <span class="strip-title">БОЙ С БОТОМ</span>
                 <svg data-icon="swords"></svg>
               </div>
-              <div class="menu-controls">
+              <div class="menu-controls bot-controls">
                 <div class="difficulty-pills" id="bot-difficulty-pills">
                   <button class="diff-pill" data-diff="novice">Новичок</button>
-                  <button class="diff-pill active" data-diff="tactic">Тактик</button>
-                  <button class="diff-pill" data-diff="god">Мастер</button>
+                  <button class="diff-pill active" data-diff="tactic">Мидл</button>
+                  <button class="diff-pill" data-diff="master">Мастер</button>
+                  <button class="diff-pill diff-otaku" data-diff="otaku">Отаку</button>
                 </div>
                 <button id="btn-play-bot" class="cta-btn cta-yellow">
                   <span>СТАРТ</span>
@@ -95,7 +96,7 @@
             <div class="menu-block friend-block">
               <div class="menu-strip orange">
                 <span class="strip-idx">02</span>
-                <span class="strip-title">ДУЭЛЬ С ДРУГОМ</span>
+                <span class="strip-title">ОНЛАЙН КОМНАТА</span>
                 <svg data-icon="link"></svg>
               </div>
               <div class="menu-controls friend-controls">
@@ -103,23 +104,29 @@
                   <input id="join-code-input" type="text" maxlength="6" placeholder="КОД" autocomplete="off" />
                   <button id="btn-join-room" class="pill-btn pill-orange">Войти</button>
                 </div>
-                <button id="btn-create-room" class="cta-btn cta-orange">
-                  <span>СОЗДАТЬ КОМНАТУ</span>
-                  <svg class="btn-arrow" data-icon="arrowRight"></svg>
-                </button>
+                <div class="online-create-row">
+                  <button id="btn-create-room" class="cta-btn cta-orange compact-cta">
+                    <span>СОЗДАТЬ 1 НА 1</span>
+                    <svg class="btn-arrow" data-icon="arrowRight"></svg>
+                  </button>
+                  <button id="btn-create-room-2v2" class="cta-btn cta-team compact-cta">
+                    <span>СОЗДАТЬ 2 НА 2</span>
+                    <svg class="btn-arrow" data-icon="arrowRight"></svg>
+                  </button>
+                </div>
               </div>
             </div>
 
             <div class="menu-block team-block">
               <div class="menu-strip team">
                 <span class="strip-idx">03</span>
-                <span class="strip-title">КОМАНДА 2 НА 2</span>
+                <span class="strip-title">БЫСТРЫЙ 2 НА 2</span>
                 <svg data-icon="users"></svg>
               </div>
               <div class="menu-controls">
-                <span class="team-desc">Вы и союзник против двух ботов до двух побед</span>
-                <button id="btn-play-2v2" class="cta-btn cta-team">
-                  <span>2 НА 2</span>
+                <span class="team-desc">Соло серия с ботом союзником против двух ботов</span>
+                <button id="btn-play-2v2" class="cta-btn cta-team compact-cta">
+                  <span>ИГРАТЬ</span>
                   <svg class="btn-arrow" data-icon="arrowRight"></svg>
                 </button>
               </div>
@@ -168,7 +175,7 @@
           <div id="lan-hint" class="lan-hint hidden"></div>
         </div>
 
-        <div class="lobby-versus">
+        <div class="lobby-versus" id="lobby-versus-1v1">
           <div class="lobby-player-slot p1" id="lobby-p1-slot">
             <div class="seat-badge">P1 / ХОСТ</div>
             <div class="seat-avatar"><svg data-icon="user"></svg></div>
@@ -186,6 +193,18 @@
           </div>
         </div>
 
+        <div class="lobby-2v2-grid hidden" id="lobby-2v2-grid">
+          <div class="lobby-team-col team1">
+            <div class="lobby-team-head">КОМАНДА 1</div>
+            <div class="lobby-team-seats" id="lobby-team1-seats"></div>
+          </div>
+          <div class="lobby-vs-badge lobby-vs-2v2">VS</div>
+          <div class="lobby-team-col team2">
+            <div class="lobby-team-head">КОМАНДА 2</div>
+            <div class="lobby-team-seats" id="lobby-team2-seats"></div>
+          </div>
+        </div>
+
         <div class="lobby-settings" id="lobby-host-settings">
           <div class="setting-group">
             <span class="setting-label"><svg data-icon="clock"></svg>Время на тайм:</span>
@@ -195,9 +214,18 @@
               <button class="diff-pill" data-sec="30">30 сек</button>
             </div>
           </div>
+          <div class="setting-group hidden" id="lobby-bot-diff-wrap">
+            <span class="setting-label"><svg data-icon="swords"></svg>Боты в пустые слоты:</span>
+            <div class="difficulty-pills compact-pills" id="lobby-bot-diff-pills">
+              <button class="diff-pill" data-diff="novice">Новичок</button>
+              <button class="diff-pill active" data-diff="tactic">Мидл</button>
+              <button class="diff-pill" data-diff="master">Мастер</button>
+              <button class="diff-pill diff-otaku" data-diff="otaku">Отаку</button>
+            </div>
+          </div>
           <button id="btn-lobby-anime-filter" class="pill-btn">
             <svg data-icon="film"></svg>
-            <span id="lobby-anime-count">30 / 30 аниме</span>
+            <span id="lobby-anime-count">31 / 31 аниме</span>
           </button>
         </div>
 
@@ -297,11 +325,12 @@
         <div class="player-board p1-board glass-panel" id="p1-board">
           <div class="board-header">
             <div class="board-player-info">
-              <span class="p-badge p1">P1</span>
+              <span class="p-badge p1" id="draft-p1-badge">P1</span>
               <h3 id="draft-p1-name">Игрок 1</h3>
             </div>
             <span class="board-state" id="draft-p1-state">Выбор...</span>
           </div>
+          <div class="board-sub-strip p1-strip" id="draft-p1-strip">Ваш состав</div>
           <div class="slots-grid" id="p1-slots-grid"></div>
         </div>
 
@@ -313,6 +342,7 @@
             </div>
             <span class="board-state" id="draft-p2-state">Ожидание...</span>
           </div>
+          <div class="board-sub-strip p2-strip" id="draft-p2-strip">Туман войны действует 1 раунд</div>
           <div class="slots-grid" id="p2-slots-grid"></div>
         </div>
       </div>
@@ -593,10 +623,10 @@
       </div>
       <div class="rules-content">
         <div class="rule-item"><span>01</span><p><strong>8 таймов по 20 секунд.</strong> Есть категория <b>Удача</b>: у Кинга 100. Высокая удача даёт бонус к криту, увороту, джекпоту и шанс выжить на 1 HP.</p></div>
-        <div class="rule-item"><span>02</span><p><strong>Туман войны и выбор слота.</strong> Во время драфта выбор соперника скрыт, а каталог персонажей закрыт, чтобы нельзя было брать контрпик.</p></div>
+        <div class="rule-item"><span>02</span><p><strong>Туман войны на один раунд.</strong> Выбор соперника скрыт только на текущий раунд, на следующем раунде выставленные герои уже видны. Каталог во время матча закрыт.</p></div>
         <div class="rule-item"><span>03</span><p><strong>Синергия вселенной.</strong> Два и более героя из одного аниме усиливают статы и здоровье.</p></div>
-        <div class="rule-item"><span>04</span><p><strong>Режимы 1 на 1 и 2 на 2.</strong> Восемь раундов и максимум один финальный удар. В 2 на 2 вы с союзником играете серию против двух ботов до двух побед.</p></div>
-        <div class="rule-item"><span>05</span><p><strong>Профиль и онлайн.</strong> Никнейм и статистика онлайн и 2 на 2 боёв сохраняются прямо в браузере.</p></div>
+        <div class="rule-item"><span>04</span><p><strong>Онлайн 1 на 1 и 2 на 2.</strong> В онлайн 2 на 2 можно выбрать сторону в лобби, а союзники драфтят по очереди. Пустые слоты при старте добирают боты выбранной сложности.</p></div>
+        <div class="rule-item"><span>05</span><p><strong>Профиль и боты.</strong> Четыре уровня ИИ: Новичок, Мидл, Мастер и Отаку. Никнейм и статистика сохраняются прямо в браузере.</p></div>
       </div>
       <div class="modal-footer">
         <button class="cta-btn cta-orange compact" data-close="modal-rules">Понятно</button>
@@ -627,14 +657,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.3.0</span>
+    <span id="version-badge-text">v1.3.1</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.3.0</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.3.1</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="version-legend" id="version-legend"></div>

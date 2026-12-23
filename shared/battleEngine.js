@@ -1131,7 +1131,57 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
   };
 }
 
-export function pickBotSlot(char, openCategories, difficulty = 'tactic') {
+export const BOT_DIFFICULTY_LABELS = {
+  novice: 'Новичок',
+  tactic: 'Мидл',
+  master: 'Мастер',
+  otaku: 'Отаку'
+};
+
+function scoreOtakuSlot(char, catKey, currentSlots) {
+  const st = char?.stats || {};
+  const val = st[catKey] ?? 50;
+  const weights = {
+    abl: 1.18,
+    str: 1.08,
+    spd: 1.06,
+    sta: 1.04,
+    wil: 1.03,
+    agi: 0.98,
+    iq: 0.94,
+    lck: 0.88
+  };
+  let score = val * (weights[catKey] || 1);
+
+  // Reward placing characters with broken unique kits directly into the ABL slot
+  if (catKey === 'abl') {
+    const fx = getAbilityFx(char);
+    if (fx.immortalRounds > 0) score += 9;
+    if (fx.deathSave) score += 7;
+    if (fx.trueDmg >= 50) score += 6;
+    if (fx.silenceRounds > 0) score += 6;
+    if (fx.shieldHp >= 160) score += 5;
+    if (fx.counterPct >= 0.28) score += 5;
+    if (fx.dot) score += 4;
+  }
+
+  // Favor locking King / ultra-high Luck into LCK
+  if (catKey === 'lck' && val >= 90) score += 14;
+  if (catKey === 'wil' && val >= 94) score += 8;
+
+  // Avoid wasting a hero's extreme peak stat if another slot is much weaker
+  const otherBest = Math.max(0, ...CATEGORIES.filter((c) => c.key !== catKey).map((c) => st[c.key] ?? 0));
+  if (val < otherBest - 12) score -= (otherBest - val) * 0.22;
+
+  // Subtle bonus if this hero adds anime synergy with already drafted teammates
+  if (currentSlots) {
+    const sameAnime = Object.values(currentSlots).filter((ch) => ch && ch.animeId === char.animeId).length;
+    if (sameAnime >= 1) score += 4;
+  }
+  return score;
+}
+
+export function pickBotSlot(char, openCategories, difficulty = 'tactic', currentSlots = null) {
   if (!openCategories.length) return null;
   if (openCategories.length === 1) return openCategories[0];
 
@@ -1139,12 +1189,20 @@ export function pickBotSlot(char, openCategories, difficulty = 'tactic') {
     return openCategories[Math.floor(Math.random() * openCategories.length)];
   }
 
+  if (difficulty === 'otaku') {
+    const smart = [...openCategories].sort((a, b) => scoreOtakuSlot(char, b, currentSlots) - scoreOtakuSlot(char, a, currentSlots));
+    return smart[0];
+  }
+
   const ranked = [...openCategories].sort((a, b) => (char.stats[b] ?? 0) - (char.stats[a] ?? 0));
 
   if (difficulty === 'tactic') {
-    if (Math.random() < 0.72) return ranked[0];
+    // Мидл: mostly picks strong slot, occasionally 2nd best
+    if (Math.random() < 0.65) return ranked[0];
     return ranked[Math.min(1, ranked.length - 1)];
   }
 
-  return ranked[0];
+  // Мастер (or legacy 'god'): picks top raw slot nearly always
+  if (Math.random() < 0.9) return ranked[0];
+  return ranked[Math.min(1, ranked.length - 1)];
 }
