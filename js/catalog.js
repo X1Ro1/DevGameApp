@@ -1,4 +1,5 @@
 import { CATEGORIES, getTier } from '../shared/battleEngine.js';
+import { iconSvg } from './icons.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
 
 function avgStat(c) {
@@ -69,7 +70,7 @@ export function initCatalogModal(animeList, characters) {
 
       const badge = document.createElement('div');
       badge.className = 'cat-card-anime';
-      badge.style.borderLeft = `3px solid ${c.animeAccent || '#9b5de5'}`;
+      badge.style.borderLeft = `2px solid ${c.animeAccent || '#d4a353'}`;
       badge.textContent = c.animeShort || c.animeRu;
 
       top.append(img, grade, badge);
@@ -93,7 +94,8 @@ export function initCatalogModal(animeList, characters) {
 
       const ab = document.createElement('div');
       ab.className = 'cat-ability-mini';
-      ab.textContent = `✨ ${c.ability?.name || '—'}`;
+      ab.innerHTML = `${iconSvg('abl', 'ico-xs')} <span></span>`;
+      ab.querySelector('span').textContent = c.ability?.name || '—';
 
       body.append(name, statsGrid, ab);
       card.append(top, body);

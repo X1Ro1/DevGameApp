@@ -43,7 +43,7 @@ function loadCharacters() {
       ...c,
       animeRu: anime?.ruTitle || c.animeId,
       animeShort: anime?.short || anime?.ruTitle || c.animeId,
-      animeAccent: anime?.accent || '#9b5de5',
+      animeAccent: anime?.accent || '#d4a353',
       image: c.image || ''
     };
   });
@@ -65,7 +65,10 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2'
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav'
 };
 
 function makeRoomCode() {
@@ -290,7 +293,7 @@ function forceAutoPickRemaining(room) {
     const p = room.players[i];
     if (p && !p.pickedCurrent) {
       const open = CATEGORIES.map((c) => c.key).filter((k) => !p.slots[k]);
-      const pick = open[crypto.randomInt(0, open.length)];
+      const pick = open[0];
       commitPick(room, i, pick, true);
     }
   }
@@ -391,7 +394,7 @@ function serveStatic(req, res, pathname) {
     const safe = path.normalize(pathname.replace(/^\/data\//, '')).replace(/^(\.\.[/\\])+/, '');
     if (safe !== 'anime.json' && safe !== 'characters.json') return sendJson(res, 403, { error: 'Forbidden' });
     filePath = path.join(DATA_DIR, safe);
-  } else if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/images/')) {
+  } else if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/images/') || pathname.startsWith('/audio/')) {
     const safe = path.normalize(decodeURIComponent(pathname).replace(/^[/\\]+/, '')).replace(/^(\.\.[/\\])+/, '');
     filePath = path.join(PUBLIC_DIR, safe);
     if (!filePath.startsWith(PUBLIC_DIR)) return sendJson(res, 403, { error: 'Forbidden' });
@@ -418,11 +421,11 @@ function serveStatic(req, res, pathname) {
 
     const ext = path.extname(filePath).toLowerCase();
     const mime = MIME_TYPES[ext] || 'application/octet-stream';
-    const isCharImg = pathname.startsWith('/images/chars/');
+    const isStaticAsset = pathname.startsWith('/images/chars/') || pathname.startsWith('/audio/');
     res.writeHead(200, {
       'Content-Type': mime,
       'Content-Length': stat.size,
-      'Cache-Control': isCharImg ? 'public, max-age=86400' : 'no-cache'
+      'Cache-Control': isStaticAsset ? 'public, max-age=86400' : 'no-cache'
     });
     fs.createReadStream(filePath).pipe(res);
   });
@@ -643,8 +646,8 @@ const server = http.createServer(async (req, res) => {
         const body = await readJsonBody(req);
         const idx = room.players.findIndex((p) => p && p.id === body.playerId);
         if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
-        const allowed = ['🔥', '😱', '💀', '🧠', '👑', '⚡', '😂', 'GG'];
-        const emoji = allowed.includes(body.emoji) ? body.emoji : '🔥';
+        const allowed = ['fire', 'shock', 'skull', 'mind', 'crown', 'bolt', 'gg'];
+        const emoji = allowed.includes(body.emoji) ? body.emoji : 'fire';
         const evt = { seat: idx + 1, name: room.players[idx].name, emoji, ts: Date.now() };
         room.lastEmoji = evt;
         broadcastRawEvent(room, 'emoji', evt);

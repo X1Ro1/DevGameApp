@@ -5,7 +5,7 @@ const SPIN_DURATION_MS = 2700;
 const ROUND_BUFFER_MS = 500;
 const INTER_ROUND_PAUSE_MS = 1600;
 const PRE_BATTLE_PAUSE_MS = 1500;
-const ALLOWED_EMOJIS = ['🔥', '😱', '💀', '🧠', '👑', '⚡', '😂', 'GG'];
+const ALLOWED_EMOJIS = ['fire', 'shock', 'skull', 'mind', 'crown', 'bolt', 'gg'];
 
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
@@ -219,7 +219,7 @@ export class NetworkClient {
   async sendEmoji(emoji) {
     if (!this.roomCode) return;
     if (this.mode === 'p2p') {
-      const safe = ALLOWED_EMOJIS.includes(emoji) ? emoji : '🔥';
+      const safe = ALLOWED_EMOJIS.includes(emoji) ? emoji : 'fire';
       if (this.seat === 1) {
         this.p2pBroadcastEmoji(0, safe);
       } else {
@@ -411,8 +411,8 @@ export class NetworkClient {
       const p = room.players[i];
       if (p && !p.pickedCurrent) {
         const open = CATEGORIES.map((c) => c.key).filter((k) => !p.slots[k]);
-        const rnd = open[Math.floor(Math.random() * open.length)];
-        this.p2pCommitPick(i, rnd, true);
+        const pick = open[0];
+        this.p2pCommitPick(i, pick, true);
       }
     }
     this.p2pFinishRound();
@@ -553,7 +553,7 @@ export class NetworkClient {
       if (msg.type === 'pick') {
         this.p2pHostPick(1, msg.category, false);
       } else if (msg.type === 'emoji') {
-        const safe = ALLOWED_EMOJIS.includes(msg.emoji) ? msg.emoji : '🔥';
+        const safe = ALLOWED_EMOJIS.includes(msg.emoji) ? msg.emoji : 'fire';
         this.p2pBroadcastEmoji(1, safe);
       } else if (msg.type === 'rematch') {
         this.p2pHostRematch(1);

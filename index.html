@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anime Battle — Создай бойца из 30 аниме</title>
+  <title>Anime Battle — Дуэль 1 на 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -15,26 +15,26 @@
 
   <!-- Global Top Bar -->
   <header class="topbar" id="topbar">
-    <button class="brand-pill" id="btn-brand-home" title="На главную">
-      <span class="brand-dot"></span>
-      <span class="brand-text">ANIME<span>BATTLE</span></span>
+    <button class="brand-pill" id="btn-brand-home" title="На главную" aria-label="На главную">
+      <span class="brand-logo-slot" data-logo-mark></span>
+      <span class="brand-sub">DUEL</span>
     </button>
     <div class="topbar-actions">
       <button class="icon-btn" id="btn-open-catalog" title="Каталог персонажей">
-        <span>📚</span><span class="btn-label">Персонажи</span>
+        <svg data-icon="book"></svg><span class="btn-label">Персонажи</span>
       </button>
       <button class="icon-btn" id="btn-open-rules" title="Правила игры">
-        <span>❓</span><span class="btn-label">Правила</span>
+        <svg data-icon="help"></svg><span class="btn-label">Правила</span>
       </button>
-      <button class="icon-btn icon-only" id="btn-mute" title="Звук">
-        <span id="mute-icon">🔊</span>
+      <button class="icon-btn icon-only" id="btn-mute" title="Звук" aria-label="Переключить звук">
+        <svg id="mute-icon" data-icon="volumeOn"></svg>
       </button>
     </div>
   </header>
 
   <!-- Floating Toast Container -->
   <div id="toast-container" class="toast-container"></div>
-  <!-- Floating Emoji Burst Layer -->
+  <!-- Floating Reaction Layer -->
   <div id="emoji-burst-layer" class="emoji-burst-layer"></div>
 
   <main id="app-root">
@@ -44,68 +44,75 @@
       <div class="home-vignette"></div>
 
       <div class="home-content">
+        <div class="hero-crest-wrap" data-logo-mark></div>
+
         <div class="hero-badge">
           <span class="pulse-dot"></span>
-          <span id="hero-meta-text">30 аниме • 367 героев • 1 на 1 • 20 сек/тайм</span>
+          <span id="hero-meta-text">30 АНИМЕ / 367 ГЕРОЕВ / 1 НА 1 / 20 СЕК</span>
         </div>
 
         <h1 class="hero-title">
           <span class="title-line-1">ANIME</span>
+          <span class="title-slash" aria-hidden="true"></span>
           <span class="title-line-2">BATTLE</span>
         </h1>
         <p class="hero-subtitle">
-          Крути быструю рулетку, собирай имбового персонажа из 30 вселенных<br />
-          и выясни, чья сборка сильнее в зрелищном бою 1 на 1!
+          Собери бойца из 30 вселенных за шесть быстрых таймов и проверь сборку в дуэли один на один.
         </p>
 
         <div class="name-row">
-          <label for="player-name-input" class="name-label">Твой ник</label>
+          <label for="player-name-input" class="name-label">НИК</label>
           <input id="player-name-input" type="text" maxlength="20" placeholder="Например, Сатору" value="" autocomplete="off" />
           <button id="btn-anime-filter" class="pill-btn" title="Выбрать аниме для рулетки">
-            🎬 <span id="anime-filter-count">30 / 30 аниме</span>
+            <svg data-icon="film"></svg>
+            <span id="anime-filter-count">30 / 30 аниме</span>
           </button>
         </div>
 
         <div class="mode-grid">
           <div class="mode-card mode-bot">
-            <div class="mode-card-glow"></div>
-            <div class="mode-icon">⚔️</div>
-            <h2>С ботом</h2>
-            <p>Мгновенный матч 1 на 1 против ИИ. Выбери сложность:</p>
+            <div class="mode-card-head">
+              <span class="mode-icon-box"><svg data-icon="swords"></svg></span>
+              <span class="mode-index">01</span>
+            </div>
+            <h2>Бой с ботом</h2>
+            <p>Мгновенный матч против ИИ с выбором сложности.</p>
             <div class="difficulty-pills" id="bot-difficulty-pills">
               <button class="diff-pill" data-diff="novice">Новичок</button>
               <button class="diff-pill active" data-diff="tactic">Тактик</button>
-              <button class="diff-pill" data-diff="god">Отаку-Бог</button>
+              <button class="diff-pill" data-diff="god">Мастер</button>
             </div>
-            <button id="btn-play-bot" class="cta-btn cta-cyan">
-              <span>НАЧАТЬ БОЙ С БОТОМ</span>
-              <span class="arrow">→</span>
+            <button id="btn-play-bot" class="cta-btn cta-steel">
+              <span>НАЧАТЬ БОЙ</span>
+              <svg class="btn-arrow" data-icon="arrowRight"></svg>
             </button>
           </div>
 
           <div class="mode-card mode-friend">
-            <div class="mode-card-glow"></div>
-            <div class="mode-icon">🔗</div>
-            <h2>С другом по ссылке</h2>
-            <p>Создай комнату и отправь ссылку — синхронная рулетка и бой онлайн!</p>
-            <div class="join-inline">
-              <input id="join-code-input" type="text" maxlength="6" placeholder="Код комнаты" autocomplete="off" />
-              <button id="btn-join-room" class="pill-btn pill-magenta">Войти</button>
+            <div class="mode-card-head">
+              <span class="mode-icon-box crimson"><svg data-icon="link"></svg></span>
+              <span class="mode-index">02</span>
             </div>
-            <button id="btn-create-room" class="cta-btn cta-magenta">
+            <h2>Дуэль с другом</h2>
+            <p>Создай комнату и отправь ссылку для синхронного драфта и боя.</p>
+            <div class="join-inline">
+              <input id="join-code-input" type="text" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off" />
+              <button id="btn-join-room" class="pill-btn pill-crimson">Войти</button>
+            </div>
+            <button id="btn-create-room" class="cta-btn cta-crimson">
               <span>СОЗДАТЬ КОМНАТУ</span>
-              <span class="arrow">→</span>
+              <svg class="btn-arrow" data-icon="arrowRight"></svg>
             </button>
           </div>
         </div>
 
         <div class="home-categories-strip">
-          <span>💪 Сила</span>
-          <span>⚡ Скорость</span>
-          <span>🌪️ Ловкость</span>
-          <span>✨ Способность</span>
-          <span>🧠 IQ</span>
-          <span>🛡️ Выносливость</span>
+          <span><svg data-icon="str"></svg>Сила</span>
+          <span><svg data-icon="spd"></svg>Скорость</span>
+          <span><svg data-icon="agi"></svg>Ловкость</span>
+          <span><svg data-icon="abl"></svg>Способность</span>
+          <span><svg data-icon="iq"></svg>IQ</span>
+          <span><svg data-icon="sta"></svg>Выносливость</span>
         </div>
       </div>
     </section>
@@ -118,25 +125,29 @@
       <div class="lobby-card glass-panel">
         <div class="lobby-header">
           <div>
-            <div class="lobby-tag">ОНЛАЙН КОМНАТА 1×1</div>
+            <div class="lobby-tag">ОНЛАЙН КОМНАТА 1 НА 1</div>
             <h2>Код: <span id="lobby-room-code" class="code-accent">------</span></h2>
           </div>
-          <button id="btn-leave-lobby" class="pill-btn">← Выйти</button>
+          <button id="btn-leave-lobby" class="pill-btn">
+            <svg data-icon="arrowLeft"></svg><span>Выйти</span>
+          </button>
         </div>
 
         <div class="invite-box">
-          <div class="invite-label">Отправь эту ссылку другу:</div>
+          <div class="invite-label">Ссылка-приглашение для соперника</div>
           <div class="invite-row">
             <input id="invite-link-input" type="text" readonly />
-            <button id="btn-copy-link" class="cta-btn cta-cyan compact">📋 Копировать</button>
+            <button id="btn-copy-link" class="cta-btn cta-steel compact">
+              <svg data-icon="copy"></svg><span>Копировать</span>
+            </button>
           </div>
           <div id="lan-hint" class="lan-hint hidden"></div>
         </div>
 
         <div class="lobby-versus">
           <div class="lobby-player-slot p1" id="lobby-p1-slot">
-            <div class="seat-badge">ИГРОК 1 • ХОСТ</div>
-            <div class="seat-avatar">⚡</div>
+            <div class="seat-badge">ИГРОК 1 / ХОСТ</div>
+            <div class="seat-avatar"><svg data-icon="user"></svg></div>
             <div class="seat-name" id="lobby-p1-name">Ожидание...</div>
             <div class="seat-status online" id="lobby-p1-status">В сети</div>
           </div>
@@ -144,16 +155,16 @@
           <div class="lobby-vs-badge">VS</div>
 
           <div class="lobby-player-slot p2" id="lobby-p2-slot">
-            <div class="seat-badge">ИГРОК 2 • ДРУГ</div>
-            <div class="seat-avatar waiting">?</div>
-            <div class="seat-name" id="lobby-p2-name">Ждём друга...</div>
+            <div class="seat-badge">ИГРОК 2 / ГОСТЬ</div>
+            <div class="seat-avatar waiting"><svg data-icon="help"></svg></div>
+            <div class="seat-name" id="lobby-p2-name">Ждём соперника...</div>
             <div class="seat-status" id="lobby-p2-status">Передайте ссылку</div>
           </div>
         </div>
 
         <div class="lobby-settings" id="lobby-host-settings">
           <div class="setting-group">
-            <span class="setting-label">⏱️ Время на тайм:</span>
+            <span class="setting-label"><svg data-icon="clock"></svg>Время на тайм:</span>
             <div class="time-pills" id="lobby-time-pills">
               <button class="diff-pill" data-sec="15">15 сек</button>
               <button class="diff-pill active" data-sec="20">20 сек</button>
@@ -161,12 +172,13 @@
             </div>
           </div>
           <button id="btn-lobby-anime-filter" class="pill-btn">
-            🎬 <span id="lobby-anime-count">30 / 30 аниме</span>
+            <svg data-icon="film"></svg>
+            <span id="lobby-anime-count">30 / 30 аниме</span>
           </button>
         </div>
 
         <div class="lobby-actions">
-          <button id="btn-start-multiplayer" class="cta-btn cta-gold" disabled>
+          <button id="btn-start-multiplayer" class="cta-btn cta-crimson" disabled>
             <span>ЖДЁМ ВТОРОГО ИГРОКА...</span>
           </button>
         </div>
@@ -194,27 +206,30 @@
             </svg>
             <div class="timer-value" id="draft-timer-value">20</div>
           </div>
-          <div class="timer-caption" id="draft-timer-caption">КРУТИМ РУЛЕТКУ...</div>
+          <div class="timer-caption" id="draft-timer-caption">РУЛЕТКА...</div>
         </div>
 
         <div class="hud-right">
-          <div class="emoji-bar hidden" id="draft-emoji-bar">
-            <button data-emoji="🔥">🔥</button>
-            <button data-emoji="😱">😱</button>
-            <button data-emoji="💀">💀</button>
-            <button data-emoji="🧠">🧠</button>
-            <button data-emoji="👑">👑</button>
-            <button data-emoji="GG">GG</button>
+          <div class="emoji-bar hidden" id="draft-emoji-bar" aria-label="Реакции">
+            <button data-emoji="fire" title="Огонь"><svg data-icon="fire"></svg></button>
+            <button data-emoji="shock" title="Шок"><svg data-icon="shock"></svg></button>
+            <button data-emoji="skull" title="Финиш"><svg data-icon="skull"></svg></button>
+            <button data-emoji="mind" title="Расчёт"><svg data-icon="iq"></svg></button>
+            <button data-emoji="crown" title="Король"><svg data-icon="crown"></svg></button>
+            <button data-emoji="bolt" title="Молния"><svg data-icon="bolt"></svg></button>
+            <button data-emoji="gg" title="GG"><svg data-icon="gg"></svg></button>
           </div>
-          <button id="btn-quit-draft" class="pill-btn compact-pill">Выйти</button>
+          <button id="btn-quit-draft" class="pill-btn compact-pill">
+            <svg data-icon="arrowLeft"></svg><span>Выйти</span>
+          </button>
         </div>
       </div>
 
       <!-- Roulette Stage -->
       <div class="roulette-stage glass-panel">
         <div class="roulette-header">
-          <span id="roulette-status-badge" class="roulette-status-badge spinning">⚡ БЫСТРАЯ РУЛЕТКА</span>
-          <span class="roulette-sub" id="roulette-sub-text">Для каждого игрока выпадает свой случайный персонаж</span>
+          <span id="roulette-status-badge" class="roulette-status-badge spinning">РУЛЕТКА</span>
+          <span class="roulette-sub" id="roulette-sub-text">Каждому игроку независимо выпадает случайный персонаж</span>
         </div>
 
         <div class="roulette-stage-body">
@@ -229,7 +244,7 @@
             <div class="roulette-track" id="roulette-track"></div>
           </div>
 
-          <!-- Landed Character Spotlight (cross-fades in place with zero layout shift) -->
+          <!-- Landed Character Spotlight -->
           <div class="spotlight-card hidden" id="spotlight-card">
             <div class="spotlight-img-wrap" id="spotlight-img-wrap">
               <img id="spotlight-img" alt="" decoding="async" />
@@ -243,7 +258,7 @@
                 <span id="spotlight-ability-name">—</span>
               </div>
               <div class="spotlight-prompt" id="spotlight-prompt">
-                👇 Выбери свободную категорию ниже! Статы раскроются в бою!
+                Выберите свободную категорию ниже. Статы откроются в бою.
               </div>
             </div>
           </div>
@@ -281,16 +296,16 @@
           <div class="reveal-title" id="reveal-title">ИТОГИ ТАЙМА 1</div>
           <div class="reveal-pair">
             <div class="reveal-item p1">
-              <img id="reveal-p1-img" alt="" />
+              <img id="reveal-p1-img" alt="" decoding="async" />
               <div>
                 <div class="reveal-who" id="reveal-p1-who">Вы</div>
                 <div class="reveal-char" id="reveal-p1-char">—</div>
                 <div class="reveal-cat" id="reveal-p1-cat">—</div>
               </div>
             </div>
-            <div class="reveal-sep">⚡</div>
+            <div class="reveal-sep"><svg data-icon="clash"></svg></div>
             <div class="reveal-item p2">
-              <img id="reveal-p2-img" alt="" />
+              <img id="reveal-p2-img" alt="" decoding="async" />
               <div>
                 <div class="reveal-who" id="reveal-p2-who">Соперник</div>
                 <div class="reveal-char" id="reveal-p2-char">—</div>
@@ -323,7 +338,10 @@
             <div class="radar-wrap glass-panel">
               <canvas id="radar-canvas" width="280" height="280"></canvas>
             </div>
-            <button id="btn-start-fight-now" class="cta-btn cta-gold compact">В БОЙ! ⚔️</button>
+            <button id="btn-start-fight-now" class="cta-btn cta-crimson compact">
+              <span>В БОЙ</span>
+              <svg class="btn-arrow" data-icon="swords"></svg>
+            </button>
           </div>
 
           <div class="versus-fighter p2">
@@ -355,7 +373,7 @@
 
           <div class="fight-round-center">
             <div class="frc-round" id="fight-round-badge">РАУНД 1 / 6</div>
-            <div class="frc-cat" id="fight-cat-badge">⚡ СКОРОСТЬ</div>
+            <div class="frc-cat" id="fight-cat-badge">СКОРОСТЬ</div>
           </div>
 
           <div class="hp-panel p2" id="hp-p2-panel">
@@ -382,19 +400,18 @@
 
           <!-- Manga Ability Cut-In Banner -->
           <div id="ability-cutin" class="ability-cutin hidden">
-            <div class="cutin-slash-bg"></div>
-            <img id="cutin-img" alt="" />
+            <img id="cutin-img" alt="" decoding="async" />
             <div class="cutin-text">
-              <div class="cutin-kicker" id="cutin-kicker">КОЗЫРНАЯ СПОСОБНОСТЬ!</div>
-              <div class="cutin-title" id="cutin-title">Безграничность</div>
-              <div class="cutin-sub" id="cutin-sub">Сатору Годжо</div>
+              <div class="cutin-kicker" id="cutin-kicker">КОЗЫРНАЯ СПОСОБНОСТЬ</div>
+              <div class="cutin-title" id="cutin-title">Техника</div>
+              <div class="cutin-sub" id="cutin-sub">Имя бойца</div>
             </div>
           </div>
 
           <!-- Side-by-side Clash Stat Pop -->
           <div class="clash-strip" id="clash-strip">
             <div class="clash-fighter p1" id="clash-p1">
-              <img id="clash-p1-img" alt="" />
+              <img id="clash-p1-img" alt="" decoding="async" />
               <div class="clash-info">
                 <div class="clash-char" id="clash-p1-char">—</div>
                 <div class="clash-score-row">
@@ -404,7 +421,7 @@
               </div>
             </div>
 
-            <div class="clash-vs-icon" id="clash-vs-icon">⚔️</div>
+            <div class="clash-vs-icon" id="clash-vs-icon"><svg data-icon="clash"></svg></div>
 
             <div class="clash-fighter p2" id="clash-p2">
               <div class="clash-info align-right">
@@ -414,7 +431,7 @@
                   <span class="clash-num" id="clash-p2-stat">0</span>
                 </div>
               </div>
-              <img id="clash-p2-img" alt="" />
+              <img id="clash-p2-img" alt="" decoding="async" />
             </div>
           </div>
         </div>
@@ -425,9 +442,15 @@
             <div class="comm-line">Бойцы выходят на арену...</div>
           </div>
           <div class="fight-controls">
-            <button id="btn-battle-speed" class="pill-btn compact-pill">⚡ 1× скорость</button>
-            <button id="btn-battle-pause" class="pill-btn compact-pill">⏸ Пауза</button>
-            <button id="btn-battle-skip" class="pill-btn compact-pill">⏭ К итогу</button>
+            <button id="btn-battle-speed" class="pill-btn compact-pill">
+              <svg data-icon="bolt"></svg><span>1× скорость</span>
+            </button>
+            <button id="btn-battle-pause" class="pill-btn compact-pill">
+              <svg data-icon="pause"></svg><span>Пауза</span>
+            </button>
+            <button id="btn-battle-skip" class="pill-btn compact-pill">
+              <svg data-icon="skip"></svg><span>К итогу</span>
+            </button>
           </div>
         </div>
       </div>
@@ -436,20 +459,20 @@
       <div id="battle-result-phase" class="battle-result-phase hidden">
         <canvas id="confetti-canvas" aria-hidden="true"></canvas>
         <div class="result-card glass-panel">
-          <div class="result-crown" id="result-crown">👑</div>
+          <div class="result-crown" id="result-crown"><svg data-icon="crown"></svg></div>
           <div class="result-kicker" id="result-kicker">ПОБЕДИТЕЛЬ</div>
           <h2 class="result-winner-name" id="result-winner-name">Игрок 1</h2>
-          <p class="result-subtitle" id="result-subtitle">Нокаут в решающем ударе!</p>
+          <p class="result-subtitle" id="result-subtitle">Нокаут в решающем ударе</p>
 
           <div class="result-score-bar">
             <div class="rs-side p1">
               <strong id="res-p1-name">Игрок 1</strong>
-              <span>Рейтинг: <b id="res-p1-rating">0</b> • HP: <b id="res-p1-hp">0</b></span>
+              <span>Рейтинг: <b id="res-p1-rating">0</b> / HP: <b id="res-p1-hp">0</b></span>
             </div>
             <div class="rs-vs" id="res-rounds-score">4 : 2</div>
             <div class="rs-side p2 align-right">
               <strong id="res-p2-name">Игрок 2</strong>
-              <span>Рейтинг: <b id="res-p2-rating">0</b> • HP: <b id="res-p2-hp">0</b></span>
+              <span>Рейтинг: <b id="res-p2-rating">0</b> / HP: <b id="res-p2-hp">0</b></span>
             </div>
           </div>
 
@@ -461,8 +484,12 @@
           <div class="breakdown-table" id="result-breakdown"></div>
 
           <div class="result-actions">
-            <button id="btn-rematch" class="cta-btn cta-cyan">🔄 РЕВАНШ</button>
-            <button id="btn-result-home" class="cta-btn cta-magenta">🏠 НА ГЛАВНУЮ</button>
+            <button id="btn-rematch" class="cta-btn cta-steel">
+              <svg data-icon="refresh"></svg><span>РЕВАНШ</span>
+            </button>
+            <button id="btn-result-home" class="cta-btn cta-crimson">
+              <svg data-icon="home"></svg><span>НА ГЛАВНУЮ</span>
+            </button>
           </div>
         </div>
       </div>
@@ -475,18 +502,18 @@
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3>🎬 Выбор вселенных аниме</h3>
-        <button class="modal-close" data-close="modal-anime-filter">✕</button>
+        <h3><svg data-icon="film"></svg><span>Вселенные аниме</span></h3>
+        <button class="modal-close" data-close="modal-anime-filter" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="modal-toolbar">
         <button id="btn-filter-all" class="pill-btn compact-pill">Выбрать все (30)</button>
         <button id="btn-filter-shonen" class="pill-btn compact-pill">Только экшен</button>
         <button id="btn-filter-clear" class="pill-btn compact-pill">Сбросить</button>
-        <span class="modal-meta" id="filter-selected-meta">Выбрано: 30 аниме</span>
+        <span class="modal-meta" id="filter-selected-meta">Выбрано: 30</span>
       </div>
       <div class="anime-filter-grid" id="anime-filter-grid"></div>
       <div class="modal-footer">
-        <button id="btn-save-anime-filter" class="cta-btn cta-cyan compact">Готово</button>
+        <button id="btn-save-anime-filter" class="cta-btn cta-steel compact">Готово</button>
       </div>
     </div>
   </div>
@@ -496,8 +523,8 @@
     <div class="modal-backdrop"></div>
     <div class="modal-box modal-wide glass-panel">
       <div class="modal-header">
-        <h3>📚 Каталог персонажей (<span id="catalog-count">367</span>)</h3>
-        <button class="modal-close" data-close="modal-catalog">✕</button>
+        <h3><svg data-icon="book"></svg><span>Каталог персонажей (<span id="catalog-count">367</span>)</span></h3>
+        <button class="modal-close" data-close="modal-catalog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="catalog-toolbar">
         <input id="catalog-search" type="text" placeholder="Поиск по имени (Годжо, L, Сайтама...)" />
@@ -523,18 +550,18 @@
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3>❓ Правила игры</h3>
-        <button class="modal-close" data-close="modal-rules">✕</button>
+        <h3><svg data-icon="help"></svg><span>Правила игры</span></h3>
+        <button class="modal-close" data-close="modal-rules" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="rules-content">
-        <div class="rule-item"><span>1</span><p><strong>6 таймов по 20 секунд.</strong> В каждом тайме крутится быстрая рулетка — обоим игрокам независимо выпадает случайный персонаж из 30 аниме.</p></div>
-        <div class="rule-item"><span>2</span><p><strong>Выбирай категорию с умом!</strong> Например, выпал <b>Сатору Годжо</b> — забирай <i>Способность</i> или <i>Силу</i>. Выпал <b>L</b> или <b>Сэнку</b> — смело ставь в <i>IQ</i>. Если время выйдет — слот заполнится случайно.</p></div>
-        <div class="rule-item"><span>3</span><p><strong>Синергия вселенной.</strong> Если собрать 2+ героев из одного аниме, твой боец получит бонус к ауре!</p></div>
-        <div class="rule-item"><span>4</span><p><strong>Зрелищный бой!</strong> После 6 таймов оба созданных бойца сталкиваются в 6 категориях (Скорость → Сила → Ловкость → IQ → Способность → Выносливость) и при необходимости в Финальном Овертайме. Козырь из слота <i>Способность</i> активирует уникальный эффект: барьер, крит, реген, блиц, контратаку, расчёт или второе дыхание!</p></div>
-        <div class="rule-item"><span>5</span><p><strong>Игра с другом по ссылке.</strong> Создай комнату, скопируй ссылку и отправь другу — таймер, рулетки и бой синхронизированы сервером.</p></div>
+        <div class="rule-item"><span>01</span><p><strong>6 таймов по 20 секунд.</strong> В каждом тайме крутится рулетка — обоим игрокам независимо выпадает случайный персонаж из выбранных вселенных.</p></div>
+        <div class="rule-item"><span>02</span><p><strong>Осознанный выбор слота.</strong> Если время выйдет и игрок не выберет категорию, персонаж автоматически встанет в первую свободную ячейку сверху слева.</p></div>
+        <div class="rule-item"><span>03</span><p><strong>Синергия вселенной.</strong> Два и более героя из одного аниме дают бонус к характеристикам и здоровью.</p></div>
+        <div class="rule-item"><span>04</span><p><strong>Динамичный бой.</strong> Бойцы проходят 6 категорий (Скорость, Сила, Ловкость, IQ, Способность, Выносливость) и при необходимости овертайм. Козырная способность даёт пассивные эффекты, уклонения, парирования, добивания и второе дыхание.</p></div>
+        <div class="rule-item"><span>05</span><p><strong>Игра с другом по ссылке.</strong> Создай комнату и отправь ссылку — таймер, рулетки и бой синхронизированы в реальном времени.</p></div>
       </div>
       <div class="modal-footer">
-        <button class="cta-btn cta-cyan compact" data-close="modal-rules">Понятно, в бой!</button>
+        <button class="cta-btn cta-crimson compact" data-close="modal-rules">Понятно</button>
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
 import { ABILITY_TYPE_LABELS, CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { sound } from './audio.js';
+import { iconSvg } from './icons.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
 
 function easeOutCubic(t) {
@@ -35,7 +36,7 @@ function drawHexRadar(canvas, raw1, raw2) {
         else ctx.lineTo(x, y);
       }
       ctx.closePath();
-      ctx.strokeStyle = ring === 4 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)';
+      ctx.strokeStyle = ring === 4 ? 'rgba(242,237,228,0.28)' : 'rgba(242,237,228,0.1)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -49,7 +50,7 @@ function drawHexRadar(canvas, raw1, raw2) {
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.strokeStyle = 'rgba(242,237,228,0.12)';
       ctx.stroke();
 
       const lx = cx + Math.cos(a) * (radius + 26);
@@ -73,12 +74,12 @@ function drawHexRadar(canvas, raw1, raw2) {
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.stroke();
     };
 
-    drawPoly(raw1, '#00e5ff', 'rgba(0, 229, 255, 0.24)');
-    drawPoly(raw2, '#ff2e88', 'rgba(255, 46, 136, 0.24)');
+    drawPoly(raw1, '#7aaac4', 'rgba(94, 143, 168, 0.28)');
+    drawPoly(raw2, '#e94d3d', 'rgba(217, 56, 41, 0.26)');
   };
 
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -143,14 +144,14 @@ class ArenaAnimator {
     this.activeMotion = null;
 
     this.state = {
-      left: makeFighter(275, 205, '#00e5ff'),
-      right: makeFighter(925, 205, '#ff2e88'),
+      left: makeFighter(275, 205, '#5e8fa8'),
+      right: makeFighter(925, 205, '#d93829'),
       shakeAmp: 0,
       shakePhase: 0,
       shakeDirX: 1,
       shakeDirY: 0.35,
       flash: 0,
-      flashColor: '#fff',
+      flashColor: '#f2ede4',
       speedlines: 0,
       beam: null,
       hitstop: 0,
@@ -159,10 +160,10 @@ class ArenaAnimator {
     };
 
     // Pre-build reusable soft glow sprites (zero shadowBlur & zero per-frame gradient alloc!)
-    this.getGlowSprite('#00e5ff');
-    this.getGlowSprite('#ff2e88');
-    this.getGlowSprite('#ffbe0b');
-    this.getGlowSprite('#34d399');
+    this.getGlowSprite('#5e8fa8');
+    this.getGlowSprite('#d93829');
+    this.getGlowSprite('#d4a353');
+    this.getGlowSprite('#5fa084');
   }
 
   getGlowSprite(color) {
@@ -212,7 +213,7 @@ class ArenaAnimator {
       octx.closePath();
       octx.clip();
 
-      octx.fillStyle = '#0c1022';
+      octx.fillStyle = '#12141a';
       octx.fillRect(0, 0, size, size);
 
       const aspect = img.naturalWidth / img.naturalHeight;
@@ -368,7 +369,7 @@ class ArenaAnimator {
     });
   }
 
-  spawnLightning(x1, y1, x2, y2, color = '#00e5ff') {
+  spawnLightning(x1, y1, x2, y2, color = '#7aaac4') {
     const pts = [{ x: x1, y: y1 }];
     const steps = 11;
     for (let i = 1; i < steps; i++) {
@@ -382,7 +383,7 @@ class ArenaAnimator {
     this.bolts.push({ pts, color, life: 1 });
   }
 
-  spawnSlashes(x, y, color = '#34d399', count = 4) {
+  spawnSlashes(x, y, color = '#5fa084', count = 4) {
     for (let i = 0; i < count; i++) {
       this.slashes.push({
         x: x + (Math.random() - 0.5) * 55,
@@ -454,13 +455,13 @@ class ArenaAnimator {
     const winSide = round.winner;
     const isKo = round.vfx === 'ko';
     const isBig = isKo || round.crit1 || round.crit2 || round.category === 'abl';
-    const color = winSide === 1 ? '#00e5ff' : winSide === 2 ? '#ff2e88' : '#ffbe0b';
+    const color = winSide === 1 ? '#5e8fa8' : winSide === 2 ? '#d93829' : '#d4a353';
 
     this.activeMotion = null;
     this.addShake(isKo ? 22 : isBig ? 14 : 8.5, winSide === 2 ? -1 : 1, 0.3);
-    s.flash = isKo ? 0.42 : isBig ? 0.22 : 0.14;
-    s.flashColor = isKo ? '#ffbe0b' : color;
-    s.speedlines = isBig ? 0.95 : 0.48;
+    s.flash = isKo ? 0.38 : isBig ? 0.18 : 0.11;
+    s.flashColor = isKo ? '#d4a353' : '#f2ede4';
+    s.speedlines = isBig ? 0.9 : 0.45;
     s.hitstop = isKo ? 6.5 : isBig ? 3.8 : 1.6;
 
     // Directional recoil impulse (smoothly damped back to homeX!)
@@ -488,14 +489,14 @@ class ArenaAnimator {
     // Impact rings & sparks
     this.rings.push({ x: midX, y: midY, r: 24, maxR: isKo ? 420 : isBig ? 280 : 210, color, life: 1 });
     if (isKo) {
-      this.rings.push({ x: midX, y: midY, r: 10, maxR: 520, color: '#ffbe0b', life: 0.95 });
+      this.rings.push({ x: midX, y: midY, r: 10, maxR: 520, color: '#d4a353', life: 0.95 });
     }
     this.spawnBurst(midX, midY, color, isKo ? 64 : 32, isKo ? 13 : 8.5);
-    this.spawnBurst(midX, midY, '#ffbe0b', isKo ? 34 : 12, 10.5);
+    this.spawnBurst(midX, midY, '#d4a353', isKo ? 34 : 12, 10.5);
 
     if (round.vfx === 'lightning') {
-      this.spawnLightning(winSide === 2 ? 900 : 300, midY, winSide === 2 ? 300 : 900, midY, '#00e5ff');
-      this.spawnLightning(winSide === 2 ? 900 : 300, midY - 26, winSide === 2 ? 300 : 900, midY + 24, '#ffffff');
+      this.spawnLightning(winSide === 2 ? 900 : 300, midY, winSide === 2 ? 300 : 900, midY, '#7aaac4');
+      this.spawnLightning(winSide === 2 ? 900 : 300, midY - 26, winSide === 2 ? 300 : 900, midY + 24, '#f2ede4');
     } else if (round.vfx === 'slash') {
       this.spawnSlashes(winSide === 1 ? 760 : winSide === 2 ? 440 : midX, midY, color, 5);
     } else if (round.vfx === 'beam') {
@@ -504,49 +505,49 @@ class ArenaAnimator {
       if (winSide === 1) s.left.shield = 1;
       else s.right.shield = 1;
     } else if (round.vfx === 'mind') {
-      this.rings.push({ x: winSide === 1 ? s.right.x : s.left.x, y: midY, r: 16, maxR: 220, color: '#fbbf24', life: 1 });
+      this.rings.push({ x: winSide === 1 ? s.right.x : s.left.x, y: midY, r: 16, maxR: 220, color: '#d4a353', life: 1 });
       if (winSide === 1) s.right.reticle = 1;
       else s.left.reticle = 1;
     } else if (round.vfx === 'aura') {
-      this.rings.push({ x: winSide === 1 ? 360 : 840, y: midY, r: 22, maxR: 220, color: '#fb923c', life: 0.9 });
+      this.rings.push({ x: winSide === 1 ? 360 : 840, y: midY, r: 22, maxR: 220, color: '#c47b47', life: 0.9 });
     }
 
     if (round.blocked1 >= 24) s.left.shield = Math.max(s.left.shield, 0.72);
     if (round.blocked2 >= 24) s.right.shield = Math.max(s.right.shield, 0.72);
 
     if (round.dodge1) {
-      this.pushGhost(s.left, 0.55, '#34d399');
-      this.spawnPopup(330, 88, 'УКЛОНЕНИЕ!', '#34d399', 26);
+      this.pushGhost(s.left, 0.55, '#5fa084');
+      this.spawnPopup(330, 88, 'УКЛОНЕНИЕ', '#74b89a', 26);
       sound.dodge();
     }
     if (round.dodge2) {
-      this.pushGhost(s.right, 0.55, '#34d399');
-      this.spawnPopup(870, 88, 'УКЛОНЕНИЕ!', '#34d399', 26);
+      this.pushGhost(s.right, 0.55, '#5fa084');
+      this.spawnPopup(870, 88, 'УКЛОНЕНИЕ', '#74b89a', 26);
       sound.dodge();
     }
 
     if (round.damageToP2 > 0) {
       s.right.hurt = 1;
-      const lbl = round.crit1 ? `КРИТ -${round.damageToP2}!` : `-${round.damageToP2}`;
-      this.spawnPopup(810, 128, lbl, round.crit1 ? '#ffbe0b' : '#ff6b81', round.crit1 ? 38 : 30);
+      const lbl = round.crit1 ? `КРИТ -${round.damageToP2}` : `-${round.damageToP2}`;
+      this.spawnPopup(810, 128, lbl, round.crit1 ? '#d4a353' : '#e94d3d', round.crit1 ? 38 : 30);
     }
     if (round.damageToP1 > 0) {
       s.left.hurt = 1;
-      const lbl = round.crit2 ? `КРИТ -${round.damageToP1}!` : `-${round.damageToP1}`;
-      this.spawnPopup(390, 128, lbl, round.crit2 ? '#ffbe0b' : '#ff6b81', round.crit2 ? 38 : 30);
+      const lbl = round.crit2 ? `КРИТ -${round.damageToP1}` : `-${round.damageToP1}`;
+      this.spawnPopup(390, 128, lbl, round.crit2 ? '#d4a353' : '#e94d3d', round.crit2 ? 38 : 30);
     }
     if (round.healP1 > 0) {
-      this.spawnPopup(290, 92, `+${round.healP1} HP`, '#34d399', 26);
-      this.spawnBurst(290, midY, '#34d399', 18, 5.2, 0.8);
+      this.spawnPopup(290, 92, `+${round.healP1} HP`, '#74b89a', 26);
+      this.spawnBurst(290, midY, '#5fa084', 18, 5.2, 0.8);
       sound.heal();
     }
     if (round.healP2 > 0) {
-      this.spawnPopup(910, 92, `+${round.healP2} HP`, '#34d399', 26);
-      this.spawnBurst(910, midY, '#34d399', 18, 5.2, 0.8);
+      this.spawnPopup(910, 92, `+${round.healP2} HP`, '#74b89a', 26);
+      this.spawnBurst(910, midY, '#5fa084', 18, 5.2, 0.8);
       sound.heal();
     }
     if (isKo) {
-      this.spawnPopup(midX, 130, 'K.O.!!', '#ffbe0b', 64);
+      this.spawnPopup(midX, 130, 'K.O.', '#d4a353', 64);
     }
   }
 
@@ -562,7 +563,7 @@ class ArenaAnimator {
       def.hurt = Math.max(def.hurt, 0.85);
       this.addShake(7.5, isLeftAtk ? 1 : -1, 0.25);
       this.pushGhost(atk, 0.5);
-      const col = sub.kind === 'parry' || sub.kind === 'counter' ? '#ffbe0b' : sub.kind === 'summon' ? '#c084fc' : '#00e5ff';
+      const col = sub.kind === 'parry' || sub.kind === 'counter' ? '#d4a353' : sub.kind === 'summon' ? '#f2ede4' : '#7aaac4';
       this.spawnSlashes(def.x, def.y, col, 3);
       this.spawnBurst(def.x, def.y, col, 16, 7);
       this.rings.push({ x: def.x, y: def.y, r: 16, maxR: 150, color: col, life: 0.9 });
@@ -570,16 +571,16 @@ class ArenaAnimator {
       sound.followUp();
     } else if (sub.kind === 'shield') {
       def.shield = 0.95;
-      this.spawnPopup(def.x, 96, sub.label, '#00e5ff', 22);
+      this.spawnPopup(def.x, 96, sub.label, '#7aaac4', 22);
     } else if (sub.kind === 'hax') {
-      this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#c084fc', life: 0.95 });
-      this.spawnBurst(atk.x, atk.y, '#c084fc', 16, 6);
-      this.spawnPopup(atk.x, 96, sub.label, '#c084fc', 24);
+      this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f2ede4', life: 0.95 });
+      this.spawnBurst(atk.x, atk.y, '#f2ede4', 16, 6);
+      this.spawnPopup(atk.x, 96, sub.label, '#f2ede4', 24);
     } else if (sub.kind === 'will') {
       atk.rage = 1;
-      this.rings.push({ x: atk.x, y: atk.y, r: 24, maxR: 280, color: '#ffbe0b', life: 1 });
-      this.spawnBurst(atk.x, atk.y, '#ffbe0b', 34, 10);
-      this.spawnPopup(atk.x, 110, 'ВТОРОЕ ДЫХАНИЕ!', '#ffbe0b', 30);
+      this.rings.push({ x: atk.x, y: atk.y, r: 24, maxR: 280, color: '#d4a353', life: 1 });
+      this.spawnBurst(atk.x, atk.y, '#d4a353', 34, 10);
+      this.spawnPopup(atk.x, 110, 'ВТОРОЕ ДЫХАНИЕ', '#d4a353', 30);
     }
   }
 
@@ -661,8 +662,8 @@ class ArenaAnimator {
     s.emberTimer += dt;
     if (s.emberTimer >= 3.2) {
       s.emberTimer = 0;
-      if (s.left.rage > 0) this.spawnEmber(s.left.x, s.left.y, '#ffbe0b');
-      if (s.right.rage > 0) this.spawnEmber(s.right.x, s.right.y, '#ff4d6d');
+      if (s.left.rage > 0) this.spawnEmber(s.left.x, s.left.y, '#d4a353');
+      if (s.right.rage > 0) this.spawnEmber(s.right.x, s.right.y, '#d93829');
     }
 
     // Damped directional sinusoidal camera shake (smooth, never jagged random jitter!)
@@ -744,10 +745,10 @@ class ArenaAnimator {
 
     // Outer pulsing energy halo (zero gradient alloc!)
     const pulse = 1 + Math.sin(this.state.t * 2.1) * 0.045 + f.chargeGlow * 0.22;
-    const haloColor = f.rage > 0 ? '#ffbe0b' : f.color;
+    const haloColor = f.rage > 0 ? '#d4a353' : f.color;
     const haloSprite = this.getGlowSprite(haloColor);
     const hs = r * 3.15 * pulse;
-    ctx.globalAlpha = 0.62 + f.chargeGlow * 0.25;
+    ctx.globalAlpha = 0.56 + f.chargeGlow * 0.22;
     ctx.drawImage(haloSprite, -hs / 2, -hs / 2, hs, hs);
     ctx.globalAlpha = 1;
 
@@ -756,7 +757,7 @@ class ArenaAnimator {
     if (portrait) {
       ctx.drawImage(portrait, -r, -r, r * 2, r * 2);
     } else {
-      ctx.fillStyle = '#0c1022';
+      ctx.fillStyle = '#12141a';
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
@@ -764,29 +765,29 @@ class ArenaAnimator {
 
     // Hurt / KO overlay
     if (f.hurt > 0.05) {
-      ctx.fillStyle = `rgba(255, 60, 90, ${f.hurt * 0.58})`;
+      ctx.fillStyle = `rgba(217, 56, 41, ${f.hurt * 0.55})`;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
     }
     if (f.koDim > 0.05) {
-      ctx.fillStyle = `rgba(6, 7, 17, ${f.koDim * 0.52})`;
+      ctx.fillStyle = `rgba(11, 12, 15, ${f.koDim * 0.58})`;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Layered crisp neon ring (ZERO shadowBlur!)
-    ctx.strokeStyle = f.rage > 0 ? '#ffbe0b' : f.color;
-    ctx.globalAlpha = 0.34;
-    ctx.lineWidth = 13;
+    // Layered crisp ring (ZERO shadowBlur!)
+    ctx.strokeStyle = f.rage > 0 ? '#d4a353' : f.color;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = f.hurt > 0.25 ? '#ffffff' : (f.rage > 0 ? '#ffbe0b' : f.color);
-    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = f.hurt > 0.25 ? '#f2ede4' : (f.rage > 0 ? '#d4a353' : f.color);
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
     ctx.stroke();
@@ -795,8 +796,8 @@ class ArenaAnimator {
     if (f.reticle > 0.05) {
       ctx.save();
       ctx.rotate(this.state.t * 0.8);
-      ctx.globalAlpha = f.reticle * 0.8;
-      ctx.strokeStyle = '#fbbf24';
+      ctx.globalAlpha = f.reticle * 0.82;
+      ctx.strokeStyle = '#d4a353';
       ctx.lineWidth = 2.5;
       ctx.setLineDash([12, 10]);
       ctx.beginPath();
@@ -809,15 +810,15 @@ class ArenaAnimator {
     if (f.shield > 0.05) {
       const startA = f.homeX < 600 ? -Math.PI * 0.45 : Math.PI * 0.55;
       const endA = f.homeX < 600 ? Math.PI * 0.45 : Math.PI * 1.45;
-      ctx.globalAlpha = f.shield * 0.36;
-      ctx.strokeStyle = '#00e5ff';
-      ctx.lineWidth = 12;
+      ctx.globalAlpha = f.shield * 0.34;
+      ctx.strokeStyle = '#5e8fa8';
+      ctx.lineWidth = 10;
       ctx.beginPath();
       ctx.arc(0, 0, r + 24, startA, endA);
       ctx.stroke();
       ctx.globalAlpha = f.shield;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f2ede4';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, r + 24, startA, endA);
       ctx.stroke();
@@ -984,9 +985,9 @@ class ArenaAnimator {
       ctx.globalAlpha = a;
       ctx.translate(pp.x, pp.y);
       if (popScale > 1.01) ctx.scale(popScale, popScale);
-      ctx.font = `900 ${pp.size}px "Russo One", sans-serif`;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#060711';
+      ctx.font = `700 ${pp.size}px "Oswald", sans-serif`;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0b0c0f';
       ctx.strokeText(pp.text, 0, 0);
       ctx.fillStyle = pp.color;
       ctx.fillText(pp.text, 0, 0);
@@ -1020,7 +1021,7 @@ class ConfettiOverlay {
     const h = window.innerHeight;
     this.canvas.width = w;
     this.canvas.height = h;
-    const colors = ['#00e5ff', '#ff2e88', '#ffbe0b', '#c084fc', '#34d399', '#ffffff'];
+    const colors = ['#f2ede4', '#d93829', '#5e8fa8', '#d4a353', '#7e8794'];
     this.pieces = Array.from({ length: 84 }, () => ({
       x: Math.random() * w,
       y: -Math.random() * h * 0.5,
@@ -1090,12 +1091,14 @@ export class BattleViewController {
 
     document.getElementById('btn-battle-speed').addEventListener('click', (e) => {
       this.speed = this.speed === 1 ? 2 : 1;
-      e.currentTarget.textContent = `⚡ ${this.speed}× скорость`;
+      e.currentTarget.innerHTML = `${iconSvg('bolt')}<span>${this.speed}× скорость</span>`;
     });
 
     document.getElementById('btn-battle-pause').addEventListener('click', (e) => {
       this.paused = !this.paused;
-      e.currentTarget.textContent = this.paused ? '▶ Продолжить' : '⏸ Пауза';
+      e.currentTarget.innerHTML = this.paused
+        ? `${iconSvg('play')}<span>Продолжить</span>`
+        : `${iconSvg('pause')}<span>Пауза</span>`;
     });
 
     document.getElementById('btn-battle-skip').addEventListener('click', () => {
@@ -1162,8 +1165,8 @@ export class BattleViewController {
     this.mySeat = mySeat;
     this.currentBattle = battle;
 
-    document.getElementById('btn-battle-speed').textContent = '⚡ 1× скорость';
-    document.getElementById('btn-battle-pause').textContent = '⏸ Пауза';
+    document.getElementById('btn-battle-speed').innerHTML = `${iconSvg('bolt')}<span>1× скорость</span>`;
+    document.getElementById('btn-battle-pause').innerHTML = `${iconSvg('pause')}<span>Пауза</span>`;
 
     this.fightPhase.classList.add('hidden');
     this.resultPhase.classList.add('hidden');
@@ -1207,7 +1210,8 @@ export class BattleViewController {
         img.decoding = 'async';
         attachImgFallback(img, ch);
         const cap = document.createElement('span');
-        cap.textContent = `${cat.icon} ${ch?.nameRu?.split(' ')[0] || '—'}`;
+        cap.innerHTML = `${iconSvg(cat.icon, 'ico-xs')}<span></span>`;
+        cap.querySelector('span').textContent = ch?.nameRu?.split(' ')[0] || '—';
         tile.append(img, cap);
         mosaic.appendChild(tile);
       }
@@ -1258,19 +1262,19 @@ export class BattleViewController {
       if (streak >= 2) {
         const b = document.createElement('span');
         b.className = 'hp-badge streak';
-        b.textContent = `🔥 ×${streak}`;
+        b.innerHTML = `${iconSvg('fire', 'ico-xs')}<span>×${streak}</span>`;
         el.appendChild(b);
       }
       if (comeback) {
         const b = document.createElement('span');
         b.className = 'hp-badge comeback';
-        b.textContent = '⚠ ПРЕДЕЛ';
+        b.innerHTML = `${iconSvg('alert', 'ico-xs')}<span>ПРЕДЕЛ</span>`;
         el.appendChild(b);
       }
       if (hasShield) {
         const b = document.createElement('span');
         b.className = 'hp-badge shield';
-        b.textContent = '🛡';
+        b.innerHTML = iconSvg('shield', 'ico-xs');
         el.appendChild(b);
       }
     };
@@ -1363,7 +1367,8 @@ export class BattleViewController {
 
       document.getElementById('fight-round-badge').textContent =
         rd.category === 'overtime' ? 'ФИНАЛ • ОВЕРТАЙМ' : `РАУНД ${rd.roundNum} / 6`;
-      document.getElementById('fight-cat-badge').textContent = `${rd.categoryIcon} ${rd.categoryLabel.toUpperCase()}`;
+      document.getElementById('fight-cat-badge').innerHTML =
+        `${iconSvg(rd.categoryIcon, 'ico-sm')}<span>${rd.categoryLabel.toUpperCase()}</span>`;
 
       this.animator.setChars(rd.p1Char, rd.p2Char);
 
@@ -1473,8 +1478,10 @@ export class BattleViewController {
     const winnerObj = battle.winner === 1 ? battle.p1 : battle.p2;
     const isMyWin = battle.winner === this.mySeat;
 
-    document.getElementById('result-crown').textContent = isMyWin ? '👑' : '💀';
-    document.getElementById('result-kicker').textContent = isMyWin ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ';
+    const crownEl = document.getElementById('result-crown');
+    crownEl.innerHTML = iconSvg(isMyWin ? 'crown' : 'skull');
+    crownEl.classList.toggle('lost', !isMyWin);
+    document.getElementById('result-kicker').textContent = isMyWin ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ';
     document.getElementById('result-winner-name').textContent = winnerObj.name;
 
     const reasons = {
@@ -1541,7 +1548,7 @@ export class BattleViewController {
 
       const center = document.createElement('div');
       center.className = 'bd-center';
-      center.innerHTML = `<span style="color:${cat.color}">${cat.icon}</span> ${cat.label}`;
+      center.innerHTML = `<span style="color:${cat.color};display:inline-flex">${iconSvg(cat.icon, 'ico-xs')}</span><span>${cat.label}</span>`;
 
       const right = document.createElement('div');
       right.className = `bd-cell right ${v2 > v1 ? 'win' : ''}`;

@@ -2,6 +2,7 @@ import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '../shared
 import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
+import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
 import { NetworkClient } from './network.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
 
@@ -61,14 +62,14 @@ const bgParticles = (() => {
   resize();
   window.addEventListener('resize', resize);
 
-  dots = Array.from({ length: 34 }, () => ({
+  dots = Array.from({ length: 28 }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: 1.2 + Math.random() * 2.5,
-    vx: -0.22 + Math.random() * 0.44,
-    vy: -0.42 - Math.random() * 0.58,
-    alpha: 0.22 + Math.random() * 0.45,
-    color: ['#00e5ff', '#ff2e88', '#ffbe0b', '#fbcfe8'][Math.floor(Math.random() * 4)]
+    r: 1.0 + Math.random() * 2.0,
+    vx: -0.18 + Math.random() * 0.36,
+    vy: -0.32 - Math.random() * 0.44,
+    alpha: 0.14 + Math.random() * 0.24,
+    color: ['#f2ede4', '#d93829', '#d4a353', '#5e8fa8'][Math.floor(Math.random() * 4)]
   }));
 
   const loop = (now) => {
@@ -142,9 +143,10 @@ function spawnEmojiBurst(evt) {
   const layer = document.getElementById('emoji-burst-layer');
   const el = document.createElement('div');
   el.className = 'floating-emoji';
-  const left = evt.seat === 1 ? 12 + Math.random() * 20 : 68 + Math.random() * 20;
+  const left = evt.seat === 1 ? 12 + Math.random() * 18 : 68 + Math.random() * 18;
   el.style.left = `${left}%`;
-  el.textContent = evt.emoji;
+  const meta = REACTION_META[evt.emoji] || REACTION_META.fire;
+  el.innerHTML = iconSvg(meta.icon);
   layer.appendChild(el);
   setTimeout(() => el.remove(), 1900);
 }
@@ -242,8 +244,8 @@ function showSpotlight(char, promptText) {
 
   const badge = document.getElementById('spotlight-anime');
   badge.textContent = char.animeRu;
-  badge.style.borderColor = char.animeAccent || '#9b5de5';
-  badge.style.background = `${char.animeAccent || '#9b5de5'}33`;
+  badge.style.borderColor = char.animeAccent || '#d4a353';
+  badge.style.background = `${char.animeAccent || '#d4a353'}24`;
 
   document.getElementById('spotlight-name').textContent = char.nameRu;
   document.getElementById('spotlight-en').textContent = char.nameEn;
@@ -279,10 +281,11 @@ function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
       const img = document.createElement('img');
       img.src = charImgSrc(ch);
       img.alt = ch.nameRu;
+      img.decoding = 'async';
       attachImgFallback(img, ch);
       thumb.appendChild(img);
     } else {
-      thumb.textContent = cat.icon;
+      thumb.innerHTML = iconSvg(cat.icon);
       thumb.style.color = cat.color;
     }
 
@@ -292,7 +295,11 @@ function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
     const catRow = document.createElement('div');
     catRow.className = 'slot-cat';
     catRow.style.color = cat.color;
-    catRow.textContent = ch ? `${cat.icon} ${cat.label}` : cat.label;
+    if (ch) {
+      catRow.innerHTML = `${iconSvg(cat.icon, 'ico-xs')}<span>${cat.label}</span>`;
+    } else {
+      catRow.textContent = cat.label;
+    }
     meta.appendChild(catRow);
 
     if (ch) {
@@ -306,12 +313,12 @@ function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
     } else if (isInteractive) {
       const tag = document.createElement('div');
       tag.className = 'slot-action-tag';
-      tag.textContent = '← Взять сюда';
+      tag.innerHTML = `${iconSvg('arrowLeft', 'ico-xs')}<span>Поставить сюда</span>`;
       meta.appendChild(tag);
     } else {
       const empty = document.createElement('div');
       empty.className = 'slot-anime-mini';
-      empty.textContent = 'Пусто';
+      empty.textContent = 'Свободно';
       meta.appendChild(empty);
     }
 
@@ -332,15 +339,17 @@ function showRoundReveal(roundNum, p1Who, p1Char, p1Cat, p2Who, p2Char, p2Cat, p
   attachImgFallback(i1, p1Char);
   attachImgFallback(i2, p2Char);
 
+  const cat1 = CATEGORY_MAP[p1Cat];
+  const cat2 = CATEGORY_MAP[p2Cat];
   document.getElementById('reveal-p1-who').textContent = p1Who;
   document.getElementById('reveal-p1-char').textContent = p1Char?.nameRu || '—';
-  document.getElementById('reveal-p1-cat').textContent =
-    `${CATEGORY_MAP[p1Cat]?.icon || ''} ${CATEGORY_MAP[p1Cat]?.label || p1Cat}${p1Auto ? ' (авто)' : ''}`;
+  document.getElementById('reveal-p1-cat').innerHTML =
+    `${cat1 ? iconSvg(cat1.icon, 'ico-xs') : ''}<span>${cat1?.label || p1Cat}${p1Auto ? ' (авто)' : ''}</span>`;
 
   document.getElementById('reveal-p2-who').textContent = p2Who;
   document.getElementById('reveal-p2-char').textContent = p2Char?.nameRu || '—';
-  document.getElementById('reveal-p2-cat').textContent =
-    `${CATEGORY_MAP[p2Cat]?.icon || ''} ${CATEGORY_MAP[p2Cat]?.label || p2Cat}${p2Auto ? ' (авто)' : ''}`;
+  document.getElementById('reveal-p2-cat').innerHTML =
+    `${cat2 ? iconSvg(cat2.icon, 'ico-xs') : ''}<span>${cat2?.label || p2Cat}${p2Auto ? ' (авто)' : ''}</span>`;
 }
 
 function hideRoundReveal() {
@@ -431,7 +440,7 @@ async function nextBotRound() {
 
   document.getElementById('draft-round-num').textContent = String(g.round);
   document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
-  document.getElementById('roulette-status-badge').textContent = '⚡ БЫСТРАЯ РУЛЕТКА';
+  document.getElementById('roulette-status-badge').textContent = 'РУЛЕТКА';
   document.getElementById('draft-p1-state').className = 'board-state';
   document.getElementById('draft-p1-state').textContent = 'Крутится...';
   document.getElementById('draft-p2-state').className = 'board-state';
@@ -449,11 +458,11 @@ async function nextBotRound() {
   g.deadlineAt = Date.now() + g.roundSeconds * 1000;
 
   document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
-  document.getElementById('roulette-status-badge').textContent = '✨ ВЫПАЛ ПЕРСОНАЖ';
-  document.getElementById('draft-p1-state').textContent = 'Выбирай категорию!';
+  document.getElementById('roulette-status-badge').textContent = 'ВЫПАЛ ПЕРСОНАЖ';
+  document.getElementById('draft-p1-state').textContent = 'Выбирай категорию';
   document.getElementById('draft-p2-state').textContent = 'Думает...';
 
-  showSpotlight(c1, '👇 Выбери свободную категорию ниже! Статы раскроются в бою!');
+  showSpotlight(c1, 'Выберите свободную категорию ниже. Статы откроются в бою.');
   renderSlotsGrid('p1-slots-grid', g.p1Slots, true, (catKey) => botHandlePlayerPick(catKey, false));
 
   // Schedule bot decision realistically during the 20s window
@@ -466,7 +475,7 @@ async function nextBotRound() {
     g.p2Picked = true;
     g.p2Cat = pick;
     document.getElementById('draft-p2-state').className = 'board-state done';
-    document.getElementById('draft-p2-state').textContent = 'Выбрал! ✓';
+    document.getElementById('draft-p2-state').textContent = 'Выбрал';
     if (g.p1Picked) finishBotRound();
   }, botDelay);
 
@@ -480,16 +489,16 @@ async function nextBotRound() {
     if (rem <= 0) {
       if (!g.p1Picked) {
         const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p1Slots[k]);
-        const rnd = open[Math.floor(Math.random() * open.length)];
-        showToast(`Время вышло! Автовыбор: ${CATEGORY_MAP[rnd].label}`, 'gold');
-        botHandlePlayerPick(rnd, true);
+        const firstOpen = open[0];
+        showToast(`Время вышло. Автовыбор: ${CATEGORY_MAP[firstOpen].label}`, 'gold');
+        botHandlePlayerPick(firstOpen, true);
       }
       if (!g.p2Picked) {
         const open = CATEGORIES.map((c) => c.key).filter((k) => !g.p2Slots[k]);
-        const pick = pickBotSlot(g.p2Current, open, state.botDifficulty);
-        g.p2Slots[pick] = g.p2Current;
+        const firstOpen = open[0];
+        g.p2Slots[firstOpen] = g.p2Current;
         g.p2Picked = true;
-        g.p2Cat = pick;
+        g.p2Cat = firstOpen;
       }
       finishBotRound();
       return false;
@@ -508,7 +517,7 @@ function botHandlePlayerPick(catKey, isAuto) {
   sound.pickLock();
 
   document.getElementById('draft-p1-state').className = 'board-state done';
-  document.getElementById('draft-p1-state').textContent = `Взял: ${CATEGORY_MAP[catKey].label}${isAuto ? ' (авто)' : ''} ✓`;
+  document.getElementById('draft-p1-state').textContent = `Взял: ${CATEGORY_MAP[catKey].label}${isAuto ? ' (авто)' : ''}`;
   renderSlotsGrid('p1-slots-grid', g.p1Slots, false, null);
 
   if (isAuto) return;
@@ -568,14 +577,14 @@ function updateInviteUrl(code) {
   const hint = document.getElementById('lan-hint');
   if (net.isP2P()) {
     hint.classList.remove('hidden');
-    hint.innerHTML = `🌐 Прямое онлайн-соединение <b>P2P (WebRTC)</b> — работает прямо на GitHub Pages! Не закрывай вкладку, пока играешь с другом.`;
+    hint.innerHTML = `Прямое соединение <b>P2P (WebRTC)</b> — работает прямо на GitHub Pages. Не закрывайте вкладку во время игры.`;
   } else if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     if (state.lanUrls?.length) {
       hint.classList.remove('hidden');
-      hint.innerHTML = `💡 Для друга в той же Wi-Fi сети: <code>${state.lanUrls[0]}/?room=${code}</code>`;
+      hint.innerHTML = `Для друга в одной Wi-Fi сети: <code>${state.lanUrls[0]}/?room=${code}</code>`;
     } else {
       hint.classList.remove('hidden');
-      hint.innerHTML = `💡 Можно открыть эту же ссылку во второй вкладке для теста 1 на 1!`;
+      hint.innerHTML = `Можно открыть эту же ссылку во второй вкладке для теста 1 на 1.`;
     }
   } else {
     hint.classList.add('hidden');
@@ -611,15 +620,15 @@ function handleOnlineState(room) {
     const p2Avatar = document.querySelector('#lobby-p2-slot .seat-avatar');
     if (p2) {
       document.getElementById('lobby-p2-name').textContent = p2.name;
-      document.getElementById('lobby-p2-status').textContent = p2.connected ? 'В сети ●' : 'Отключился';
+      document.getElementById('lobby-p2-status').textContent = p2.connected ? 'В сети' : 'Отключился';
       document.getElementById('lobby-p2-status').className = `seat-status ${p2.connected ? 'online' : ''}`;
-      p2Avatar.textContent = '🔥';
+      p2Avatar.innerHTML = iconSvg('user');
       p2Avatar.classList.remove('waiting');
     } else {
-      document.getElementById('lobby-p2-name').textContent = 'Ждём друга...';
+      document.getElementById('lobby-p2-name').textContent = 'Ждём соперника...';
       document.getElementById('lobby-p2-status').textContent = 'Передайте ссылку';
       document.getElementById('lobby-p2-status').className = 'seat-status';
-      p2Avatar.textContent = '?';
+      p2Avatar.innerHTML = iconSvg('help');
       p2Avatar.classList.add('waiting');
     }
 
@@ -640,7 +649,7 @@ function handleOnlineState(room) {
       startBtn.textContent = 'ЖДЁМ СТАРТА ОТ ХОСТА...';
     } else {
       startBtn.disabled = false;
-      startBtn.textContent = 'НАЧАТЬ БОЙ 1 НА 1! ⚔️';
+      startBtn.innerHTML = `<span>НАЧАТЬ БОЙ 1 НА 1</span>${iconSvg('swords', 'btn-arrow')}`;
     }
     return;
   }
@@ -664,15 +673,15 @@ function handleOnlineState(room) {
 
     if (me?.pickedCurrent) {
       p1State.className = 'board-state done';
-      p1State.textContent = `Взял: ${CATEGORY_MAP[me.pickedCategory]?.label || ''} ✓`;
+      p1State.textContent = `Взял: ${CATEGORY_MAP[me.pickedCategory]?.label || ''}`;
     } else {
       p1State.className = 'board-state';
-      p1State.textContent = canPick ? 'Выбирай категорию!' : 'Крутится...';
+      p1State.textContent = canPick ? 'Выбирай категорию' : 'Крутится...';
     }
 
     if (opp?.pickedCurrent) {
       p2State.className = 'board-state done';
-      p2State.textContent = 'Выбрал! ✓';
+      p2State.textContent = 'Выбрал';
     } else {
       p2State.className = 'board-state';
       p2State.textContent = opp?.connected === false ? 'Переподключение...' : (canPick ? 'Думает...' : 'Крутит рулетку...');
@@ -695,7 +704,7 @@ function handleOnlineState(room) {
         stopDraftTimer();
 
         document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
-        document.getElementById('roulette-status-badge').textContent = '⚡ БЫСТРАЯ РУЛЕТКА';
+        document.getElementById('roulette-status-badge').textContent = 'РУЛЕТКА';
         const dur = Math.max(800, room.spinEndsAt - serverNow());
         updateTimerVisual(room.roundSeconds, room.roundSeconds, 'КРУТИМ РУЛЕТКУ...');
 
@@ -707,8 +716,8 @@ function handleOnlineState(room) {
           if (!liveRoom || liveRoom.round !== room.round || liveRoom.phase !== 'drafting') return;
           const liveMe = liveRoom.players.find((p) => p?.isYou);
           document.getElementById('roulette-status-badge').className = 'roulette-status-badge landed';
-          document.getElementById('roulette-status-badge').textContent = '✨ ВЫПАЛ ПЕРСОНАЖ';
-          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор зафиксирован — ждём соперника!' : '👇 Выбери свободную категорию ниже!');
+          document.getElementById('roulette-status-badge').textContent = 'ВЫПАЛ ПЕРСОНАЖ';
+          showSpotlight(me.currentChar, liveMe?.pickedCurrent ? 'Выбор зафиксирован — ждём соперника.' : 'Выберите свободную категорию ниже.');
           renderSlotsGrid('p1-slots-grid', liveMe?.slots || createEmptySlots(), !liveMe?.pickedCurrent, (catKey) => {
             sound.pickLock();
             net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
@@ -729,7 +738,7 @@ function handleOnlineState(room) {
           return true;
         });
       } else if (serverNow() >= room.spinEndsAt && me?.currentChar) {
-        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор зафиксирован — ждём соперника!' : '👇 Выбери свободную категорию ниже!');
+        showSpotlight(me.currentChar, me.pickedCurrent ? 'Выбор зафиксирован — ждём соперника.' : 'Выберите свободную категорию ниже.');
       }
     } else if (room.phase === 'round_reveal') {
       stopDraftTimer();
@@ -765,10 +774,10 @@ function handleOnlineState(room) {
     const votes = room.rematchVotes || [false, false];
     const count = (votes[0] ? 1 : 0) + (votes[1] ? 1 : 0);
     if (votes[mySeat - 1]) {
-      rematchBtn.textContent = `⏳ ЖДЁМ ДРУГА (${count}/2)`;
+      rematchBtn.innerHTML = `${iconSvg('clock')}<span>ЖДЁМ СОПЕРНИКА (${count}/2)</span>`;
       rematchBtn.disabled = true;
     } else {
-      rematchBtn.textContent = count > 0 ? `🔄 ПРИНЯТЬ РЕВАНШ (${count}/2)` : '🔄 РЕВАНШ';
+      rematchBtn.innerHTML = `${iconSvg('refresh')}<span>${count > 0 ? `ПРИНЯТЬ РЕВАНШ (${count}/2)` : 'РЕВАНШ'}</span>`;
       rematchBtn.disabled = false;
     }
   }
@@ -841,7 +850,7 @@ function goHome() {
   state.onlineBattleKey = '';
 
   const rematchBtn = document.getElementById('btn-rematch');
-  rematchBtn.textContent = '🔄 РЕВАНШ';
+  rematchBtn.innerHTML = `${iconSvg('refresh')}<span>РЕВАНШ</span>`;
   rematchBtn.disabled = false;
 
   if (window.location.search.includes('room=')) {
@@ -877,11 +886,16 @@ async function loadBootstrapData() {
 
 // ==================== BOOT ====================
 async function init() {
+  hydrateIcons();
   startBgParticles();
 
   const savedName = localStorage.getItem('animeBattleName') || '';
   document.getElementById('player-name-input').value = savedName;
-  document.getElementById('mute-icon').textContent = sound.muted ? '🔇' : '🔊';
+  const setMuteIcon = () => {
+    const el = document.getElementById('mute-icon');
+    if (el) el.innerHTML = sound.muted ? ICON_PATHS.volumeOff : ICON_PATHS.volumeOn;
+  };
+  setMuteIcon();
 
   const data = await loadBootstrapData();
   state.animeList = data.anime;
@@ -891,7 +905,7 @@ async function init() {
   net.configure(data.mode, { anime: data.anime, characters: data.characters });
 
   document.getElementById('hero-meta-text').textContent =
-    `${data.anime.length} аниме • ${data.characters.length} героев • 1 на 1 • 20 сек/тайм`;
+    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 1 НА 1 / 20 СЕК`;
 
   buildAnimeFilterModal();
   const catalogModal = initCatalogModal(data.anime, data.characters);
@@ -905,8 +919,13 @@ async function init() {
 
   // Topbar controls
   document.getElementById('btn-mute').addEventListener('click', () => {
-    const muted = sound.toggleMute();
-    document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+    sound.toggleMute();
+    setMuteIcon();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+    }
   });
   document.getElementById('btn-brand-home').addEventListener('click', () => goHome());
   document.getElementById('btn-open-catalog').addEventListener('click', () => {
@@ -1012,7 +1031,7 @@ async function init() {
     const link = document.getElementById('invite-link-input').value;
     try {
       await navigator.clipboard.writeText(link);
-      showToast('Ссылка скопирована! Отправь её другу 🔗', 'gold');
+      showToast('Ссылка скопирована', 'gold');
     } catch {
       document.getElementById('invite-link-input').select();
       document.execCommand('copy');

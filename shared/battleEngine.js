@@ -1,10 +1,10 @@
 export const CATEGORIES = [
-  { key: 'str', label: 'Сила', short: 'СИЛ', icon: '💪', color: '#ff4d6d', desc: 'Разрушительная мощь ударов' },
-  { key: 'spd', label: 'Скорость', short: 'СКР', icon: '⚡', color: '#00e5ff', desc: 'Инициатива и темп атак' },
-  { key: 'agi', label: 'Ловкость', short: 'ЛОВ', icon: '🌪️', color: '#34d399', desc: 'Уклонение, реакция и точность' },
-  { key: 'abl', label: 'Способность', short: 'СПС', icon: '✨', color: '#c084fc', desc: 'Козырная техника и эффект' },
-  { key: 'iq',  label: 'IQ', short: 'IQ', icon: '🧠', color: '#fbbf24', desc: 'Стратегия, расчёт и криты' },
-  { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: '🛡️', color: '#fb923c', desc: 'Запас HP и стойкость в бою' }
+  { key: 'str', label: 'Сила', short: 'СИЛ', icon: 'str', color: '#d9483b', desc: 'Разрушительная мощь ударов' },
+  { key: 'spd', label: 'Скорость', short: 'СКР', icon: 'spd', color: '#6b9bb8', desc: 'Инициатива и темп атак' },
+  { key: 'agi', label: 'Ловкость', short: 'ЛОВ', icon: 'agi', color: '#5fa084', desc: 'Уклонение, реакция и точность' },
+  { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#d4a353', desc: 'Козырная техника и эффект' },
+  { key: 'iq',  label: 'IQ', short: 'IQ', icon: 'iq', color: '#c4b89b', desc: 'Стратегия, расчёт и криты' },
+  { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: 'sta', color: '#c47b47', desc: 'Запас HP и стойкость в бою' }
 ];
 
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c]));
@@ -27,13 +27,13 @@ export const ABILITY_TYPE_LABELS = {
 };
 
 export function getTier(score) {
-  if (score >= 96) return { grade: 'SSS', color: '#ffbe0b', bg: 'rgba(255,190,11,0.18)' };
-  if (score >= 90) return { grade: 'SS', color: '#ff4d94', bg: 'rgba(255,77,148,0.18)' };
-  if (score >= 82) return { grade: 'S', color: '#c084fc', bg: 'rgba(192,132,252,0.18)' };
-  if (score >= 72) return { grade: 'A', color: '#00e5ff', bg: 'rgba(0,229,255,0.16)' };
-  if (score >= 58) return { grade: 'B', color: '#34d399', bg: 'rgba(52,211,153,0.16)' };
-  if (score >= 42) return { grade: 'C', color: '#94a3b8', bg: 'rgba(148,163,184,0.16)' };
-  return { grade: 'D', color: '#64748b', bg: 'rgba(100,116,139,0.16)' };
+  if (score >= 96) return { grade: 'SSS', color: '#e2b154', bg: 'rgba(226,177,84,0.16)' };
+  if (score >= 90) return { grade: 'SS', color: '#d9483b', bg: 'rgba(217,72,59,0.16)' };
+  if (score >= 82) return { grade: 'S', color: '#f2ede4', bg: 'rgba(242,237,228,0.12)' };
+  if (score >= 72) return { grade: 'A', color: '#6b9bb8', bg: 'rgba(107,155,184,0.15)' };
+  if (score >= 58) return { grade: 'B', color: '#5fa084', bg: 'rgba(95,160,132,0.15)' };
+  if (score >= 42) return { grade: 'C', color: '#9ca3af', bg: 'rgba(156,163,175,0.12)' };
+  return { grade: 'D', color: '#6b7280', bg: 'rgba(107,114,128,0.12)' };
 }
 
 export function createRng(seed) {
@@ -736,8 +736,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       roundNum: rounds.length + 1,
       category: 'overtime',
       categoryLabel: isKo ? 'Финальный удар' : `Овертайм ${otCount}`,
-      categoryIcon: isKo ? '💥' : '🔥',
-      categoryColor: '#ffbe0b',
+      categoryIcon: isKo ? 'burst' : 'fire',
+      categoryColor: '#d4a353',
       p1Char: p1Slots.abl,
       p2Char: p2Slots.abl,
       p1Stat: Math.round(power1),

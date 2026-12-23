@@ -1,6 +1,6 @@
 import { sound } from './audio.js';
 
-export function makeFallbackAvatar(name = '?', accent = '#9b5de5') {
+export function makeFallbackAvatar(name = '?', accent = '#d4a353') {
   const initials = (name || '?')
     .split(/\s+/)
     .slice(0, 2)
@@ -8,17 +8,17 @@ export function makeFallbackAvatar(name = '?', accent = '#9b5de5') {
     .join('')
     .toUpperCase();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="230" height="300" viewBox="0 0 230 300">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="#0d1229"/></linearGradient></defs>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="#14161c"/></linearGradient></defs>
     <rect width="230" height="300" fill="url(#g)"/>
-    <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="72" font-weight="900">${initials}</text>
+    <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#f2ede4" font-family="Oswald, sans-serif" font-size="72" font-weight="700">${initials}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 export function charImgSrc(char) {
-  if (!char) return makeFallbackAvatar('?', '#475569');
+  if (!char) return makeFallbackAvatar('?', '#4b5563');
   const raw = char.image || char.remoteImage || '';
-  if (!raw) return makeFallbackAvatar(char.nameRu, char.animeAccent || '#9b5de5');
+  if (!raw) return makeFallbackAvatar(char.nameRu, char.animeAccent || '#d4a353');
   // Convert leading-slash local paths to relative so GitHub Pages subpaths (/RepoName/) resolve cleanly
   if (raw.startsWith('/images/')) return `.${raw}`;
   return raw;
@@ -29,11 +29,11 @@ export function attachImgFallback(img, char) {
     if (char?.remoteImage && img.src !== char.remoteImage) {
       img.src = char.remoteImage;
       img.onerror = () => {
-        img.src = makeFallbackAvatar(char?.nameRu || '?', char?.animeAccent || '#9b5de5');
+        img.src = makeFallbackAvatar(char?.nameRu || '?', char?.animeAccent || '#d4a353');
         img.onerror = null;
       };
     } else {
-      img.src = makeFallbackAvatar(char?.nameRu || '?', char?.animeAccent || '#9b5de5');
+      img.src = makeFallbackAvatar(char?.nameRu || '?', char?.animeAccent || '#d4a353');
       img.onerror = null;
     }
   };
@@ -74,7 +74,7 @@ export class RouletteSpinner {
     const cardEls = strip.map((ch) => {
       const card = document.createElement('div');
       card.className = 'roulette-item';
-      card.style.borderColor = `${ch.animeAccent || '#9b5de5'}66`;
+      card.style.borderColor = `${ch.animeAccent || '#d4a353'}55`;
 
       const img = document.createElement('img');
       img.src = charImgSrc(ch);

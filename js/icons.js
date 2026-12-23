@@ -1,0 +1,102 @@
+// Single-style strict geometric SVG icon set (sharp 1.85px stroke, zero emojis)
+
+export const LOGO_MARK_SVG = `
+<svg class="brand-crest" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="20,2 38,20 20,38 2,20" stroke="#e9e4db" stroke-width="1.5" opacity="0.28"/>
+  <polygon points="20,5 30.5,15.5 11.5,31.5 5,20" fill="#5e8fa8"/>
+  <polygon points="20,35 9.5,24.5 28.5,8.5 35,20" fill="#d93829"/>
+  <line x1="6" y1="34" x2="34" y2="6" stroke="#0d0e11" stroke-width="5.2" stroke-linecap="square"/>
+  <line x1="7.5" y1="32.5" x2="32.5" y2="7.5" stroke="#f2ede4" stroke-width="2" stroke-linecap="square"/>
+  <polygon points="20,16.2 23.8,20 20,23.8 16.2,20" fill="#f2ede4"/>
+  <polygon points="20,18.2 21.8,20 20,21.8 18.2,20" fill="#d93829"/>
+</svg>`.trim();
+
+export const ICON_PATHS = {
+  // Navigation & actions
+  arrowRight: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  arrowLeft: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  arrowDown: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  play: '<polygon points="7,5 19,12 7,19" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="2.6"/>',
+  skip: '<polygon points="5,6 13,12 5,18" fill="currentColor" stroke="none"/><path d="M17 6v12" stroke-width="2.2"/>',
+  refresh: '<path d="M19 8A8 8 0 1 0 20 12"/><path d="M19 4v4h-4"/>',
+  copy: '<rect x="9" y="9" width="11" height="11"/><path d="M5 15H4V4h11v1"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+
+  // UI controls
+  book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+  help: '<rect x="3" y="3" width="18" height="18"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 2v.4"/><path d="M12 17h.01" stroke-width="2.4"/>',
+  volumeOn: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/>',
+  volumeOff: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
+  film: '<rect x="3" y="5" width="18" height="14"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  link: '<path d="M10 14l4-4"/><path d="M8.5 16.5L6.8 18.2a3.2 3.2 0 0 1-4.5-4.5L4 12"/><path d="M15.5 7.5l1.7-1.7a3.2 3.2 0 0 1 4.5 4.5L20 12"/>',
+  swords: '<path d="M4 20l5-5M15 9l5-5M14 4h6v6M4 14l6 6M9 9L4 4h5v1"/><path d="M20 20l-6-6"/>',
+  clash: '<path d="M4 20L18 6M14 6h4v4"/><path d="M20 20L6 6M6 10V6h4"/>',
+  user: '<rect x="8.5" y="4" width="7" height="7"/><path d="M4.5 20v-2.5L7.5 14h9l3 3.5V20"/>',
+
+  // Categories (6 core stats)
+  str: '<path d="M5 19l8-8"/><path d="M11 5l8 8-3 3-8-8z"/><path d="M4 16l4 4"/>',
+  spd: '<polygon points="13,2 4,13 11,13 10,22 20,10 13,10"/>',
+  agi: '<path d="M3 8h11l3-3M3 12h15l2 2M3 16h9l3 3"/>',
+  abl: '<polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>',
+  iq: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><path d="M12 7v10M8 9.5l4 2.5 4-2.5M8 14.5l4-2.5 4 2.5"/>',
+  sta: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/><path d="M12 7.5v9"/>',
+
+  // Reactions & battle badges
+  fire: '<path d="M12 2l3 5.5 3.5 1.5c1 4-1.5 11-6.5 13-5-2-7.5-9-6.5-13L9 7.5z"/><path d="M12 13l1.8 3.2c-.3 1.2-1 2.2-1.8 2.8-.8-.6-1.5-1.6-1.8-2.8z"/>',
+  shock: '<polygon points="12,2.5 21.5,12 12,21.5 2.5,12"/><path d="M12 7.5v5.5M12 16v.2" stroke-width="2.4"/>',
+  skull: '<path d="M6 17V9l3-4h6l3 4v8h-2.5v3h-7v-3z"/><rect x="8.5" y="10.5" width="2.4" height="2.4" fill="currentColor" stroke="none"/><rect x="13.1" y="10.5" width="2.4" height="2.4" fill="currentColor" stroke="none"/><path d="M10.5 17v3M13.5 17v3"/>',
+  crown: '<path d="M3 17L5 7l4.5 4L12 5l2.5 6L19 7l2 10z"/><path d="M3 20h18"/>',
+  bolt: '<polygon points="13,2 4,13 11,13 10,22 20,10 13,10"/>',
+  shield: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/>',
+  heal: '<path d="M12 5v14M5 12h14" stroke-width="2.4"/>',
+  alert: '<polygon points="12,3 22,20 2,20"/><path d="M12 9.5v4.5M12 17v.2" stroke-width="2.3"/>',
+  burst: '<polygon points="12,2 14.5,8.5 21,6.5 16.5,12 21,17.5 14.5,15.5 12,22 9.5,15.5 3,17.5 7.5,12 3,6.5 9.5,8.5"/>',
+  gg: '<text x="12" y="15.5" text-anchor="middle" font-family="Oswald, sans-serif" font-size="11.5" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.06em">GG</text>'
+};
+
+export function iconSvg(name, cls = '') {
+  const body = ICON_PATHS[name] || ICON_PATHS.abl;
+  const classAttr = cls ? ` class="ui-icon ${cls}"` : ' class="ui-icon"';
+  return `<svg${classAttr} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${body}</svg>`;
+}
+
+export function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach((el) => {
+    const name = el.getAttribute('data-icon');
+    el.innerHTML = ICON_PATHS[name] || ICON_PATHS.abl;
+    el.setAttribute('viewBox', '0 0 24 24');
+    el.setAttribute('fill', 'none');
+    el.setAttribute('stroke', 'currentColor');
+    el.setAttribute('stroke-width', '1.85');
+    el.setAttribute('stroke-linecap', 'square');
+    el.setAttribute('stroke-linejoin', 'miter');
+    el.setAttribute('aria-hidden', 'true');
+    el.classList.add('ui-icon');
+  });
+  root.querySelectorAll('[data-logo-mark]').forEach((el) => {
+    el.innerHTML = LOGO_MARK_SVG;
+  });
+}
+
+export const CATEGORY_ICON_NAME = {
+  str: 'str',
+  spd: 'spd',
+  agi: 'agi',
+  abl: 'abl',
+  iq: 'iq',
+  sta: 'sta'
+};
+
+export const REACTION_META = {
+  fire: { icon: 'fire', label: 'ОГОНЬ' },
+  shock: { icon: 'shock', label: 'ШОК' },
+  skull: { icon: 'skull', label: 'ФИНИШ' },
+  mind: { icon: 'iq', label: 'РАСЧЁТ' },
+  crown: { icon: 'crown', label: 'КОРОЛЬ' },
+  bolt: { icon: 'bolt', label: 'МОЛНИЯ' },
+  gg: { icon: 'gg', label: 'GG' }
+};
