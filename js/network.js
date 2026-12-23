@@ -275,24 +275,36 @@ export class NetworkClient {
 
   p2pBuildPublicState(room, viewerPlayerId) {
     const viewerIdx = room.players.findIndex((p) => p && p.id === viewerPlayerId);
-    const revealCurrent = room.phase === 'round_reveal' || room.phase === 'battle' || room.phase === 'finished';
+    const fullReveal = room.phase === 'battle' || room.phase === 'finished';
     const playersView = room.players.map((p, idx) => {
       if (!p) return null;
       const isMe = idx === viewerIdx;
+      const showDetails = isMe || fullReveal;
+      const hiddenCount = showDetails ? 0 : Object.values(p.slots || {}).filter(Boolean).length;
       return {
         seat: idx + 1,
         name: p.name,
         connected: p.connected,
         ready: p.ready,
         pickedCurrent: Boolean(p.pickedCurrent),
-        pickedCategory: (isMe || revealCurrent) ? p.pickedCategory : null,
+        pickedCategory: showDetails ? p.pickedCategory : null,
         autoPicked: Boolean(p.autoPicked),
-        slots: p.slots,
-        currentChar: (isMe || revealCurrent) ? p.currentChar : null,
+        slots: showDetails ? p.slots : createEmptySlots(),
+        hiddenCount,
+        fogged: !showDetails,
+        currentChar: showDetails ? p.currentChar : null,
         isYou: isMe,
         isHost: idx === 0
       };
     });
+
+    const historyView = fullReveal
+      ? room.roundHistory
+      : (room.roundHistory || []).map((h) => ({
+          round: h.round,
+          p1: viewerIdx === 0 ? h.p1 : { hidden: true, autoPicked: Boolean(h.p1?.autoPicked) },
+          p2: viewerIdx === 1 ? h.p2 : { hidden: true, autoPicked: Boolean(h.p2?.autoPicked) }
+        }));
 
     return {
       code: room.code,
@@ -309,7 +321,7 @@ export class NetworkClient {
       battle: room.battle,
       lastEmoji: room.lastEmoji,
       rematchVotes: room.rematchVotes,
-      roundHistory: room.roundHistory
+      roundHistory: historyView
     };
   }
 

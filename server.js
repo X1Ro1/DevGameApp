@@ -172,27 +172,44 @@ function rollDistinctPair(room) {
   return [c1, c2];
 }
 
+function redactSlotsForFog(slots) {
+  const count = Object.values(slots || {}).filter(Boolean).length;
+  return { slots: createEmptySlots(), hiddenCount: count };
+}
+
 function buildPublicRoomState(room, viewerPlayerId = null) {
   const now = Date.now();
   const viewerIdx = room.players.findIndex((p) => p && p.id === viewerPlayerId);
+  const fullReveal = room.phase === 'battle' || room.phase === 'finished';
   const playersView = room.players.map((p, idx) => {
     if (!p) return null;
     const isMe = idx === viewerIdx;
-    const revealCurrent = room.phase === 'round_reveal' || room.phase === 'battle' || room.phase === 'finished';
+    const showDetails = isMe || fullReveal;
+    const fog = showDetails ? { slots: p.slots, hiddenCount: 0 } : redactSlotsForFog(p.slots);
     return {
       seat: idx + 1,
       name: p.name,
       connected: p.connected,
       ready: p.ready,
       pickedCurrent: Boolean(p.pickedCurrent),
-      pickedCategory: (isMe || revealCurrent) ? p.pickedCategory : null,
+      pickedCategory: showDetails ? p.pickedCategory : null,
       autoPicked: Boolean(p.autoPicked),
-      slots: p.slots,
-      currentChar: (isMe || revealCurrent) ? p.currentChar : null,
+      slots: fog.slots,
+      hiddenCount: fog.hiddenCount,
+      fogged: !showDetails,
+      currentChar: showDetails ? p.currentChar : null,
       isYou: isMe,
       isHost: idx === 0
     };
   });
+
+  const historyView = fullReveal
+    ? room.roundHistory
+    : (room.roundHistory || []).map((h) => ({
+        round: h.round,
+        p1: viewerIdx === 0 ? h.p1 : { hidden: true, autoPicked: Boolean(h.p1?.autoPicked) },
+        p2: viewerIdx === 1 ? h.p2 : { hidden: true, autoPicked: Boolean(h.p2?.autoPicked) }
+      }));
 
   return {
     code: room.code,
@@ -209,7 +226,7 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
     battle: room.battle,
     lastEmoji: room.lastEmoji,
     rematchVotes: room.rematchVotes,
-    roundHistory: room.roundHistory
+    roundHistory: historyView
   };
 }
 

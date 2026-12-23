@@ -36,6 +36,8 @@ export const ICON_PATHS = {
   swords: '<path d="M4 20l5-5M15 9l5-5M14 4h6v6M4 14l6 6M9 9L4 4h5v1"/><path d="M20 20l-6-6"/>',
   clash: '<path d="M4 20L18 6M14 6h4v4"/><path d="M20 20L6 6M6 10V6h4"/>',
   user: '<rect x="8.5" y="4" width="7" height="7"/><path d="M4.5 20v-2.5L7.5 14h9l3 3.5V20"/>',
+  users: '<rect x="5.5" y="5" width="5.5" height="5.5"/><path d="M2.5 19v-2L5 14h6l2.5 3v2"/><rect x="14" y="6" width="4.5" height="4.5"/><path d="M14.5 14h4l3 3v2"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5.2 0 9.4 4.2 10 6-.3.9-1.1 2.2-2.4 3.4M6.6 8.3C4.5 9.8 3.2 11.4 2 12c.6 1.8 4.8 6 10 6 1.2 0 2.4-.2 3.5-.6"/>',
 
   // Categories (6 core stats)
   str: '<path d="M5 19l8-8"/><path d="M11 5l8 8-3 3-8-8z"/><path d="M4 16l4 4"/>',

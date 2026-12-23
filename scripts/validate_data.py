@@ -8,7 +8,7 @@ PUBLIC = ROOT
 
 anime = json.loads((DATA / "anime.json").read_text(encoding="utf-8"))
 anime_ids = {a["id"] for a in anime}
-assert len(anime) == 30, f"Expected 30 anime, got {len(anime)}"
+assert len(anime) == 31, f"Expected 31 anime, got {len(anime)}"
 
 chars_path = DATA / "characters.json"
 if chars_path.exists():

@@ -55,7 +55,7 @@
         <div class="home-menu-col">
           <div class="hero-kicker">
             <span class="kicker-tag">AB // ARENA</span>
-            <span id="hero-meta-text">30 АНИМЕ / 367 ГЕРОЕВ / 8 РАУНДОВ</span>
+            <span id="hero-meta-text">31 АНИМЕ / 385 ГЕРОЕВ / 8 РАУНДОВ</span>
           </div>
 
           <h1 class="hero-title">
@@ -105,6 +105,21 @@
                 </div>
                 <button id="btn-create-room" class="cta-btn cta-orange">
                   <span>СОЗДАТЬ КОМНАТУ</span>
+                  <svg class="btn-arrow" data-icon="arrowRight"></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-block team-block">
+              <div class="menu-strip team">
+                <span class="strip-idx">03</span>
+                <span class="strip-title">КОМАНДА 2 НА 2</span>
+                <svg data-icon="users"></svg>
+              </div>
+              <div class="menu-controls">
+                <span class="team-desc">Вы и союзник против двух ботов до двух побед</span>
+                <button id="btn-play-2v2" class="cta-btn cta-team">
+                  <span>2 НА 2</span>
                   <svg class="btn-arrow" data-icon="arrowRight"></svg>
                 </button>
               </div>
@@ -476,6 +491,10 @@
       <div id="battle-result-phase" class="battle-result-phase hidden">
         <canvas id="confetti-canvas" aria-hidden="true"></canvas>
         <div class="result-card glass-panel">
+          <div id="team-series-banner" class="team-series-banner hidden">
+            <span id="team-series-label">СЕРИЯ 2 НА 2</span>
+            <strong id="team-series-score">0 : 0</strong>
+          </div>
           <div class="result-crown" id="result-crown"><svg data-icon="crown"></svg></div>
           <div class="result-kicker" id="result-kicker">ПОБЕДИТЕЛЬ</div>
           <h2 class="result-winner-name" id="result-winner-name">Игрок 1</h2>
@@ -501,6 +520,9 @@
           <div class="breakdown-table" id="result-breakdown"></div>
 
           <div class="result-actions">
+            <button id="btn-next-duel" class="cta-btn cta-team hidden">
+              <svg data-icon="swords"></svg><span>СЛЕДУЮЩИЙ БОЙ</span>
+            </button>
             <button id="btn-rematch" class="cta-btn cta-yellow">
               <svg data-icon="refresh"></svg><span>РЕВАНШ</span>
             </button>
@@ -522,10 +544,10 @@
         <button class="modal-close" data-close="modal-anime-filter" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="modal-toolbar">
-        <button id="btn-filter-all" class="pill-btn compact-pill">Выбрать все (30)</button>
+        <button id="btn-filter-all" class="pill-btn compact-pill">Выбрать все (31)</button>
         <button id="btn-filter-shonen" class="pill-btn compact-pill">Только экшен</button>
         <button id="btn-filter-clear" class="pill-btn compact-pill">Сбросить</button>
-        <span class="modal-meta" id="filter-selected-meta">Выбрано: 30</span>
+        <span class="modal-meta" id="filter-selected-meta">Выбрано: 31</span>
       </div>
       <div class="anime-filter-grid" id="anime-filter-grid"></div>
       <div class="modal-footer">
@@ -538,13 +560,13 @@
     <div class="modal-backdrop"></div>
     <div class="modal-box modal-wide glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="book"></svg><span>Каталог персонажей (<span id="catalog-count">367</span>)</span></h3>
+        <h3><svg data-icon="book"></svg><span>Каталог персонажей (<span id="catalog-count">385</span>)</span></h3>
         <button class="modal-close" data-close="modal-catalog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="catalog-toolbar">
-        <input id="catalog-search" type="text" placeholder="Поиск по имени (Годжо, L, Сайтама...)" />
+        <input id="catalog-search" type="text" placeholder="Поиск по имени (Луффи, Годжо, Сайтама...)" />
         <select id="catalog-anime-select">
-          <option value="all">Все аниме (30)</option>
+          <option value="all">Все аниме (31)</option>
         </select>
         <select id="catalog-sort-select">
           <option value="overall">По общему рейтингу</option>
@@ -571,10 +593,10 @@
       </div>
       <div class="rules-content">
         <div class="rule-item"><span>01</span><p><strong>8 таймов по 20 секунд.</strong> Есть категория <b>Удача</b>: у Кинга 100. Высокая удача даёт бонус к криту, увороту, джекпоту и шанс выжить на 1 HP.</p></div>
-        <div class="rule-item"><span>02</span><p><strong>Выбор слота.</strong> Если время выйдет, персонаж автоматически встанет в первую свободную ячейку сверху слева.</p></div>
+        <div class="rule-item"><span>02</span><p><strong>Туман войны и выбор слота.</strong> Во время драфта выбор соперника скрыт, а каталог персонажей закрыт, чтобы нельзя было брать контрпик.</p></div>
         <div class="rule-item"><span>03</span><p><strong>Синергия вселенной.</strong> Два и более героя из одного аниме усиливают статы и здоровье.</p></div>
-        <div class="rule-item"><span>04</span><p><strong>Бой без затяжного финала.</strong> Восемь раундов: скорость, сила, ловкость, IQ, способность, выносливость, удача и воля. Если оба устоят, исход решает один финальный удар.</p></div>
-        <div class="rule-item"><span>05</span><p><strong>Профиль и онлайн.</strong> Никнейм и статистика онлайн-боёв сохраняются прямо в браузере.</p></div>
+        <div class="rule-item"><span>04</span><p><strong>Режимы 1 на 1 и 2 на 2.</strong> Восемь раундов и максимум один финальный удар. В 2 на 2 вы с союзником играете серию против двух ботов до двух побед.</p></div>
+        <div class="rule-item"><span>05</span><p><strong>Профиль и онлайн.</strong> Никнейм и статистика онлайн и 2 на 2 боёв сохраняются прямо в браузере.</p></div>
       </div>
       <div class="modal-footer">
         <button class="cta-btn cta-orange compact" data-close="modal-rules">Понятно</button>
@@ -605,14 +627,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.2.1</span>
+    <span id="version-badge-text">v1.3.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.2.1</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.3.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="version-legend" id="version-legend"></div>

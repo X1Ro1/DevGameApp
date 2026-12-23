@@ -1231,6 +1231,7 @@ export class BattleViewController {
     this.mySeat = 1;
     this.versusTimer = null;
     this.onResult = null;
+    this.teamMeta = null;
 
     document.getElementById('btn-battle-speed').addEventListener('click', (e) => {
       this.speed = this.speed === 1 ? 2 : 1;
@@ -1312,13 +1313,14 @@ export class BattleViewController {
     });
   }
 
-  present(battle, mySeat = 1) {
+  present(battle, mySeat = 1, teamMeta = null) {
     this.destroy();
     this.aborted = false;
     this.skipped = false;
     this.paused = false;
     this.speed = 1;
     this.mySeat = mySeat;
+    this.teamMeta = teamMeta;
     this.currentBattle = battle;
 
     document.getElementById('btn-battle-speed').innerHTML = `${iconSvg('bolt')}<span>1× скорость</span>`;
@@ -1738,7 +1740,28 @@ export class BattleViewController {
       photo: 'Фотофиниш! Выше удача и воля!'
     };
     document.getElementById('result-subtitle').textContent = reasons[battle.finishReason] || 'Зрелищная победа!';
-    this.onResult?.(battle, this.mySeat);
+
+    const teamBanner = document.getElementById('team-series-banner');
+    const nextBtn = document.getElementById('btn-next-duel');
+    const rematchBtn = document.getElementById('btn-rematch');
+    if (this.teamMeta) {
+      const tm = this.teamMeta;
+      if (teamBanner) {
+        teamBanner.classList.remove('hidden');
+        document.getElementById('team-series-label').textContent = tm.hasNext
+          ? `СЕРИЯ 2 НА 2. БОЙ ${tm.duelIndex + 1} ИЗ ${tm.maxDuels}`
+          : (tm.teamWon ? 'ПОБЕДА ВАШЕЙ КОМАНДЫ 2 НА 2' : 'ПОРАЖЕНИЕ КОМАНДЫ 2 НА 2');
+        document.getElementById('team-series-score').textContent = `${tm.t1Wins} : ${tm.t2Wins}`;
+      }
+      if (nextBtn) nextBtn.classList.toggle('hidden', !tm.hasNext);
+      if (rematchBtn) rematchBtn.classList.toggle('hidden', tm.hasNext);
+    } else {
+      if (teamBanner) teamBanner.classList.add('hidden');
+      if (nextBtn) nextBtn.classList.add('hidden');
+      if (rematchBtn) rematchBtn.classList.remove('hidden');
+    }
+
+    this.onResult?.(battle, this.mySeat, this.teamMeta);
 
     document.getElementById('res-p1-name').textContent = battle.p1.name;
     document.getElementById('res-p2-name').textContent = battle.p2.name;

@@ -16,6 +16,8 @@ function defaultProfile() {
     onlineBestStreak: 0,
     botWins: 0,
     botLosses: 0,
+    teamWins: 0,
+    teamLosses: 0,
     bestWinRating: 0,
     recentMatches: [],
     recordedKeys: []
@@ -83,6 +85,7 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
   }
 
   const isOnline = mode === 'online';
+  const isTeam = mode === 'team';
   if (isOnline) {
     if (won) {
       cached.onlineWins += 1;
@@ -92,6 +95,9 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
       cached.onlineLosses += 1;
       cached.onlineStreak = 0;
     }
+  } else if (isTeam) {
+    if (won) cached.teamWins += 1;
+    else cached.teamLosses += 1;
   } else {
     if (won) cached.botWins += 1;
     else cached.botLosses += 1;
@@ -105,7 +111,7 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
   const dd = String(now.getDate()).padStart(2, '0');
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   cached.recentMatches.unshift({
-    mode: isOnline ? 'Онлайн' : 'Бот',
+    mode: isOnline ? 'Онлайн' : isTeam ? '2 на 2' : 'Бот',
     opponent: String(opponent || 'Соперник').slice(0, 20),
     won: Boolean(won),
     score: String(score || ''),

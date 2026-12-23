@@ -13195,5 +13195,665 @@
         "shieldHp": 85
       }
     }
+  },
+  {
+    "id": "monkey_d_luffy",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Монки Д. Луффи",
+    "nameEn": "Monkey D. Luffy",
+    "stats": {
+      "str": 94,
+      "spd": 93,
+      "agi": 92,
+      "abl": 97,
+      "iq": 68,
+      "sta": 96,
+      "lck": 92,
+      "wil": 99
+    },
+    "ability": {
+      "name": "Пятый Гир: Бог Солнца Ника",
+      "type": "buff",
+      "desc": "Искажает законы боя, пружинит удары обратно и встаёт вопреки всему",
+      "tag": "Бафф + Неуязвимость + Сейв",
+      "fx": {
+        "immortalRounds": 1,
+        "buffAtk": 0.14,
+        "counterPct": 0.24,
+        "bonusDmg": 106,
+        "scaleStat": "wil",
+        "deathSave": {
+          "pct": 0.22,
+          "buff": 0.16,
+          "shield": 90
+        },
+        "passiveCat": "wil"
+      }
+    },
+    "image": "/images/chars/monkey_d_luffy.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png"
+  },
+  {
+    "id": "roronoa_zoro",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Ророноа Зоро",
+    "nameEn": "Roronoa Zoro",
+    "stats": {
+      "str": 92,
+      "spd": 89,
+      "agi": 87,
+      "abl": 90,
+      "iq": 64,
+      "sta": 94,
+      "lck": 58,
+      "wil": 98
+    },
+    "ability": {
+      "name": "Стиль трёх мечей: Ашура",
+      "type": "crit",
+      "desc": "Девять клинков с королевской волей рассекают даже чешую дракона",
+      "tag": "Крит x3 + Пробой + Воля",
+      "fx": {
+        "multiHit": 3,
+        "critForce": true,
+        "trueDmg": 66,
+        "bonusDmg": 94,
+        "scaleStat": "str",
+        "deathSave": {
+          "pct": 0.18,
+          "buff": 0.14,
+          "shield": 0
+        },
+        "passiveCat": "str"
+      }
+    },
+    "image": "/images/chars/roronoa_zoro.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png"
+  },
+  {
+    "id": "sanji",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Винсмок Санджи",
+    "nameEn": "Sanji",
+    "stats": {
+      "str": 84,
+      "spd": 93,
+      "agi": 93,
+      "abl": 87,
+      "iq": 82,
+      "sta": 88,
+      "lck": 62,
+      "wil": 88
+    },
+    "ability": {
+      "name": "Ифрит Джамбе",
+      "type": "blitz",
+      "desc": "Синее пламя на сверхскорости и серия ударов ногами с ожогом",
+      "tag": "Блиц x3 + Ожог + Уворот",
+      "fx": {
+        "multiHit": 3,
+        "dodgeAdd": 0.24,
+        "bonusDmg": 78,
+        "scaleStat": "spd",
+        "dot": {
+          "dmg": 34,
+          "rounds": 2,
+          "label": "Синее пламя"
+        },
+        "passiveCat": "spd"
+      }
+    },
+    "image": "/images/chars/sanji.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b305-6lisPmHtCnLT.png"
+  },
+  {
+    "id": "nami_op",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Нами",
+    "nameEn": "Nami",
+    "stats": {
+      "str": 34,
+      "spd": 52,
+      "agi": 62,
+      "abl": 78,
+      "iq": 90,
+      "sta": 58,
+      "lck": 80,
+      "wil": 80
+    },
+    "ability": {
+      "name": "Клима-Такт и Зевс",
+      "type": "mind",
+      "desc": "Создаёт грозовую тучу, которая сбивает защиту и бьёт молнией",
+      "tag": "Разряд + Ослабление",
+      "fx": {
+        "weakenPct": 0.15,
+        "weakenRounds": 2,
+        "bonusDmg": 68,
+        "scaleStat": "iq",
+        "dot": {
+          "dmg": 26,
+          "rounds": 2,
+          "label": "Молния"
+        },
+        "passiveCat": "iq"
+      }
+    },
+    "image": "/images/chars/nami_op.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b723-vp5hPptgnNEC.png"
+  },
+  {
+    "id": "usopp",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Усопп",
+    "nameEn": "Usopp",
+    "stats": {
+      "str": 38,
+      "spd": 50,
+      "agi": 60,
+      "abl": 68,
+      "iq": 84,
+      "sta": 66,
+      "lck": 92,
+      "wil": 86
+    },
+    "ability": {
+      "name": "Снайперский выстрел Поп Грин",
+      "type": "crit",
+      "desc": "Меткий блеф и ловушка через пол-арены спасают даже в беде",
+      "tag": "Уворот + Ослабление + Крит",
+      "fx": {
+        "dodgeAdd": 0.26,
+        "critAdd": 0.22,
+        "weakenPct": 0.14,
+        "weakenRounds": 1,
+        "bonusDmg": 56,
+        "scaleStat": "lck",
+        "passiveCat": "lck"
+      }
+    },
+    "image": "/images/chars/usopp.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b724-GFGgI9AJQkfy.jpg"
+  },
+  {
+    "id": "nico_robin",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Нико Робин",
+    "nameEn": "Nico Robin",
+    "stats": {
+      "str": 62,
+      "spd": 66,
+      "agi": 70,
+      "abl": 84,
+      "iq": 94,
+      "sta": 74,
+      "lck": 64,
+      "wil": 88
+    },
+    "ability": {
+      "name": "Хана Хана но Ми: Демонио",
+      "type": "counter",
+      "desc": "Выращивает гигантские руки за спиной врага и ловит в захват",
+      "tag": "Блок 1р + Контра 32%",
+      "fx": {
+        "silenceRounds": 1,
+        "counterPct": 0.32,
+        "bonusDmg": 66,
+        "scaleStat": "iq",
+        "passiveCat": "iq"
+      }
+    },
+    "image": "/images/chars/nico_robin.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b61-ywXUyyocEEqt.png"
+  },
+  {
+    "id": "tony_tony_chopper",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Тони Тони Чоппер",
+    "nameEn": "Tony Tony Chopper",
+    "stats": {
+      "str": 68,
+      "spd": 64,
+      "agi": 66,
+      "abl": 74,
+      "iq": 86,
+      "sta": 78,
+      "lck": 72,
+      "wil": 80
+    },
+    "ability": {
+      "name": "Монстр Поинт и медицина",
+      "type": "regen",
+      "desc": "Лечит раны и обрушивает ярость гигантской формы",
+      "tag": "Реген +150 + Урон",
+      "fx": {
+        "healFlat": 150,
+        "shieldHp": 95,
+        "bonusDmg": 60,
+        "scaleStat": "sta",
+        "passiveCat": "sta"
+      }
+    },
+    "image": "/images/chars/tony_tony_chopper.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b309-H64NhbJ2ywIQ.jpg"
+  },
+  {
+    "id": "shanks",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Шанкс",
+    "nameEn": "Shanks",
+    "stats": {
+      "str": 93,
+      "spd": 95,
+      "agi": 93,
+      "abl": 96,
+      "iq": 89,
+      "sta": 92,
+      "lck": 88,
+      "wil": 98
+    },
+    "ability": {
+      "name": "Королевская воля: Камусари",
+      "type": "hax",
+      "desc": "Давит чужую волю на расстоянии и обрушивает один сокрушающий взмах",
+      "tag": "Блок 2р + Игнор щита",
+      "fx": {
+        "silenceRounds": 2,
+        "trueDmg": 86,
+        "weakenPct": 0.16,
+        "weakenRounds": 1,
+        "bonusDmg": 102,
+        "scaleStat": "wil",
+        "passiveCat": "spd"
+      }
+    },
+    "image": "/images/chars/shanks.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b727-wUJx7M1z5xON.png"
+  },
+  {
+    "id": "gol_d_roger",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Гол Д. Роджер",
+    "nameEn": "Gol D. Roger",
+    "stats": {
+      "str": 96,
+      "spd": 94,
+      "agi": 92,
+      "abl": 96,
+      "iq": 86,
+      "sta": 94,
+      "lck": 90,
+      "wil": 99
+    },
+    "ability": {
+      "name": "Камусари Короля Пиратов",
+      "type": "burst",
+      "desc": "Удар королевской воли сметает любого противника с пути к Ван Пис",
+      "tag": "Чистый урон + Крит + Воля",
+      "fx": {
+        "bonusDmg": 124,
+        "trueDmg": 64,
+        "critForce": true,
+        "buffAtk": 0.08,
+        "scaleStat": "wil",
+        "passiveCat": "str"
+      }
+    },
+    "image": "/images/chars/gol_d_roger.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b4883-0t76xH00sehO.png"
+  },
+  {
+    "id": "edward_newgate",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Эдвард Ньюгейт Белоус",
+    "nameEn": "Edward Newgate",
+    "stats": {
+      "str": 98,
+      "spd": 85,
+      "agi": 78,
+      "abl": 96,
+      "iq": 84,
+      "sta": 97,
+      "lck": 68,
+      "wil": 99
+    },
+    "ability": {
+      "name": "Гура Гура но Ми: Раскол моря",
+      "type": "burst",
+      "desc": "Дробит сам воздух и не падает на колени до последнего вздоха",
+      "tag": "Урон +132 + Стойкость",
+      "fx": {
+        "bonusDmg": 132,
+        "trueDmg": 52,
+        "scaleStat": "str",
+        "shieldHp": 120,
+        "deathSave": {
+          "pct": 0.2,
+          "buff": 0.14,
+          "shield": 0
+        },
+        "passiveCat": "str"
+      }
+    },
+    "image": "/images/chars/edward_newgate.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b2751-NnzW0N2vCTjX.jpg"
+  },
+  {
+    "id": "kaido",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Кайдо",
+    "nameEn": "Kaidou",
+    "stats": {
+      "str": 97,
+      "spd": 89,
+      "agi": 82,
+      "abl": 94,
+      "iq": 72,
+      "sta": 98,
+      "lck": 56,
+      "wil": 92
+    },
+    "ability": {
+      "name": "Уо Уо но Ми: Лазурный Дракон",
+      "type": "shield",
+      "desc": "Непробиваемая чешуя дракона и палица с молниями королевской воли",
+      "tag": "Щит 260 + Броня + Ожог",
+      "fx": {
+        "shieldStart": 0.2,
+        "shieldHp": 260,
+        "bonusDmg": 100,
+        "scaleStat": "str",
+        "dot": {
+          "dmg": 34,
+          "rounds": 2,
+          "label": "Огненное дыхание"
+        },
+        "passiveCat": "sta"
+      }
+    },
+    "image": "/images/chars/kaido.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b46109-MT7Hm4Bk93In.png"
+  },
+  {
+    "id": "big_mom",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Шарлотта Линлин Биг Мам",
+    "nameEn": "Charlotte Linlin",
+    "stats": {
+      "str": 94,
+      "spd": 80,
+      "agi": 74,
+      "abl": 93,
+      "iq": 66,
+      "sta": 96,
+      "lck": 60,
+      "wil": 88
+    },
+    "ability": {
+      "name": "Сору Сору но Ми: Хоуми",
+      "type": "summon",
+      "desc": "Призывает Прометея, Геру и Наполеона и забирает часть сил врага",
+      "tag": "Призыв x3 + Вампиризм",
+      "fx": {
+        "multiHit": 3,
+        "lifestealPct": 0.28,
+        "shieldStart": 0.12,
+        "bonusDmg": 88,
+        "scaleStat": "abl",
+        "passiveCat": "sta"
+      }
+    },
+    "image": "/images/chars/big_mom.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b54495-3x1TzSzPEOLd.jpg"
+  },
+  {
+    "id": "dracule_mihawk",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Дракуль Михок",
+    "nameEn": "Dracule Mihawk",
+    "stats": {
+      "str": 93,
+      "spd": 92,
+      "agi": 94,
+      "abl": 93,
+      "iq": 88,
+      "sta": 90,
+      "lck": 70,
+      "wil": 92
+    },
+    "ability": {
+      "name": "Ёру: Чёрный клинок",
+      "type": "crit",
+      "desc": "Холодный выверенный разрез сильнейшего мечника режет любую броню",
+      "tag": "Игнор щита + Гарант крит",
+      "fx": {
+        "trueDmg": 78,
+        "critForce": true,
+        "bonusDmg": 96,
+        "scaleStat": "agi",
+        "counterPct": 0.24,
+        "passiveCat": "agi"
+      }
+    },
+    "image": "/images/chars/dracule_mihawk.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n2064-OpnF4nLi6bvL.png"
+  },
+  {
+    "id": "marshall_d_teach",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Маршалл Д. Тич Чёрная Борода",
+    "nameEn": "Marshall D. Teach",
+    "stats": {
+      "str": 89,
+      "spd": 78,
+      "agi": 74,
+      "abl": 95,
+      "iq": 88,
+      "sta": 93,
+      "lck": 86,
+      "wil": 86
+    },
+    "ability": {
+      "name": "Ями Ями и Гура Гура",
+      "type": "drain",
+      "desc": "Тьма гасит чужую способность и притягивает врага под сокрушительный удар",
+      "tag": "Блок 2р + Вампиризм",
+      "fx": {
+        "silenceRounds": 2,
+        "lifestealPct": 0.34,
+        "bonusDmg": 94,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    },
+    "image": "/images/chars/marshall_d_teach.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b3331-7ZJDc4BNv9Yp.jpg"
+  },
+  {
+    "id": "trafalgar_law",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Трафальгар Ло",
+    "nameEn": "Trafalgar D. Water Law",
+    "stats": {
+      "str": 76,
+      "spd": 86,
+      "agi": 88,
+      "abl": 94,
+      "iq": 94,
+      "sta": 82,
+      "lck": 64,
+      "wil": 90
+    },
+    "ability": {
+      "name": "Опэ Опэ но Ми: Комната",
+      "type": "hax",
+      "desc": "Переставляет цели местами и наносит хирургический удар изнутри",
+      "tag": "Игнор щита + Подмена",
+      "fx": {
+        "trueDmg": 82,
+        "counterPct": 0.32,
+        "bonusDmg": 86,
+        "scaleStat": "iq",
+        "weakenPct": 0.14,
+        "weakenRounds": 1,
+        "passiveCat": "iq"
+      }
+    },
+    "image": "/images/chars/trafalgar_law.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b13767-U604OJN9dxCn.jpg"
+  },
+  {
+    "id": "portgas_d_ace",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Портгас Д. Эйс",
+    "nameEn": "Portgas D. Ace",
+    "stats": {
+      "str": 82,
+      "spd": 86,
+      "agi": 86,
+      "abl": 90,
+      "iq": 72,
+      "sta": 84,
+      "lck": 32,
+      "wil": 93
+    },
+    "ability": {
+      "name": "Мера Мера но Ми: Энтей",
+      "type": "burst",
+      "desc": "Обрушивает миниатюрное солнце и оставляет сильный ожог",
+      "tag": "Урон + Ожог 3р",
+      "fx": {
+        "bonusDmg": 104,
+        "scaleStat": "abl",
+        "dot": {
+          "dmg": 42,
+          "rounds": 3,
+          "label": "Пламя Эйса"
+        },
+        "passiveCat": "wil"
+      }
+    },
+    "image": "/images/chars/portgas_d_ace.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b2072-Lc6jEdsueJUK.jpg"
+  },
+  {
+    "id": "akainu_sakazuki",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Сакадзуки Акайну",
+    "nameEn": "Sakazuki",
+    "stats": {
+      "str": 92,
+      "spd": 84,
+      "agi": 78,
+      "abl": 94,
+      "iq": 84,
+      "sta": 95,
+      "lck": 62,
+      "wil": 92
+    },
+    "ability": {
+      "name": "Магу Магу но Ми: Дождь метеоров",
+      "type": "burst",
+      "desc": "Заливает арену лавой, прожигая даже стойкую защиту",
+      "tag": "Магма + Игнор + Ожог 3р",
+      "fx": {
+        "bonusDmg": 112,
+        "trueDmg": 48,
+        "scaleStat": "str",
+        "dot": {
+          "dmg": 44,
+          "rounds": 3,
+          "label": "Магма"
+        },
+        "passiveCat": "str"
+      }
+    },
+    "image": "/images/chars/akainu_sakazuki.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b22687-tCQVpj6wZhRk.jpg"
+  },
+  {
+    "id": "charlotte_katakuri",
+    "animeId": "one_piece",
+    "animeRu": "Ван Пис",
+    "animeShort": "Ван Пис",
+    "animeAccent": "#e53935",
+    "nameRu": "Шарлотта Катакури",
+    "nameEn": "Charlotte Katakuri",
+    "stats": {
+      "str": 87,
+      "spd": 91,
+      "agi": 94,
+      "abl": 90,
+      "iq": 86,
+      "sta": 91,
+      "lck": 66,
+      "wil": 92
+    },
+    "ability": {
+      "name": "Моти и воля будущего",
+      "type": "counter",
+      "desc": "Читает атаку на секунду вперёд, уходит и бьёт трезубцем",
+      "tag": "Уворот + Контра 36%",
+      "fx": {
+        "dodgeAdd": 0.28,
+        "counterPct": 0.36,
+        "bonusDmg": 78,
+        "scaleStat": "agi",
+        "passiveCat": "agi"
+      }
+    },
+    "image": "/images/chars/charlotte_katakuri.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124077-TODX2ThCdyx2.png"
   }
 ]
