@@ -2,13 +2,13 @@
 
 export const LOGO_MARK_SVG = `
 <svg class="brand-crest" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <polygon points="20,2 38,20 20,38 2,20" stroke="#e9e4db" stroke-width="1.5" opacity="0.28"/>
-  <polygon points="20,5 30.5,15.5 11.5,31.5 5,20" fill="#5e8fa8"/>
-  <polygon points="20,35 9.5,24.5 28.5,8.5 35,20" fill="#d93829"/>
-  <line x1="6" y1="34" x2="34" y2="6" stroke="#0d0e11" stroke-width="5.2" stroke-linecap="square"/>
-  <line x1="7.5" y1="32.5" x2="32.5" y2="7.5" stroke="#f2ede4" stroke-width="2" stroke-linecap="square"/>
-  <polygon points="20,16.2 23.8,20 20,23.8 16.2,20" fill="#f2ede4"/>
-  <polygon points="20,18.2 21.8,20 20,21.8 18.2,20" fill="#d93829"/>
+  <polygon points="20,2 38,20 20,38 2,20" fill="#09090b" stroke="#f3f1ea" stroke-width="1.6"/>
+  <polygon points="20,6 29.5,15.5 11.5,31 6,20" fill="#f4d000"/>
+  <polygon points="20,34 10.5,24.5 28.5,9 34,20" fill="#ff4c1f"/>
+  <line x1="6.5" y1="33.5" x2="33.5" y2="6.5" stroke="#09090b" stroke-width="5.6" stroke-linecap="square"/>
+  <line x1="8" y1="32" x2="32" y2="8" stroke="#f3f1ea" stroke-width="2.2" stroke-linecap="square"/>
+  <polygon points="20,16 24,20 20,24 16,20" fill="#09090b"/>
+  <polygon points="20,17.8 22.2,20 20,22.2 17.8,20" fill="#f4d000"/>
 </svg>`.trim();
 
 export const ICON_PATHS = {
@@ -44,6 +44,7 @@ export const ICON_PATHS = {
   abl: '<polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>',
   iq: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><path d="M12 7v10M8 9.5l4 2.5 4-2.5M8 14.5l4-2.5 4 2.5"/>',
   sta: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/><path d="M12 7.5v9"/>',
+  wil: '<polygon points="12,2 19,8 19,16 12,22 5,16 5,8"/><path d="M12 6.5l3 5.5-3 5.5-3-5.5z" fill="currentColor" stroke="none"/>',
 
   // Reactions & battle badges
   fire: '<path d="M12 2l3 5.5 3.5 1.5c1 4-1.5 11-6.5 13-5-2-7.5-9-6.5-13L9 7.5z"/><path d="M12 13l1.8 3.2c-.3 1.2-1 2.2-1.8 2.8-.8-.6-1.5-1.6-1.8-2.8z"/>',
@@ -88,7 +89,8 @@ export const CATEGORY_ICON_NAME = {
   agi: 'agi',
   abl: 'abl',
   iq: 'iq',
-  sta: 'sta'
+  sta: 'sta',
+  wil: 'wil'
 };
 
 export const REACTION_META = {

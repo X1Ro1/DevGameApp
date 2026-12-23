@@ -144,7 +144,7 @@ function sendJson(res, status, data) {
 const rooms = new Map();
 
 function createEmptySlots() {
-  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null };
+  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, wil: null };
 }
 
 function getFilteredPool(selectedAnimeIds) {

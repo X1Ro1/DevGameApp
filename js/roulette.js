@@ -1,6 +1,6 @@
 import { sound } from './audio.js';
 
-export function makeFallbackAvatar(name = '?', accent = '#d4a353') {
+export function makeFallbackAvatar(name = '?', accent = '#f4d000') {
   const initials = (name || '?')
     .split(/\s+/)
     .slice(0, 2)
@@ -18,7 +18,7 @@ export function makeFallbackAvatar(name = '?', accent = '#d4a353') {
 export function charImgSrc(char) {
   if (!char) return makeFallbackAvatar('?', '#4b5563');
   const raw = char.image || char.remoteImage || '';
-  if (!raw) return makeFallbackAvatar(char.nameRu, char.animeAccent || '#d4a353');
+  if (!raw) return makeFallbackAvatar(char.nameRu, char.animeAccent || '#f4d000');
   // Convert leading-slash local paths to relative so GitHub Pages subpaths (/RepoName/) resolve cleanly
   if (raw.startsWith('/images/')) return `.${raw}`;
   return raw;
@@ -74,7 +74,7 @@ export class RouletteSpinner {
     const cardEls = strip.map((ch) => {
       const card = document.createElement('div');
       card.className = 'roulette-item';
-      card.style.borderColor = `${ch.animeAccent || '#d4a353'}55`;
+      card.style.borderColor = `${ch.animeAccent || '#f4d000'}66`;
 
       const img = document.createElement('img');
       img.src = charImgSrc(ch);

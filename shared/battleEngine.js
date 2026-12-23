@@ -1,15 +1,18 @@
+import { buildRoundDialogue } from './dialogues.js';
+
 export const CATEGORIES = [
-  { key: 'str', label: 'Сила', short: 'СИЛ', icon: 'str', color: '#d9483b', desc: 'Разрушительная мощь ударов' },
-  { key: 'spd', label: 'Скорость', short: 'СКР', icon: 'spd', color: '#6b9bb8', desc: 'Инициатива и темп атак' },
-  { key: 'agi', label: 'Ловкость', short: 'ЛОВ', icon: 'agi', color: '#5fa084', desc: 'Уклонение, реакция и точность' },
-  { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#d4a353', desc: 'Козырная техника и эффект' },
-  { key: 'iq',  label: 'IQ', short: 'IQ', icon: 'iq', color: '#c4b89b', desc: 'Стратегия, расчёт и криты' },
-  { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: 'sta', color: '#c47b47', desc: 'Запас HP и стойкость в бою' }
+  { key: 'str', label: 'Сила', short: 'СИЛ', icon: 'str', color: '#ff4c1f', desc: 'Разрушительная мощь ударов' },
+  { key: 'spd', label: 'Скорость', short: 'СКР', icon: 'spd', color: '#f4d000', desc: 'Инициатива и темп атак' },
+  { key: 'agi', label: 'Ловкость', short: 'ЛОВ', icon: 'agi', color: '#a8e024', desc: 'Уклонение, реакция и точность' },
+  { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#f3f1ea', desc: 'Козырная техника и эффект' },
+  { key: 'iq',  label: 'IQ', short: 'IQ', icon: 'iq', color: '#d4d8df', desc: 'Стратегия, расчёт и криты' },
+  { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: 'sta', color: '#e68c2e', desc: 'Запас HP и стойкость в бою' },
+  { key: 'wil', label: 'Воля', short: 'ВОЛ', icon: 'wil', color: '#ffd900', desc: 'Боевой дух и решающий раунд' }
 ];
 
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c]));
 
-export const BATTLE_ORDER = ['spd', 'str', 'agi', 'iq', 'abl', 'sta'];
+export const BATTLE_ORDER = ['spd', 'str', 'agi', 'iq', 'abl', 'sta', 'wil'];
 
 export const ABILITY_TYPE_LABELS = {
   shield: 'Барьер',
@@ -27,13 +30,13 @@ export const ABILITY_TYPE_LABELS = {
 };
 
 export function getTier(score) {
-  if (score >= 96) return { grade: 'SSS', color: '#e2b154', bg: 'rgba(226,177,84,0.16)' };
-  if (score >= 90) return { grade: 'SS', color: '#d9483b', bg: 'rgba(217,72,59,0.16)' };
-  if (score >= 82) return { grade: 'S', color: '#f2ede4', bg: 'rgba(242,237,228,0.12)' };
-  if (score >= 72) return { grade: 'A', color: '#6b9bb8', bg: 'rgba(107,155,184,0.15)' };
-  if (score >= 58) return { grade: 'B', color: '#5fa084', bg: 'rgba(95,160,132,0.15)' };
-  if (score >= 42) return { grade: 'C', color: '#9ca3af', bg: 'rgba(156,163,175,0.12)' };
-  return { grade: 'D', color: '#6b7280', bg: 'rgba(107,114,128,0.12)' };
+  if (score >= 96) return { grade: 'SSS', color: '#f4d000', bg: 'rgba(244,208,0,0.16)' };
+  if (score >= 90) return { grade: 'SS', color: '#ff4c1f', bg: 'rgba(255,76,31,0.16)' };
+  if (score >= 82) return { grade: 'S', color: '#f3f1ea', bg: 'rgba(243,241,234,0.14)' };
+  if (score >= 72) return { grade: 'A', color: '#a8e024', bg: 'rgba(168,224,36,0.15)' };
+  if (score >= 58) return { grade: 'B', color: '#c4c7cc', bg: 'rgba(196,199,204,0.14)' };
+  if (score >= 42) return { grade: 'C', color: '#8e9299', bg: 'rgba(142,146,153,0.12)' };
+  return { grade: 'D', color: '#61656b', bg: 'rgba(97,101,107,0.12)' };
 }
 
 export function createRng(seed) {
@@ -83,7 +86,8 @@ export function calcSynergy(slots) {
 
 export function calcMaxHp(rawStats, synergyBonusPct = 0) {
   const sta = rawStats.sta ?? 50;
-  const base = 970 + Math.round(sta * 7.3);
+  const wil = rawStats.wil ?? 60;
+  const base = 1120 + Math.round(sta * 7.6 + wil * 1.4);
   return Math.round(base * (1 + synergyBonusPct * 0.004));
 }
 
@@ -94,8 +98,9 @@ export function calcPowerRating(rawStats, synergyBonusPct = 0) {
     rawStats.agi * 0.95 +
     rawStats.abl * 1.15 +
     rawStats.iq * 0.9 +
-    rawStats.sta * 1.0;
-  const avg = sum / 6.05;
+    rawStats.sta * 1.0 +
+    (rawStats.wil ?? 60) * 0.95;
+  const avg = sum / 7.0;
   return Math.round(avg * (1 + synergyBonusPct * 0.006));
 }
 
@@ -133,6 +138,7 @@ function vfxForCategory(catKey, abType) {
   if (catKey === 'agi') return 'slash';
   if (catKey === 'iq') return 'mind';
   if (catKey === 'sta') return 'aura';
+  if (catKey === 'wil') return 'resolve';
   if (catKey === 'abl') {
     if (abType === 'shield') return 'shield';
     if (abType === 'regen' || abType === 'drain') return 'heal';
@@ -172,6 +178,9 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
         break;
       case 'sta':
         lines.push(`Битва на истощение: стойкость ${winChar.nameRu} выдерживает шквал и отнимает ${dmg} HP!`);
+        break;
+      case 'wil':
+        lines.push(`СТОЛКНОВЕНИЕ ВОЛИ: дух ${winChar.nameRu} оказывается сильнее — ${dmg} решающего урона!`);
         break;
       default:
         lines.push(`${winName} перехватывает финал и сносит ${dmg} HP!`);
@@ -314,7 +323,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     let parry2 = false;
     let multiHit = false;
 
-    const baseScale = catKey === 'abl' ? 215 : catKey === 'str' ? 190 : 162;
+    const baseScale = catKey === 'abl' ? 215 : catKey === 'wil' ? 210 : catKey === 'str' ? 190 : 162;
     const advantageBonus = Math.min(Math.abs(diff) * 4.2, 230);
     const momentumMult = winStreak >= 2 ? 1 + Math.min(0.12, (winStreak - 1) * 0.05) : 1;
 
@@ -639,6 +648,24 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       subEvents.push({ kind: 'will', side: 2, targetSide: 2, value: hp2, label: 'ВТОРОЕ ДЫХАНИЕ!' });
     }
 
+    const willSide = triggers.find((t) => t.type === 'will')?.side || 0;
+    const isKoRound = hp1 <= 0 || hp2 <= 0;
+    const dialogue = buildRoundDialogue({
+      roundNum: i + 1,
+      category: catKey,
+      c1,
+      c2,
+      winner,
+      crit1,
+      crit2,
+      dodge1,
+      dodge2,
+      parry1,
+      parry2,
+      willSide,
+      isKo: isKoRound
+    }, rng);
+
     const commentary = buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, dmgTo1, dmgTo2, crit1, crit2, { streakBreak, winStreak });
     for (const tr of triggers) {
       commentary.push(tr.text);
@@ -676,10 +703,11 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       multiHit,
       triggers,
       subEvents,
+      dialogue,
       hp1After: hp1,
       hp2After: hp2,
       commentary,
-      vfx: vfxForCategory(catKey, winner === 1 ? ab1.type : ab2.type)
+      vfx: isKoRound ? 'ko' : vfxForCategory(catKey, winner === 1 ? ab1.type : ab2.type)
     });
 
     if (hp1 <= 0 || hp2 <= 0) break;
@@ -732,14 +760,31 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     ];
     for (const tr of triggers) lines.push(tr.text);
 
+    const otWillSide = triggers.find((t) => t.type === 'will')?.side || 0;
+    const otDialogue = buildRoundDialogue({
+      roundNum: rounds.length + 1,
+      category: 'overtime',
+      c1: p1Slots.wil || p1Slots.abl,
+      c2: p2Slots.wil || p2Slots.abl,
+      winner,
+      crit1: winner === 1 && isKo,
+      crit2: winner === 2 && isKo,
+      dodge1: false,
+      dodge2: false,
+      parry1: false,
+      parry2: false,
+      willSide: otWillSide,
+      isKo
+    }, rng);
+
     rounds.push({
       roundNum: rounds.length + 1,
       category: 'overtime',
       categoryLabel: isKo ? 'Финальный удар' : `Овертайм ${otCount}`,
       categoryIcon: isKo ? 'burst' : 'fire',
-      categoryColor: '#d4a353',
-      p1Char: p1Slots.abl,
-      p2Char: p2Slots.abl,
+      categoryColor: '#f4d000',
+      p1Char: p1Slots.wil || p1Slots.abl,
+      p2Char: p2Slots.wil || p2Slots.abl,
       p1Stat: Math.round(power1),
       p2Stat: Math.round(power2),
       p1Effective: Math.round(roll1),
@@ -764,6 +809,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       multiHit: false,
       triggers,
       subEvents,
+      dialogue: otDialogue,
       hp1After: hp1,
       hp2After: hp2,
       commentary: lines,
@@ -785,7 +831,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     winner = power1 > power2 ? 1 : 2;
     finishReason = 'rating';
   } else {
-    winner = (raw1.iq + raw1.spd) >= (raw2.iq + raw2.spd) ? 1 : 2;
+    winner = ((raw1.wil ?? 60) + raw1.spd) >= ((raw2.wil ?? 60) + raw2.spd) ? 1 : 2;
     finishReason = 'photo';
   }
 

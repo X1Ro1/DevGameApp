@@ -4,7 +4,7 @@ import { attachImgFallback, charImgSrc } from './roulette.js';
 
 function avgStat(c) {
   const s = c.stats;
-  return Math.round((s.str + s.spd + s.agi + s.abl + s.iq + s.sta) / 6);
+  return Math.round((s.str + s.spd + s.agi + s.abl + s.iq + s.sta + (s.wil ?? 70)) / 7);
 }
 
 export function initCatalogModal(animeList, characters) {

@@ -78,8 +78,8 @@ function drawHexRadar(canvas, raw1, raw2) {
       ctx.stroke();
     };
 
-    drawPoly(raw1, '#7aaac4', 'rgba(94, 143, 168, 0.28)');
-    drawPoly(raw2, '#e94d3d', 'rgba(217, 56, 41, 0.26)');
+    drawPoly(raw1, '#f4d000', 'rgba(244, 208, 0, 0.28)');
+    drawPoly(raw2, '#ff4c1f', 'rgba(255, 76, 31, 0.26)');
   };
 
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -144,14 +144,19 @@ class ArenaAnimator {
     this.activeMotion = null;
 
     this.state = {
-      left: makeFighter(275, 205, '#5e8fa8'),
-      right: makeFighter(925, 205, '#d93829'),
+      left: makeFighter(275, 205, '#f4d000'),
+      right: makeFighter(925, 205, '#ff4c1f'),
       shakeAmp: 0,
       shakePhase: 0,
       shakeDirX: 1,
       shakeDirY: 0.35,
       flash: 0,
-      flashColor: '#f2ede4',
+      flashColor: '#f3f1ea',
+      impactFrame: 0,
+      impactColor: '#f4d000',
+      camZoom: 1,
+      camTargetZoom: 1,
+      stamp: null,
       speedlines: 0,
       beam: null,
       hitstop: 0,
@@ -160,10 +165,10 @@ class ArenaAnimator {
     };
 
     // Pre-build reusable soft glow sprites (zero shadowBlur & zero per-frame gradient alloc!)
-    this.getGlowSprite('#5e8fa8');
-    this.getGlowSprite('#d93829');
-    this.getGlowSprite('#d4a353');
-    this.getGlowSprite('#5fa084');
+    this.getGlowSprite('#f4d000');
+    this.getGlowSprite('#ff4c1f');
+    this.getGlowSprite('#a8e024');
+    this.getGlowSprite('#f3f1ea');
   }
 
   getGlowSprite(color) {
@@ -289,6 +294,10 @@ class ArenaAnimator {
     s.beam = null;
     s.shakeAmp = 0;
     s.flash = 0;
+    s.impactFrame = 0;
+    s.camZoom = 1;
+    s.camTargetZoom = 1;
+    s.stamp = null;
     s.speedlines = 0;
     s.hitstop = 0;
     for (const f of [s.left, s.right]) {
@@ -409,43 +418,53 @@ class ArenaAnimator {
 
   prepareWindup(category, comeback1, comeback2) {
     const s = this.state;
-    s.left.rage = comeback1 ? 1 : 0;
-    s.right.rage = comeback2 ? 1 : 0;
-    s.left.chargeGlow = 0.85;
-    s.right.chargeGlow = 0.85;
-    s.left.targetScale = 1.05;
-    s.right.targetScale = 1.05;
+    const isClimax = category === 'wil' || category === 'abl' || category === 'overtime';
+    s.left.rage = (comeback1 || category === 'wil') ? 1 : 0;
+    s.right.rage = (comeback2 || category === 'wil') ? 1 : 0;
+    s.left.chargeGlow = isClimax ? 1.1 : 0.85;
+    s.right.chargeGlow = isClimax ? 1.1 : 0.85;
+    s.left.targetScale = 1.06;
+    s.right.targetScale = 1.06;
     s.left.reticle = category === 'iq' ? 1 : 0;
     s.right.reticle = category === 'iq' ? 1 : 0;
+    s.camTargetZoom = isClimax ? 1.05 : 1.02;
 
     this.activeMotion = {
       type: 'windup',
       elapsed: 0,
-      dur: 16,
+      dur: 15,
       lStart: s.left.x,
       rStart: s.right.x,
-      lEnd: s.left.homeX - 42,
-      rEnd: s.right.homeX + 42
+      lEnd: s.left.homeX - 46,
+      rEnd: s.right.homeX + 46
     };
   }
 
   startDashClash(winner, category, dodge1, dodge2) {
     const s = this.state;
     const isSpd = category === 'spd';
-    const lTarget = winner === 1 ? 545 : winner === 2 ? 500 : 535;
-    const rTarget = winner === 2 ? 655 : winner === 1 ? 700 : 665;
-    s.speedlines = isSpd ? 0.85 : 0.45;
+    const isSta = category === 'sta';
+    // Cross-over flash dash on speed rounds!
+    const lTarget = isSpd ? 625 : winner === 1 ? 550 : winner === 2 ? 500 : 535;
+    const rTarget = isSpd ? 575 : winner === 2 ? 650 : winner === 1 ? 700 : 665;
+    s.speedlines = isSpd ? 0.95 : 0.55;
+    s.camTargetZoom = (category === 'wil' || category === 'abl' || isSpd) ? 1.07 : 1.045;
     this.activeMotion = {
       type: 'dash',
       elapsed: 0,
-      dur: isSpd ? 13 : 16,
+      dur: isSpd ? 12 : isSta ? 18 : 15,
       lStart: s.left.x,
       rStart: s.right.x,
       lEnd: lTarget,
       rEnd: rTarget,
-      lArc: dodge1 ? -78 : 0,
-      rArc: dodge2 ? -78 : 0
+      lArc: dodge1 ? -82 : 0,
+      rArc: dodge2 ? -82 : 0,
+      jitter: isSta
     };
+  }
+
+  showStamp(text, color = '#f4d000') {
+    this.state.stamp = { text, color, life: 1, age: 0 };
   }
 
   triggerImpact(round) {
@@ -454,100 +473,114 @@ class ArenaAnimator {
     const midY = 205;
     const winSide = round.winner;
     const isKo = round.vfx === 'ko';
-    const isBig = isKo || round.crit1 || round.crit2 || round.category === 'abl';
-    const color = winSide === 1 ? '#5e8fa8' : winSide === 2 ? '#d93829' : '#d4a353';
+    const isWil = round.vfx === 'resolve';
+    const isBig = isKo || isWil || round.crit1 || round.crit2 || round.category === 'abl';
+    const color = winSide === 1 ? '#f4d000' : winSide === 2 ? '#ff4c1f' : '#f3f1ea';
 
     this.activeMotion = null;
-    this.addShake(isKo ? 22 : isBig ? 14 : 8.5, winSide === 2 ? -1 : 1, 0.3);
-    s.flash = isKo ? 0.38 : isBig ? 0.18 : 0.11;
-    s.flashColor = isKo ? '#d4a353' : '#f2ede4';
-    s.speedlines = isBig ? 0.9 : 0.45;
-    s.hitstop = isKo ? 6.5 : isBig ? 3.8 : 1.6;
+    this.addShake(isKo ? 24 : isBig ? 15 : 9, winSide === 2 ? -1 : 1, 0.34);
+    s.flash = isKo ? 0.42 : isBig ? 0.2 : 0.12;
+    s.flashColor = isKo ? '#f4d000' : '#f3f1ea';
+    if (isBig) {
+      s.impactFrame = isKo ? 4.2 : 2.3;
+      s.impactColor = winSide === 2 ? '#ff4c1f' : '#f4d000';
+      s.camZoom = isKo ? 1.1 : 1.075;
+    }
+    s.camTargetZoom = 1.0;
+    s.speedlines = isBig ? 1 : 0.5;
+    s.hitstop = isKo ? 7 : isBig ? 4 : 1.8;
+
+    if (isKo) this.showStamp('K.O.!!', '#ff4c1f');
+    else if (round.crit1 || round.crit2) this.showStamp('CRIT HIT', '#f4d000');
+    else if (isWil) this.showStamp('RESOLVE', '#f4d000');
+    else if (round.category === 'abl') this.showStamp('EX SKILL', color);
+    else if (round.parry1 || round.parry2) this.showStamp('PARRY', '#a8e024');
+    else if (round.dodge1 || round.dodge2) this.showStamp('EVADE', '#a8e024');
 
     // Directional recoil impulse (smoothly damped back to homeX!)
     if (winSide === 1) {
-      s.left.vx = -4.5;
-      s.right.vx = isKo ? 18 : 11;
-      s.right.lean = 0.24;
-      s.left.lean = -0.14;
-      s.left.targetScale = 1.08;
-      s.right.targetScale = 0.94;
+      s.left.vx = -4.8;
+      s.right.vx = isKo ? 20 : 12;
+      s.right.lean = 0.25;
+      s.left.lean = -0.15;
+      s.left.targetScale = 1.09;
+      s.right.targetScale = 0.93;
       if (isKo) s.right.koDim = 1;
     } else if (winSide === 2) {
-      s.right.vx = 4.5;
-      s.left.vx = isKo ? -18 : -11;
-      s.left.lean = -0.24;
-      s.right.lean = 0.14;
-      s.right.targetScale = 1.08;
-      s.left.targetScale = 0.94;
+      s.right.vx = 4.8;
+      s.left.vx = isKo ? -20 : -12;
+      s.left.lean = -0.25;
+      s.right.lean = 0.15;
+      s.right.targetScale = 1.09;
+      s.left.targetScale = 0.93;
       if (isKo) s.left.koDim = 1;
     } else {
-      s.left.vx = -9.5;
-      s.right.vx = 9.5;
+      s.left.vx = -10;
+      s.right.vx = 10;
     }
 
     // Impact rings & sparks
-    this.rings.push({ x: midX, y: midY, r: 24, maxR: isKo ? 420 : isBig ? 280 : 210, color, life: 1 });
-    if (isKo) {
-      this.rings.push({ x: midX, y: midY, r: 10, maxR: 520, color: '#d4a353', life: 0.95 });
+    this.rings.push({ x: midX, y: midY, r: 24, maxR: isKo ? 450 : isBig ? 300 : 220, color, life: 1 });
+    if (isKo || isWil) {
+      this.rings.push({ x: midX, y: midY, r: 10, maxR: 540, color: '#f4d000', life: 0.95 });
     }
-    this.spawnBurst(midX, midY, color, isKo ? 64 : 32, isKo ? 13 : 8.5);
-    this.spawnBurst(midX, midY, '#d4a353', isKo ? 34 : 12, 10.5);
+    this.spawnBurst(midX, midY, color, isKo ? 68 : 34, isKo ? 14 : 9);
+    this.spawnBurst(midX, midY, '#f3f1ea', isKo ? 30 : 12, 11);
 
     if (round.vfx === 'lightning') {
-      this.spawnLightning(winSide === 2 ? 900 : 300, midY, winSide === 2 ? 300 : 900, midY, '#7aaac4');
-      this.spawnLightning(winSide === 2 ? 900 : 300, midY - 26, winSide === 2 ? 300 : 900, midY + 24, '#f2ede4');
-    } else if (round.vfx === 'slash') {
-      this.spawnSlashes(winSide === 1 ? 760 : winSide === 2 ? 440 : midX, midY, color, 5);
+      this.spawnLightning(winSide === 2 ? 900 : 300, midY, winSide === 2 ? 300 : 900, midY, '#f4d000');
+      this.spawnLightning(winSide === 2 ? 900 : 300, midY - 26, winSide === 2 ? 300 : 900, midY + 24, '#f3f1ea');
+    } else if (round.vfx === 'slash' || isWil) {
+      this.spawnSlashes(winSide === 1 ? 760 : winSide === 2 ? 440 : midX, midY, color, isWil ? 6 : 5);
     } else if (round.vfx === 'beam') {
       s.beam = { fromLeft: winSide !== 2, color, life: 1 };
     } else if (round.vfx === 'shield') {
       if (winSide === 1) s.left.shield = 1;
       else s.right.shield = 1;
     } else if (round.vfx === 'mind') {
-      this.rings.push({ x: winSide === 1 ? s.right.x : s.left.x, y: midY, r: 16, maxR: 220, color: '#d4a353', life: 1 });
+      this.rings.push({ x: winSide === 1 ? s.right.x : s.left.x, y: midY, r: 16, maxR: 220, color: '#f4d000', life: 1 });
       if (winSide === 1) s.right.reticle = 1;
       else s.left.reticle = 1;
     } else if (round.vfx === 'aura') {
-      this.rings.push({ x: winSide === 1 ? 360 : 840, y: midY, r: 22, maxR: 220, color: '#c47b47', life: 0.9 });
+      this.rings.push({ x: winSide === 1 ? 360 : 840, y: midY, r: 22, maxR: 230, color: '#e68c2e', life: 0.9 });
     }
 
     if (round.blocked1 >= 24) s.left.shield = Math.max(s.left.shield, 0.72);
     if (round.blocked2 >= 24) s.right.shield = Math.max(s.right.shield, 0.72);
 
     if (round.dodge1) {
-      this.pushGhost(s.left, 0.55, '#5fa084');
-      this.spawnPopup(330, 88, 'УКЛОНЕНИЕ', '#74b89a', 26);
+      this.pushGhost(s.left, 0.58, '#a8e024');
+      this.spawnPopup(330, 86, 'УКЛОНЕНИЕ', '#a8e024', 26);
       sound.dodge();
     }
     if (round.dodge2) {
-      this.pushGhost(s.right, 0.55, '#5fa084');
-      this.spawnPopup(870, 88, 'УКЛОНЕНИЕ', '#74b89a', 26);
+      this.pushGhost(s.right, 0.58, '#a8e024');
+      this.spawnPopup(870, 86, 'УКЛОНЕНИЕ', '#a8e024', 26);
       sound.dodge();
     }
 
     if (round.damageToP2 > 0) {
       s.right.hurt = 1;
       const lbl = round.crit1 ? `КРИТ -${round.damageToP2}` : `-${round.damageToP2}`;
-      this.spawnPopup(810, 128, lbl, round.crit1 ? '#d4a353' : '#e94d3d', round.crit1 ? 38 : 30);
+      this.spawnPopup(810, 126, lbl, round.crit1 ? '#f4d000' : '#ff4c1f', round.crit1 ? 38 : 30);
     }
     if (round.damageToP1 > 0) {
       s.left.hurt = 1;
       const lbl = round.crit2 ? `КРИТ -${round.damageToP1}` : `-${round.damageToP1}`;
-      this.spawnPopup(390, 128, lbl, round.crit2 ? '#d4a353' : '#e94d3d', round.crit2 ? 38 : 30);
+      this.spawnPopup(390, 126, lbl, round.crit2 ? '#f4d000' : '#ff4c1f', round.crit2 ? 38 : 30);
     }
     if (round.healP1 > 0) {
-      this.spawnPopup(290, 92, `+${round.healP1} HP`, '#74b89a', 26);
-      this.spawnBurst(290, midY, '#5fa084', 18, 5.2, 0.8);
+      this.spawnPopup(290, 90, `+${round.healP1} HP`, '#a8e024', 26);
+      this.spawnBurst(290, midY, '#a8e024', 18, 5.2, 0.8);
       sound.heal();
     }
     if (round.healP2 > 0) {
-      this.spawnPopup(910, 92, `+${round.healP2} HP`, '#74b89a', 26);
-      this.spawnBurst(910, midY, '#5fa084', 18, 5.2, 0.8);
+      this.spawnPopup(910, 90, `+${round.healP2} HP`, '#a8e024', 26);
+      this.spawnBurst(910, midY, '#a8e024', 18, 5.2, 0.8);
       sound.heal();
     }
     if (isKo) {
-      this.spawnPopup(midX, 130, 'K.O.', '#d4a353', 64);
+      this.spawnPopup(midX, 128, 'K.O.', '#f4d000', 68);
     }
   }
 
@@ -563,37 +596,47 @@ class ArenaAnimator {
       def.hurt = Math.max(def.hurt, 0.85);
       this.addShake(7.5, isLeftAtk ? 1 : -1, 0.25);
       this.pushGhost(atk, 0.5);
-      const col = sub.kind === 'parry' || sub.kind === 'counter' ? '#d4a353' : sub.kind === 'summon' ? '#f2ede4' : '#7aaac4';
+      const col = sub.kind === 'parry' || sub.kind === 'counter' ? '#f4d000' : sub.kind === 'summon' ? '#f3f1ea' : '#ff4c1f';
       this.spawnSlashes(def.x, def.y, col, 3);
       this.spawnBurst(def.x, def.y, col, 16, 7);
       this.rings.push({ x: def.x, y: def.y, r: 16, maxR: 150, color: col, life: 0.9 });
       this.spawnPopup(def.x, 118, sub.label, col, 26);
+      this.showStamp(sub.kind === 'counter' ? 'COUNTER' : sub.kind === 'parry' ? 'PARRY' : 'HIT x2', col);
       sound.followUp();
     } else if (sub.kind === 'shield') {
       def.shield = 0.95;
-      this.spawnPopup(def.x, 96, sub.label, '#7aaac4', 22);
+      this.spawnPopup(def.x, 96, sub.label, '#f3f1ea', 22);
     } else if (sub.kind === 'hax') {
-      this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f2ede4', life: 0.95 });
-      this.spawnBurst(atk.x, atk.y, '#f2ede4', 16, 6);
-      this.spawnPopup(atk.x, 96, sub.label, '#f2ede4', 24);
+      this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f3f1ea', life: 0.95 });
+      this.spawnBurst(atk.x, atk.y, '#f3f1ea', 16, 6);
+      this.spawnPopup(atk.x, 96, sub.label, '#f3f1ea', 24);
     } else if (sub.kind === 'will') {
       atk.rage = 1;
-      this.rings.push({ x: atk.x, y: atk.y, r: 24, maxR: 280, color: '#d4a353', life: 1 });
-      this.spawnBurst(atk.x, atk.y, '#d4a353', 34, 10);
-      this.spawnPopup(atk.x, 110, 'ВТОРОЕ ДЫХАНИЕ', '#d4a353', 30);
+      this.rings.push({ x: atk.x, y: atk.y, r: 24, maxR: 280, color: '#f4d000', life: 1 });
+      this.spawnBurst(atk.x, atk.y, '#f4d000', 34, 10);
+      this.spawnPopup(atk.x, 110, 'ВТОРОЕ ДЫХАНИЕ', '#f4d000', 30);
+      this.showStamp('SECOND WIND', '#f4d000');
     }
   }
 
   update(dt) {
     const s = this.state;
-    s.t += 0.045 * dt;
+    s.t += 0.048 * dt;
 
-    // Brief crisp hitstop freeze-frame (rings/flash keep decaying slightly so it never feels frozen/laggy)
+    s.camZoom += (s.camTargetZoom - s.camZoom) * Math.min(1, 0.14 * dt);
+    if (s.impactFrame > 0) s.impactFrame = Math.max(0, s.impactFrame - dt);
+    if (s.stamp) {
+      s.stamp.age += dt;
+      s.stamp.life -= 0.024 * dt;
+      if (s.stamp.life <= 0) s.stamp = null;
+    }
+
+    // Brief crisp hitstop freeze-frame
     if (s.hitstop > 0) {
       s.hitstop -= dt;
       s.flash *= Math.pow(0.92, dt);
       s.shakeAmp *= Math.pow(0.93, dt);
-      s.shakePhase += 2.2 * dt;
+      s.shakePhase += 2.4 * dt;
       return;
     }
 
@@ -611,15 +654,15 @@ class ArenaAnimator {
       } else if (m.type === 'dash') {
         const e = easeInOutCubic(p);
         const prevLx = s.left.x;
-        const prevRx = s.right.x;
-        s.left.x = m.lStart + (m.lEnd - m.lStart) * e;
-        s.right.x = m.rStart + (m.rEnd - m.rStart) * e;
+        const jit = m.jitter && p > 0.65 ? Math.sin(m.elapsed * 3.4) * 5.5 : 0;
+        s.left.x = m.lStart + (m.lEnd - m.lStart) * e + jit;
+        s.right.x = m.rStart + (m.rEnd - m.rStart) * e - jit;
         const arc = Math.sin(p * Math.PI);
         s.left.y = s.left.homeY + m.lArc * arc;
         s.right.y = s.right.homeY + m.rArc * arc;
         s.left.lean = 0.22 * e;
         s.right.lean = -0.22 * e;
-        if (Math.abs(s.left.x - prevLx) > 6 && p < 0.92) {
+        if (Math.abs(s.left.x - prevLx) > 5.5 && p < 0.92) {
           this.pushGhost(s.left, 0.36);
           this.pushGhost(s.right, 0.36);
         }
@@ -660,10 +703,10 @@ class ArenaAnimator {
 
     // Ambient comeback rage embers
     s.emberTimer += dt;
-    if (s.emberTimer >= 3.2) {
+    if (s.emberTimer >= 3.0) {
       s.emberTimer = 0;
-      if (s.left.rage > 0) this.spawnEmber(s.left.x, s.left.y, '#d4a353');
-      if (s.right.rage > 0) this.spawnEmber(s.right.x, s.right.y, '#d93829');
+      if (s.left.rage > 0) this.spawnEmber(s.left.x, s.left.y, '#f4d000');
+      if (s.right.rage > 0) this.spawnEmber(s.right.x, s.right.y, '#ff4c1f');
     }
 
     // Damped directional sinusoidal camera shake (smooth, never jagged random jitter!)
@@ -745,7 +788,7 @@ class ArenaAnimator {
 
     // Outer pulsing energy halo (zero gradient alloc!)
     const pulse = 1 + Math.sin(this.state.t * 2.1) * 0.045 + f.chargeGlow * 0.22;
-    const haloColor = f.rage > 0 ? '#d4a353' : f.color;
+    const haloColor = f.rage > 0 ? '#f4d000' : f.color;
     const haloSprite = this.getGlowSprite(haloColor);
     const hs = r * 3.15 * pulse;
     ctx.globalAlpha = 0.56 + f.chargeGlow * 0.22;
@@ -757,7 +800,7 @@ class ArenaAnimator {
     if (portrait) {
       ctx.drawImage(portrait, -r, -r, r * 2, r * 2);
     } else {
-      ctx.fillStyle = '#12141a';
+      ctx.fillStyle = '#141418';
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
@@ -765,29 +808,29 @@ class ArenaAnimator {
 
     // Hurt / KO overlay
     if (f.hurt > 0.05) {
-      ctx.fillStyle = `rgba(217, 56, 41, ${f.hurt * 0.55})`;
+      ctx.fillStyle = `rgba(255, 76, 31, ${f.hurt * 0.55})`;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
     }
     if (f.koDim > 0.05) {
-      ctx.fillStyle = `rgba(11, 12, 15, ${f.koDim * 0.58})`;
+      ctx.fillStyle = `rgba(9, 9, 11, ${f.koDim * 0.62})`;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Layered crisp ring (ZERO shadowBlur!)
-    ctx.strokeStyle = f.rage > 0 ? '#d4a353' : f.color;
-    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = f.rage > 0 ? '#f4d000' : f.color;
+    ctx.globalAlpha = 0.3;
     ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = f.hurt > 0.25 ? '#f2ede4' : (f.rage > 0 ? '#d4a353' : f.color);
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = f.hurt > 0.25 ? '#f3f1ea' : (f.rage > 0 ? '#f4d000' : f.color);
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
     ctx.stroke();
@@ -796,8 +839,8 @@ class ArenaAnimator {
     if (f.reticle > 0.05) {
       ctx.save();
       ctx.rotate(this.state.t * 0.8);
-      ctx.globalAlpha = f.reticle * 0.82;
-      ctx.strokeStyle = '#d4a353';
+      ctx.globalAlpha = f.reticle * 0.85;
+      ctx.strokeStyle = '#f4d000';
       ctx.lineWidth = 2.5;
       ctx.setLineDash([12, 10]);
       ctx.beginPath();
@@ -810,14 +853,14 @@ class ArenaAnimator {
     if (f.shield > 0.05) {
       const startA = f.homeX < 600 ? -Math.PI * 0.45 : Math.PI * 0.55;
       const endA = f.homeX < 600 ? Math.PI * 0.45 : Math.PI * 1.45;
-      ctx.globalAlpha = f.shield * 0.34;
-      ctx.strokeStyle = '#5e8fa8';
+      ctx.globalAlpha = f.shield * 0.36;
+      ctx.strokeStyle = '#f4d000';
       ctx.lineWidth = 10;
       ctx.beginPath();
       ctx.arc(0, 0, r + 24, startA, endA);
       ctx.stroke();
       ctx.globalAlpha = f.shield;
-      ctx.strokeStyle = '#f2ede4';
+      ctx.strokeStyle = '#f3f1ea';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, r + 24, startA, endA);
@@ -833,9 +876,23 @@ class ArenaAnimator {
     ctx.clearRect(0, 0, this.W, this.H);
 
     ctx.save();
+    // Dynamic clash camera zoom + damped directional shake
+    if (s.camZoom > 1.002) {
+      ctx.translate(this.W / 2, this.H / 2);
+      ctx.scale(s.camZoom, s.camZoom);
+      ctx.translate(-this.W / 2, -this.H / 2);
+    }
     if (s.shakeAmp > 0.25) {
       const wave = Math.sin(s.shakePhase);
       ctx.translate(wave * s.shakeAmp * s.shakeDirX, Math.cos(s.shakePhase * 1.3) * s.shakeAmp * s.shakeDirY);
+    }
+
+    // High-contrast ZZZ comic impact frame!
+    if (s.impactFrame > 0) {
+      ctx.fillStyle = s.impactFrame > 1.6 ? s.impactColor : '#09090b';
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(-60, -60, this.W + 120, this.H + 120);
+      ctx.globalAlpha = 1;
     }
 
     // Speedlines
@@ -1003,6 +1060,28 @@ class ArenaAnimator {
     }
 
     ctx.restore();
+
+    // Angled ZZZ Arcade Action Stamp (screen-space top center)
+    if (s.stamp) {
+      const st = s.stamp;
+      const sc = st.age < 6 ? 1 + (1 - st.age / 6) * 0.45 : 1;
+      ctx.save();
+      ctx.translate(this.W / 2, 46);
+      ctx.rotate(-0.08);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = Math.max(0, Math.min(1, st.life * 1.6));
+      ctx.font = '700 28px "Oswald", sans-serif';
+      const tw = ctx.measureText(st.text).width;
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(-tw / 2 - 16, -20, tw + 32, 34);
+      ctx.fillStyle = st.color;
+      ctx.fillRect(-tw / 2 - 18, -22, tw + 32, 34);
+      ctx.fillStyle = st.color === '#f4d000' || st.color === '#a8e024' ? '#09090b' : '#f3f1ea';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(st.text, -2, -4);
+      ctx.restore();
+    }
   }
 }
 
@@ -1021,7 +1100,7 @@ class ConfettiOverlay {
     const h = window.innerHeight;
     this.canvas.width = w;
     this.canvas.height = h;
-    const colors = ['#f2ede4', '#d93829', '#5e8fa8', '#d4a353', '#7e8794'];
+    const colors = ['#f4d000', '#ff4c1f', '#f3f1ea', '#a8e024', '#2c2c34'];
     this.pieces = Array.from({ length: 84 }, () => ({
       x: Math.random() * w,
       y: -Math.random() * h * 0.5,
@@ -1077,6 +1156,9 @@ export class BattleViewController {
     this.resultPhase = document.getElementById('battle-result-phase');
     this.cutinEl = document.getElementById('ability-cutin');
     this.triggerLayer = document.getElementById('trigger-toast-layer');
+    this.subtitleEl = document.getElementById('dialogue-subtitle');
+    this.dlgSpeakerEl = document.getElementById('dlg-speaker');
+    this.dlgTextEl = document.getElementById('dlg-text');
 
     this.animator = new ArenaAnimator(document.getElementById('arena-canvas'));
     this.confetti = new ConfettiOverlay(document.getElementById('confetti-canvas'));
@@ -1129,7 +1211,20 @@ export class BattleViewController {
     this.animator.stop();
     this.confetti.stop();
     this.cutinEl.classList.add('hidden');
+    this.hideDialogue();
     if (this.triggerLayer) this.triggerLayer.innerHTML = '';
+  }
+
+  showDialogue(entry) {
+    if (!this.subtitleEl || !entry?.text) return;
+    this.dlgSpeakerEl.textContent = entry.speaker || 'БОЕЦ';
+    this.dlgTextEl.textContent = `«${entry.text}»`;
+    this.subtitleEl.className = `dialogue-subtitle ${entry.side === 2 ? 'p2-dlg' : 'p1-dlg'}`;
+    void this.subtitleEl.offsetWidth;
+  }
+
+  hideDialogue() {
+    if (this.subtitleEl) this.subtitleEl.className = 'dialogue-subtitle hidden';
   }
 
   sleep(ms) {
@@ -1203,7 +1298,7 @@ export class BattleViewController {
       for (const cat of CATEGORIES) {
         const ch = p.slots[cat.key];
         const tile = document.createElement('div');
-        tile.className = 'mosaic-tile';
+        tile.className = `mosaic-tile${cat.key === 'wil' ? ' mosaic-wide' : ''}`;
         const img = document.createElement('img');
         img.src = charImgSrc(ch);
         img.alt = ch?.nameRu || '';
@@ -1211,7 +1306,9 @@ export class BattleViewController {
         attachImgFallback(img, ch);
         const cap = document.createElement('span');
         cap.innerHTML = `${iconSvg(cat.icon, 'ico-xs')}<span></span>`;
-        cap.querySelector('span').textContent = ch?.nameRu?.split(' ')[0] || '—';
+        cap.querySelector('span').textContent = cat.key === 'wil'
+          ? `${cat.label.toUpperCase()} — ${ch?.nameRu || '—'}`
+          : (ch?.nameRu?.split(' ')[0] || '—');
         tile.append(img, cap);
         mosaic.appendChild(tile);
       }
@@ -1366,7 +1463,11 @@ export class BattleViewController {
       if (this.aborted || this.skipped) return;
 
       document.getElementById('fight-round-badge').textContent =
-        rd.category === 'overtime' ? 'ФИНАЛ • ОВЕРТАЙМ' : `РАУНД ${rd.roundNum} / 6`;
+        rd.category === 'overtime'
+          ? 'ФИНАЛ / ОВЕРТАЙМ'
+          : rd.category === 'wil'
+            ? 'РАУНД 7 / 7 — ФИНАЛ'
+            : `РАУНД ${rd.roundNum} / 7`;
       document.getElementById('fight-cat-badge').innerHTML =
         `${iconSvg(rd.categoryIcon, 'ico-sm')}<span>${rd.categoryLabel.toUpperCase()}</span>`;
 
@@ -1398,27 +1499,43 @@ export class BattleViewController {
       b2.textContent = t2.grade;
       b2.style.color = t2.color;
 
+      const dlgIntro = (rd.dialogue || []).find((d) => d.beat === 'intro');
+      const dlgReply = (rd.dialogue || []).find((d) => d.beat === 'reply' || d.beat === 'ko');
+
       // Sequential smooth manga ability cut-ins
       if (rd.category === 'abl') {
-        if (!(await this.showCutIn(1, rd.p1Char, `КОЗЫРЬ ${battle.p1.name.toUpperCase()}!`, 860))) return;
-        if (!(await this.showCutIn(2, rd.p2Char, `КОЗЫРЬ ${battle.p2.name.toUpperCase()}!`, 860))) return;
+        this.hideDialogue();
+        if (!(await this.showCutIn(1, rd.p1Char, `КОЗЫРЬ ${battle.p1.name.toUpperCase()}`, 860))) return;
+        if (!(await this.showCutIn(2, rd.p2Char, `КОЗЫРЬ ${battle.p2.name.toUpperCase()}`, 860))) return;
       } else if (rd.triggers?.some((t) => t.type === 'will')) {
+        this.hideDialogue();
         const w = rd.triggers.find((t) => t.type === 'will');
-        if (!(await this.showCutIn(w.side, w.side === 1 ? battle.p1.slots.abl : battle.p2.slots.abl, 'ВТОРОЕ ДЫХАНИЕ!', 920))) return;
+        if (!(await this.showCutIn(w.side, w.side === 1 ? battle.p1.slots.abl : battle.p2.slots.abl, 'ВТОРОЕ ДЫХАНИЕ', 920))) return;
       }
 
-      // 1) Smooth anticipation windup
+      // Show character banter intro subtitle during windup!
+      if (dlgIntro) {
+        this.showDialogue(dlgIntro);
+      } else {
+        this.hideDialogue();
+      }
+
+      // 1) Smooth anticipation windup (longer when there is dialogue to read!)
       this.animator.prepareWindup(rd.category, rd.comeback1, rd.comeback2);
-      if (!(await this.sleep(270))) return;
+      if (!(await this.sleep(dlgIntro ? 780 : 280))) return;
 
       // 2) Smooth ease-in-out dash with afterimages
       this.animator.startDashClash(rd.winner, rd.category, rd.dodge1, rd.dodge2);
-      if (!(await this.sleep(rd.category === 'spd' ? 215 : 265))) return;
+      if (!(await this.sleep(rd.category === 'spd' ? 200 : rd.category === 'sta' ? 290 : 255))) return;
 
-      // 3) Main impact with hitstop, damped shake, and layered VFX
+      // 3) Main impact with hitstop, comic frame, zoom & layered VFX
       this.animator.triggerImpact(rd);
       if (rd.vfx === 'ko') sound.koBoom();
-      else sound.clash(rd.crit1 || rd.crit2 || rd.category === 'abl');
+      else sound.clash(rd.crit1 || rd.crit2 || rd.category === 'abl' || rd.category === 'wil');
+
+      if (dlgReply) {
+        this.showDialogue(dlgReply);
+      }
 
       if (rd.winner === 1) {
         c1El.classList.add('round-win');
@@ -1456,10 +1573,11 @@ export class BattleViewController {
       if (followUps.length > 0 && rd.vfx !== 'ko') {
         if (!(await this.sleep(360))) return;
         this.animator.triggerFollowUp(followUps[0]);
-        if (!(await this.sleep(Math.max(780, 1180 - 360)))) return;
+        if (!(await this.sleep(Math.max(820, 1240 - 360)))) return;
       } else {
-        if (!(await this.sleep(rd.vfx === 'ko' ? 1850 : 1280))) return;
+        if (!(await this.sleep(rd.vfx === 'ko' ? 1900 : 1280))) return;
       }
+      this.hideDialogue();
     }
 
     if (!this.aborted && !this.skipped) {
@@ -1470,6 +1588,7 @@ export class BattleViewController {
   showResult(battle) {
     this.animator.stop();
     this.hideCutIn();
+    this.hideDialogue();
     if (this.triggerLayer) this.triggerLayer.innerHTML = '';
     this.versusPhase.classList.add('hidden');
     this.fightPhase.classList.add('hidden');
@@ -1488,7 +1607,7 @@ export class BattleViewController {
       ko: 'Победа нокаутом на арене!',
       hp: 'Победа по остатку здоровья!',
       rating: 'Победа по суммарному рейтингу!',
-      photo: 'Фотофиниш! Выше скорость и IQ!'
+      photo: 'Фотофиниш! Выше воля и скорость!'
     };
     document.getElementById('result-subtitle').textContent = reasons[battle.finishReason] || 'Зрелищная победа!';
 

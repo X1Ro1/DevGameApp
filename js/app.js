@@ -62,14 +62,14 @@ const bgParticles = (() => {
   resize();
   window.addEventListener('resize', resize);
 
-  dots = Array.from({ length: 28 }, () => ({
+  dots = Array.from({ length: 24 }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
     r: 1.0 + Math.random() * 2.0,
     vx: -0.18 + Math.random() * 0.36,
-    vy: -0.32 - Math.random() * 0.44,
-    alpha: 0.14 + Math.random() * 0.24,
-    color: ['#f2ede4', '#d93829', '#d4a353', '#5e8fa8'][Math.floor(Math.random() * 4)]
+    vy: -0.3 - Math.random() * 0.42,
+    alpha: 0.14 + Math.random() * 0.22,
+    color: ['#f4d000', '#f3f1ea', '#ff4c1f'][Math.floor(Math.random() * 3)]
   }));
 
   const loop = (now) => {
@@ -267,6 +267,7 @@ function renderSlotsGrid(containerId, slots, canPickNow, onPick) {
     const isInteractive = Boolean(onPick && canPickNow && !ch);
     const el = document.createElement(onPick ? 'button' : 'div');
     el.className = `slot-card ${ch ? 'filled' : ''} ${isInteractive ? 'selectable' : ''}`;
+    el.dataset.cat = cat.key;
     if (onPick) {
       el.type = 'button';
       el.disabled = !isInteractive;
@@ -358,7 +359,48 @@ function hideRoundReveal() {
 
 // ==================== BOT MODE ====================
 function createEmptySlots() {
-  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null };
+  return { str: null, spd: null, agi: null, abl: null, iq: null, sta: null, wil: null };
+}
+
+const SHOWCASE_TRIOS = [
+  ['satoru_gojo', 'sung_jinwoo', 'ryomen_sukuna'],
+  ['naruto_uzumaki', 'ichigo_kurosaki', 'levi_ackerman'],
+  ['tanjiro_kamado', 'saitama', 'madara_uchiha'],
+  ['frieren', 'killua_zoldyck', 'yor_forger'],
+  ['itachi_uchiha', 'eren_yeager', 'sasuke_uchiha']
+];
+let showcaseIdx = 0;
+
+function renderHomeShowcase() {
+  const wrap = document.getElementById('home-showcase-panels');
+  if (!wrap || !state.characters.length) return;
+  const byId = new Map(state.characters.map((c) => [c.id, c]));
+  const ids = SHOWCASE_TRIOS[showcaseIdx % SHOWCASE_TRIOS.length];
+  let picks = ids.map((id) => byId.get(id)).filter(Boolean);
+  if (picks.length < 3) {
+    picks = state.characters.slice(0, 3);
+  }
+  wrap.innerHTML = '';
+  for (const ch of picks) {
+    const card = document.createElement('div');
+    card.className = 'poster-strip';
+    const img = document.createElement('img');
+    img.src = charImgSrc(ch);
+    img.alt = ch.nameRu;
+    img.decoding = 'async';
+    attachImgFallback(img, ch);
+    const meta = document.createElement('div');
+    meta.className = 'poster-meta';
+    const an = document.createElement('div');
+    an.className = 'poster-anime';
+    an.textContent = ch.animeShort || ch.animeRu;
+    const nm = document.createElement('div');
+    nm.className = 'poster-name';
+    nm.textContent = ch.nameRu;
+    meta.append(an, nm);
+    card.append(img, meta);
+    wrap.appendChild(card);
+  }
 }
 
 function rollBotPair(usedSet) {
@@ -905,7 +947,13 @@ async function init() {
   net.configure(data.mode, { anime: data.anime, characters: data.characters });
 
   document.getElementById('hero-meta-text').textContent =
-    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 1 НА 1 / 20 СЕК`;
+    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 7 РАУНДОВ`;
+
+  renderHomeShowcase();
+  document.getElementById('btn-shuffle-showcase')?.addEventListener('click', () => {
+    showcaseIdx = (showcaseIdx + 1) % SHOWCASE_TRIOS.length;
+    renderHomeShowcase();
+  });
 
   buildAnimeFilterModal();
   const catalogModal = initCatalogModal(data.anime, data.characters);

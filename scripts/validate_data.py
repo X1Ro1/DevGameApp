@@ -19,7 +19,7 @@ else:
         chars.extend(json.loads((DATA / p).read_text(encoding="utf-8")))
 
 seen_ids = set()
-stat_keys = {"str", "spd", "agi", "abl", "iq", "sta"}
+stat_keys = {"str", "spd", "agi", "abl", "iq", "sta", "wil"}
 ability_types = {"shield", "burst", "crit", "blitz", "counter", "drain", "regen", "mind", "hax", "summon", "buff", "will"}
 errors = []
 
