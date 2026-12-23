@@ -1,10 +1,11 @@
+import { formatAbilityEffects, getAbilityFx, getAbilityTag } from './abilities.js';
 import { buildRoundDialogue } from './dialogues.js';
 
 export const CATEGORIES = [
   { key: 'str', label: 'Сила', short: 'СИЛ', icon: 'str', color: '#ff4c1f', desc: 'Разрушительная мощь ударов' },
   { key: 'spd', label: 'Скорость', short: 'СКР', icon: 'spd', color: '#f4d000', desc: 'Инициатива и темп атак' },
   { key: 'agi', label: 'Ловкость', short: 'ЛОВ', icon: 'agi', color: '#a8e024', desc: 'Уклонение, реакция и точность' },
-  { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#f3f1ea', desc: 'Козырная техника и эффект' },
+  { key: 'abl', label: 'Способность', short: 'СПС', icon: 'abl', color: '#f3f1ea', desc: 'Уникальная техника и эффект героя' },
   { key: 'iq',  label: 'IQ', short: 'IQ', icon: 'iq', color: '#d4d8df', desc: 'Стратегия, расчёт и криты' },
   { key: 'sta', label: 'Выносливость', short: 'ВЫН', icon: 'sta', color: '#e68c2e', desc: 'Запас HP и стойкость в бою' },
   { key: 'wil', label: 'Воля', short: 'ВОЛ', icon: 'wil', color: '#ffd900', desc: 'Боевой дух и решающий раунд' }
@@ -193,6 +194,67 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
   return lines;
 }
 
+function makeCombatant(side, name, slots, raw, syn) {
+  const char = slots.abl || { nameRu: name, ability: { name: 'Удар', type: 'burst', desc: '' } };
+  const ab = char.ability || { name: 'Удар', type: 'burst', desc: '' };
+  const fx = getAbilityFx(char);
+  const maxHp = calcMaxHp(raw, syn.bonusPct);
+  const barrier = clamp(fx.shieldStart || (ab.type === 'shield' ? 0.12 : 0), 0, 0.30);
+  const startShield = fx.shieldHp >= 140 ? Math.round(fx.shieldHp * 0.45) : 0;
+  return {
+    side,
+    name,
+    slots,
+    char,
+    ab,
+    fx,
+    raw,
+    syn,
+    maxHp,
+    hp: maxHp,
+    barrier,
+    shieldHp: startShield,
+    maxShieldHint: Math.max(240, fx.shieldHp + startShield, 1),
+    immortalRounds: 0,
+    silenceRounds: 0,
+    weakenPct: 0,
+    weakenRounds: 0,
+    dots: [],
+    buff: 0,
+    deathSaveUsed: false,
+    roundsWon: 0,
+    streak: 0,
+    bestStreak: 0
+  };
+}
+
+function snapshotDots(f) {
+  return f.dots.map((d) => ({ label: d.label, dmg: d.dmg, rounds: d.rounds }));
+}
+
+function tryDeathSave(f, triggers, subEvents, isOvertime = false) {
+  if (f.hp > 0 || f.deathSaveUsed) return false;
+  const ds = f.fx.deathSave || (f.ab.type === 'will' ? { pct: 0.16, buff: 0.12, shield: 0 } : null);
+  if (!ds) return false;
+  f.deathSaveUsed = true;
+  f.hp = Math.max(95, Math.round(f.maxHp * ds.pct));
+  f.buff = Math.min(0.45, f.buff + ds.buff);
+  if (ds.shield > 0) {
+    f.shieldHp = Math.min(420, f.shieldHp + ds.shield);
+    f.maxShieldHint = Math.max(f.maxShieldHint, f.shieldHp);
+  }
+  const title = isOvertime ? 'ЧУДО!' : 'ВТОРОЕ ДЫХАНИЕ!';
+  const shTxt = ds.shield > 0 ? ` + щит ${ds.shield}` : '';
+  triggers.push({
+    side: f.side,
+    name: f.ab.name,
+    type: 'will',
+    text: `${title} ${f.char.nameRu} отказывается падать (${f.hp} HP${shTxt})!`
+  });
+  subEvents.push({ kind: 'will', side: f.side, targetSide: f.side, value: f.hp, label: 'СПАСЕНИЕ ОТ KO!' });
+  return true;
+}
+
 export function simulateBattle(p1Input, p2Input, options = {}) {
   const seed = options.seed ?? Math.floor(Math.random() * 2147483647);
   const rng = createRng(seed);
@@ -207,28 +269,10 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
   const syn1 = calcSynergy(p1Slots);
   const syn2 = calcSynergy(p2Slots);
 
-  const maxHp1 = calcMaxHp(raw1, syn1.bonusPct);
-  const maxHp2 = calcMaxHp(raw2, syn2.bonusPct);
+  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1);
+  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2);
   const power1 = calcPowerRating(raw1, syn1.bonusPct);
   const power2 = calcPowerRating(raw2, syn2.bonusPct);
-
-  const ab1 = p1Slots.abl?.ability || { name: 'Удар', type: 'burst', desc: '' };
-  const ab2 = p2Slots.abl?.ability || { name: 'Удар', type: 'burst', desc: '' };
-
-  let hp1 = maxHp1;
-  let hp2 = maxHp2;
-  let shield1 = ab1.type === 'shield' ? 0.16 : 0;
-  let shield2 = ab2.type === 'shield' ? 0.16 : 0;
-  let buff1 = 0;
-  let buff2 = 0;
-  let willUsed1 = false;
-  let willUsed2 = false;
-  let roundsWon1 = 0;
-  let roundsWon2 = 0;
-  let streak1 = 0;
-  let streak2 = 0;
-  let bestStreak1 = 0;
-  let bestStreak2 = 0;
 
   const rounds = [];
 
@@ -238,43 +282,55 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     const c1 = p1Slots[catKey];
     const c2 = p2Slots[catKey];
 
-    const comeback1 = hp1 > 0 && hp1 <= maxHp1 * 0.38;
-    const comeback2 = hp2 > 0 && hp2 <= maxHp2 * 0.38;
+    const comeback1 = f1.hp > 0 && f1.hp <= f1.maxHp * 0.38;
+    const comeback2 = f2.hp > 0 && f2.hp <= f2.maxHp * 0.38;
 
-    const mult1 = 1 + syn1.bonusPct * 0.008 + buff1;
-    const mult2 = 1 + syn2.bonusPct * 0.008 + buff2;
+    const silenced1 = f1.silenceRounds > 0;
+    const silenced2 = f2.silenceRounds > 0;
+    const weak1 = f1.weakenRounds > 0 ? f1.weakenPct : 0;
+    const weak2 = f2.weakenRounds > 0 ? f2.weakenPct : 0;
+
+    const mult1 = Math.max(0.7, 1 + syn1.bonusPct * 0.008 + f1.buff - weak1 * 0.42);
+    const mult2 = Math.max(0.7, 1 + syn2.bonusPct * 0.008 + f2.buff - weak2 * 0.42);
 
     let haxEdge1 = 0;
     let haxEdge2 = 0;
     const triggers = [];
     const subEvents = [];
 
+    if (silenced1) {
+      subEvents.push({ kind: 'silence', side: 1, targetSide: 1, value: f1.silenceRounds, label: 'БЛОК ТЕХНИКИ' });
+    }
+    if (silenced2) {
+      subEvents.push({ kind: 'silence', side: 2, targetSide: 2, value: f2.silenceRounds, label: 'БЛОК ТЕХНИКИ' });
+    }
+
     // Passive hax reality-glitch before roll in IQ / STA rounds
     if (catKey === 'iq' || catKey === 'sta') {
-      if (ab1.type === 'hax' && rng() < 0.38) {
+      if (!silenced1 && f1.ab.type === 'hax' && rng() < 0.40) {
         haxEdge1 = 5 + Math.floor(rng() * 5);
-        triggers.push({ side: 1, name: ab1.name, type: 'hax', text: `Сбой правил (${p1Slots.abl.nameRu}): +${haxEdge1} к расчёту!` });
+        triggers.push({ side: 1, name: f1.ab.name, type: 'hax', text: `Сбой правил (${f1.char.nameRu}): +${haxEdge1} к расчёту!` });
         subEvents.push({ kind: 'hax', side: 1, targetSide: 1, value: haxEdge1, label: `Сбой +${haxEdge1}` });
       }
-      if (ab2.type === 'hax' && rng() < 0.38) {
+      if (!silenced2 && f2.ab.type === 'hax' && rng() < 0.40) {
         haxEdge2 = 5 + Math.floor(rng() * 5);
-        triggers.push({ side: 2, name: ab2.name, type: 'hax', text: `Сбой правил (${p2Slots.abl.nameRu}): +${haxEdge2} к расчёту!` });
+        triggers.push({ side: 2, name: f2.ab.name, type: 'hax', text: `Сбой правил (${f2.char.nameRu}): +${haxEdge2} к расчёту!` });
         subEvents.push({ kind: 'hax', side: 2, targetSide: 2, value: haxEdge2, label: `Сбой +${haxEdge2}` });
       }
     }
 
-    const eff1 = Math.round(raw1[catKey] * mult1 + (comeback1 ? 5 : 0) + haxEdge1 + (rng() * 9 - 4.5));
-    const eff2 = Math.round(raw2[catKey] * mult2 + (comeback2 ? 5 : 0) + haxEdge2 + (rng() * 9 - 4.5));
+    const eff1 = Math.round(raw1[catKey] * mult1 + (comeback1 ? 5 : 0) + haxEdge1 + (rng() * 8 - 4));
+    const eff2 = Math.round(raw2[catKey] * mult2 + (comeback2 ? 5 : 0) + haxEdge2 + (rng() * 8 - 4));
 
     const iqCritChance1 = clamp(
-      0.08 + raw1.iq * 0.0019 + (ab1.type === 'crit' ? 0.18 : 0) + (ab1.type === 'mind' ? 0.11 : 0) + (comeback1 ? 0.08 : 0),
+      0.08 + raw1.iq * 0.0018 + (!silenced1 ? f1.fx.critAdd : 0) + (comeback1 ? 0.08 : 0),
       0.06,
-      0.46
+      0.56
     );
     const iqCritChance2 = clamp(
-      0.08 + raw2.iq * 0.0019 + (ab2.type === 'crit' ? 0.18 : 0) + (ab2.type === 'mind' ? 0.11 : 0) + (comeback2 ? 0.08 : 0),
+      0.08 + raw2.iq * 0.0018 + (!silenced2 ? f2.fx.critAdd : 0) + (comeback2 ? 0.08 : 0),
       0.06,
-      0.46
+      0.56
     );
 
     const diff = eff1 - eff2;
@@ -282,37 +338,35 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     if (diff > 2) winner = 1;
     else if (diff < -2) winner = 2;
 
-    const prevStreak1 = streak1;
-    const prevStreak2 = streak2;
+    const prevStreak1 = f1.streak;
+    const prevStreak2 = f2.streak;
     let streakBreak = false;
     let winStreak = 0;
 
     if (winner === 1) {
-      streak1 += 1;
-      streak2 = 0;
-      bestStreak1 = Math.max(bestStreak1, streak1);
+      f1.streak += 1;
+      f2.streak = 0;
+      f1.bestStreak = Math.max(f1.bestStreak, f1.streak);
       if (prevStreak2 >= 2) streakBreak = true;
-      winStreak = streak1;
+      winStreak = f1.streak;
     } else if (winner === 2) {
-      streak2 += 1;
-      streak1 = 0;
-      bestStreak2 = Math.max(bestStreak2, streak2);
+      f2.streak += 1;
+      f1.streak = 0;
+      f2.bestStreak = Math.max(f2.bestStreak, f2.streak);
       if (prevStreak1 >= 2) streakBreak = true;
-      winStreak = streak2;
+      winStreak = f2.streak;
     } else {
-      streak1 = 0;
-      streak2 = 0;
+      f1.streak = 0;
+      f2.streak = 0;
     }
 
-    if (comeback1 && i > 0) {
-      subEvents.push({ kind: 'comeback', side: 1, targetSide: 1, value: 0, label: 'НА ПРЕДЕЛЕ' });
-    }
-    if (comeback2 && i > 0) {
-      subEvents.push({ kind: 'comeback', side: 2, targetSide: 2, value: 0, label: 'НА ПРЕДЕЛЕ' });
-    }
+    if (comeback1 && i > 0) subEvents.push({ kind: 'comeback', side: 1, targetSide: 1, value: 0, label: 'НА ПРЕДЕЛЕ' });
+    if (comeback2 && i > 0) subEvents.push({ kind: 'comeback', side: 2, targetSide: 2, value: 0, label: 'НА ПРЕДЕЛЕ' });
 
     let dmgTo1 = 0;
     let dmgTo2 = 0;
+    let trueDmgTo1 = 0;
+    let trueDmgTo2 = 0;
     let heal1 = 0;
     let heal2 = 0;
     let crit1 = false;
@@ -322,334 +376,449 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     let parry1 = false;
     let parry2 = false;
     let multiHit = false;
+    let ab1Activated = false;
+    let ab2Activated = false;
 
-    const baseScale = catKey === 'abl' ? 215 : catKey === 'wil' ? 210 : catKey === 'str' ? 190 : 162;
-    const advantageBonus = Math.min(Math.abs(diff) * 4.2, 230);
+    const queuedSilence = { 1: 0, 2: 0 };
+    const queuedWeaken = { 1: { pct: 0, rounds: 0 }, 2: { pct: 0, rounds: 0 } };
+    const queuedDots = { 1: [], 2: [] };
+
+    const baseScale = catKey === 'abl' ? 205 : catKey === 'wil' ? 208 : catKey === 'str' ? 186 : 160;
+    const advantageBonus = Math.min(Math.abs(diff) * 4.1, 225);
     const momentumMult = winStreak >= 2 ? 1 + Math.min(0.12, (winStreak - 1) * 0.05) : 1;
 
     if (winner === 1) {
-      roundsWon1++;
+      f1.roundsWon++;
       crit1 = rng() < iqCritChance1;
-      dmgTo2 = (baseScale + advantageBonus + raw1[catKey] * 1.1) * momentumMult;
-      dmgTo1 = 38 + raw2[catKey] * 0.56;
+      dmgTo2 = (baseScale + advantageBonus + raw1[catKey] * 1.05) * momentumMult * (1 - weak1);
+      dmgTo1 = (38 + raw2[catKey] * 0.54) * (1 - weak2);
       if (streakBreak) {
-        dmgTo2 += 38;
-        subEvents.push({ kind: 'streak', side: 1, targetSide: 2, value: 38, label: 'ПЕРЕХВАТ!' });
+        dmgTo2 += 36;
+        subEvents.push({ kind: 'streak', side: 1, targetSide: 2, value: 36, label: 'ПЕРЕХВАТ!' });
       }
-      if (crit1) dmgTo2 *= 1.26;
+      if (crit1) dmgTo2 *= 1.24;
     } else if (winner === 2) {
-      roundsWon2++;
+      f2.roundsWon++;
       crit2 = rng() < iqCritChance2;
-      dmgTo1 = (baseScale + advantageBonus + raw2[catKey] * 1.1) * momentumMult;
-      dmgTo2 = 38 + raw1[catKey] * 0.56;
+      dmgTo1 = (baseScale + advantageBonus + raw2[catKey] * 1.05) * momentumMult * (1 - weak2);
+      dmgTo2 = (38 + raw1[catKey] * 0.54) * (1 - weak1);
       if (streakBreak) {
-        dmgTo1 += 38;
-        subEvents.push({ kind: 'streak', side: 2, targetSide: 1, value: 38, label: 'ПЕРЕХВАТ!' });
+        dmgTo1 += 36;
+        subEvents.push({ kind: 'streak', side: 2, targetSide: 1, value: 36, label: 'ПЕРЕХВАТ!' });
       }
-      if (crit2) dmgTo1 *= 1.26;
+      if (crit2) dmgTo1 *= 1.24;
     } else {
-      dmgTo1 = 98 + raw2[catKey] * 0.85;
-      dmgTo2 = 98 + raw1[catKey] * 0.85;
+      dmgTo1 = (94 + raw2[catKey] * 0.80) * (1 - weak2);
+      dmgTo2 = (94 + raw1[catKey] * 0.80) * (1 - weak1);
     }
 
-    // Dodge / Parry reactions (especially on AGI round and close clashes)
-    if (catKey === 'agi' || (catKey !== 'abl' && catKey !== 'iq' && Math.abs(diff) <= 14)) {
-      const defSide = winner === 1 ? 2 : winner === 2 ? 1 : 0;
-      if (defSide > 0) {
-        const defAgi = defSide === 1 ? raw1.agi : raw2.agi;
-        const atkSpd = defSide === 1 ? raw2.spd : raw1.spd;
-        const dodgeChance = catKey === 'agi'
-          ? clamp(0.14 + (defAgi - atkSpd) * 0.004, 0.08, 0.34)
-          : clamp(0.04 + (defAgi - 68) * 0.003, 0.02, 0.14);
-        if (rng() < dodgeChance) {
-          const isParry = rng() < 0.42;
-          if (defSide === 1) {
-            if (isParry) {
-              parry1 = true;
-              dmgTo1 *= 0.62;
-              const riposte = roundNum(40 + raw1.agi * 0.45);
-              dmgTo2 += riposte;
-              multiHit = true;
-              triggers.push({ side: 1, name: 'Парирование', type: 'counter', text: `ПАРИРОВАНИЕ ${c1.nameRu}! Ответный удар ${riposte}!` });
-              subEvents.push({ kind: 'parry', side: 1, targetSide: 2, value: riposte, label: `ПАРИРОВАНИЕ ${riposte}` });
-            } else {
-              dodge1 = true;
-              dmgTo1 *= 0.5;
-              triggers.push({ side: 1, name: 'Уклонение', type: 'agi', text: `УКЛОНЕНИЕ! ${c1.nameRu} уходит от половины урона!` });
-              subEvents.push({ kind: 'dodge', side: 1, targetSide: 1, value: 0, label: 'УКЛОНЕНИЕ!' });
-            }
+    // Dodge / Parry reactions (AGI, SPD for speedsters, and close clashes)
+    const allowDodgeRound = catKey === 'agi' || catKey === 'spd' || (catKey !== 'abl' && catKey !== 'iq' && Math.abs(diff) <= 16);
+    if (allowDodgeRound && winner > 0) {
+      const def = winner === 1 ? f2 : f1;
+      const atk = winner === 1 ? f1 : f2;
+      const defSil = def.side === 1 ? silenced1 : silenced2;
+      const dodgeBonus = defSil ? 0 : def.fx.dodgeAdd;
+      const baseDodge = catKey === 'agi'
+        ? 0.14 + (def.raw.agi - atk.raw.spd) * 0.004
+        : catKey === 'spd'
+          ? 0.03 + dodgeBonus * 0.55
+          : 0.04 + (def.raw.agi - 68) * 0.003;
+      const dodgeChance = clamp(baseDodge + (catKey === 'spd' ? 0 : dodgeBonus * 0.48), 0.02, 0.44);
+      if (rng() < dodgeChance) {
+        const isParry = rng() < 0.42;
+        if (def.side === 1) {
+          if (isParry) {
+            parry1 = true;
+            dmgTo1 *= 0.60;
+            const riposte = roundNum(40 + raw1.agi * 0.45);
+            dmgTo2 += riposte;
+            multiHit = true;
+            triggers.push({ side: 1, name: 'Парирование', type: 'counter', text: `ПАРИРОВАНИЕ ${c1.nameRu}! Ответный удар ${riposte}!` });
+            subEvents.push({ kind: 'parry', side: 1, targetSide: 2, value: riposte, label: `ПАРИРОВАНИЕ ${riposte}` });
           } else {
-            if (isParry) {
-              parry2 = true;
-              dmgTo2 *= 0.62;
-              const riposte = roundNum(40 + raw2.agi * 0.45);
-              dmgTo1 += riposte;
-              multiHit = true;
-              triggers.push({ side: 2, name: 'Парирование', type: 'counter', text: `ПАРИРОВАНИЕ ${c2.nameRu}! Ответный удар ${riposte}!` });
-              subEvents.push({ kind: 'parry', side: 2, targetSide: 1, value: riposte, label: `ПАРИРОВАНИЕ ${riposte}` });
-            } else {
-              dodge2 = true;
-              dmgTo2 *= 0.5;
-              triggers.push({ side: 2, name: 'Уклонение', type: 'agi', text: `УКЛОНЕНИЕ! ${c2.nameRu} уходит от половины урона!` });
-              subEvents.push({ kind: 'dodge', side: 2, targetSide: 2, value: 0, label: 'УКЛОНЕНИЕ!' });
-            }
+            dodge1 = true;
+            dmgTo1 *= 0.48;
+            triggers.push({ side: 1, name: 'Уклонение', type: 'agi', text: `УКЛОНЕНИЕ! ${c1.nameRu} уходит от удара!` });
+            subEvents.push({ kind: 'dodge', side: 1, targetSide: 1, value: 0, label: 'УКЛОНЕНИЕ!' });
+          }
+        } else {
+          if (isParry) {
+            parry2 = true;
+            dmgTo2 *= 0.60;
+            const riposte = roundNum(40 + raw2.agi * 0.45);
+            dmgTo1 += riposte;
+            multiHit = true;
+            triggers.push({ side: 2, name: 'Парирование', type: 'counter', text: `ПАРИРОВАНИЕ ${c2.nameRu}! Ответный удар ${riposte}!` });
+            subEvents.push({ kind: 'parry', side: 2, targetSide: 1, value: riposte, label: `ПАРИРОВАНИЕ ${riposte}` });
+          } else {
+            dodge2 = true;
+            dmgTo2 *= 0.48;
+            triggers.push({ side: 2, name: 'Уклонение', type: 'agi', text: `УКЛОНЕНИЕ! ${c2.nameRu} уходит от удара!` });
+            subEvents.push({ kind: 'dodge', side: 2, targetSide: 2, value: 0, label: 'УКЛОНЕНИЕ!' });
           }
         }
       }
     }
 
-    // Apply signature ability triggers dramatically on the Ability round
+    // ==================== UNIQUE PER-CHARACTER ABILITIES ====================
     if (catKey === 'abl') {
-      const applyMainAbility = (side, ab, selfRaw, foeRaw) => {
-        const isOne = side === 1;
-        const name = isOne ? p1Name : p2Name;
-        const ch = isOne ? c1 : c2;
-        switch (ab.type) {
-          case 'burst': {
-            const extra = 86 + selfRaw.abl * 1.22;
-            if (isOne) dmgTo2 += extra; else dmgTo1 += extra;
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Взрывной урон +${roundNum(extra)}!` });
-            subEvents.push({ kind: 'burst', side, targetSide: isOne ? 2 : 1, value: roundNum(extra), label: `ВЗРЫВ +${roundNum(extra)}` });
-            break;
-          }
-          case 'shield': {
-            if (isOne) { dmgTo1 *= 0.4; shield1 = Math.max(shield1, 0.24); }
-            else { dmgTo2 *= 0.4; shield2 = Math.max(shield2, 0.24); }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Барьер поглотил 60% урона!` });
-            subEvents.push({ kind: 'shield', side, targetSide: side, value: 60, label: 'БАРЬЕР 60%' });
-            break;
-          }
-          case 'blitz': {
-            const extra = 62 + selfRaw.spd * 1.05;
-            if (isOne) dmgTo2 += extra; else dmgTo1 += extra;
-            multiHit = true;
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Двойной блиц +${roundNum(extra)}!` });
-            subEvents.push({ kind: 'blitz', side, targetSide: isOne ? 2 : 1, value: roundNum(extra), label: `БЛИЦ +${roundNum(extra)}` });
-            break;
-          }
-          case 'mind': {
-            const extra = 55 + selfRaw.iq * 1.15;
-            if (isOne) { dmgTo2 += extra; dmgTo1 *= 0.72; }
-            else { dmgTo1 += extra; dmgTo2 *= 0.72; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Расчёт пробил защиту +${roundNum(extra)}!` });
-            subEvents.push({ kind: 'mind', side, targetSide: isOne ? 2 : 1, value: roundNum(extra), label: `ПРОСЧЁТ +${roundNum(extra)}` });
-            break;
-          }
-          case 'hax': {
-            const swing = 82 + (selfRaw.abl * 0.85) + Math.floor(rng() * 105);
-            if (isOne) { dmgTo2 += swing; dmgTo1 *= 0.78; }
-            else { dmgTo1 += swing; dmgTo2 *= 0.78; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Искажение правил +${roundNum(swing)}!` });
-            subEvents.push({ kind: 'hax', side, targetSide: isOne ? 2 : 1, value: roundNum(swing), label: `АБСОЛЮТ +${roundNum(swing)}` });
-            break;
-          }
-          case 'summon': {
-            const extra = 58 + (selfRaw.abl + selfRaw.sta) * 0.54;
-            if (isOne) dmgTo2 += extra; else dmgTo1 += extra;
-            multiHit = true;
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Шквал призыва +${roundNum(extra)}!` });
-            subEvents.push({ kind: 'summon', side, targetSide: isOne ? 2 : 1, value: roundNum(extra), label: `ПРИЗЫВ +${roundNum(extra)}` });
-            break;
-          }
-          case 'drain': {
-            const steal = 84 + selfRaw.abl * 0.82;
-            if (isOne) { dmgTo2 += steal * 0.65; heal1 += steal; }
-            else { dmgTo1 += steal * 0.65; heal2 += steal; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Поглощение +${roundNum(steal)} HP!` });
-            subEvents.push({ kind: 'drain', side, targetSide: side, value: roundNum(steal), label: `ВАМПИРИЗМ +${roundNum(steal)}` });
-            break;
-          }
-          case 'regen': {
-            const h = 115 + selfRaw.sta * 1.1;
-            if (isOne) heal1 += h; else heal2 += h;
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Регенерация +${roundNum(h)} HP!` });
-            subEvents.push({ kind: 'regen', side, targetSide: side, value: roundNum(h), label: `РЕГЕН +${roundNum(h)}` });
-            break;
-          }
-          case 'counter': {
-            const ref = 76 + foeRaw.str * 0.85;
-            if (isOne) { dmgTo2 += ref; dmgTo1 *= 0.7; }
-            else { dmgTo1 += ref; dmgTo2 *= 0.7; }
-            multiHit = true;
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Контратака +${roundNum(ref)}!` });
-            subEvents.push({ kind: 'counter', side, targetSide: isOne ? 2 : 1, value: roundNum(ref), label: `КОНТРА +${roundNum(ref)}` });
-            break;
-          }
-          case 'crit': {
-            const extra = 68 + selfRaw.agi * 0.96;
-            if (isOne) { dmgTo2 += extra; crit1 = true; }
-            else { dmgTo1 += extra; crit2 = true; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Точный крит в слабое место!` });
-            subEvents.push({ kind: 'burst', side, targetSide: isOne ? 2 : 1, value: roundNum(extra), label: `СЛАБОЕ МЕСТО +${roundNum(extra)}` });
-            break;
-          }
-          case 'buff': {
-            if (isOne) { buff1 += 0.14; dmgTo2 += 56; }
-            else { buff2 += 0.14; dmgTo1 += 56; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Пробуждение +14% к статам!` });
-            subEvents.push({ kind: 'comeback', side, targetSide: side, value: 14, label: 'ПРОБУЖДЕНИЕ +14%' });
-            break;
-          }
-          case 'will': {
-            const h = 100 + selfRaw.sta * 0.85;
-            if (isOne) { heal1 += h; buff1 += 0.11; }
-            else { heal2 += h; buff2 += 0.11; }
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${ch.nameRu}: Несгибаемая воля (+${roundNum(h)} HP)!` });
-            subEvents.push({ kind: 'regen', side, targetSide: side, value: roundNum(h), label: `ВОЛЯ +${roundNum(h)}` });
-            break;
-          }
-          default:
-            triggers.push({ side, name: ab.name, type: ab.type, text: `${name}: ${ab.name}` });
+      const executeUniqueKit = (self, foe, selfSilenced) => {
+        const fx = self.fx;
+        const isOne = self.side === 1;
+        const foeSide = isOne ? 2 : 1;
+        const scaleFactor = selfSilenced ? 0.35 : 1.0;
+
+        if (selfSilenced) {
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'silence',
+            text: `ПОДАВЛЕНО! Техника ${self.char.nameRu} ослаблена на 65%!`
+          });
+        } else {
+          if (isOne) ab1Activated = true;
+          else ab2Activated = true;
+        }
+
+        // Self HP cost (Eight Gates, Berserk EVA-01, etc.)
+        if (!selfSilenced && fx.selfCostPct > 0) {
+          const cost = Math.round(self.maxHp * fx.selfCostPct);
+          self.hp = Math.max(100, self.hp - cost);
+          subEvents.push({ kind: 'cost', side: self.side, targetSide: self.side, value: cost, label: `ЦЕНА -${cost}` });
+        }
+
+        // Temporary Immortality / Invulnerability Sphere (Koro-sensei, Obito, Boros, Rei, C.C., Mumen...)
+        if (!selfSilenced && fx.immortalRounds > 0) {
+          self.immortalRounds = Math.max(self.immortalRounds, fx.immortalRounds + 1);
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'immortal',
+            text: `НЕУЯЗВИМОСТЬ! ${self.char.nameRu} входит в абсолютную защиту (-90% урона)!`
+          });
+          subEvents.push({ kind: 'immortal', side: self.side, targetSide: self.side, value: fx.immortalRounds, label: 'БЕССМЕРТИЕ!' });
+        }
+
+        // Absorbable HP Shield (Susanoo, Infinity, AT-field, Hermes Shield, Senbonzakura...)
+        if (fx.shieldHp > 0) {
+          const addSh = roundNum(fx.shieldHp * scaleFactor);
+          self.shieldHp = Math.min(440, self.shieldHp + addSh);
+          self.maxShieldHint = Math.max(self.maxShieldHint, self.shieldHp);
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'shield',
+            text: `${self.char.nameRu} поднимает щит +${addSh} HP!`
+          });
+          subEvents.push({ kind: 'shield', side: self.side, targetSide: self.side, value: addSh, label: `ЩИТ +${addSh}` });
+        }
+
+        // Stat/Technique Copy (Rimuru, Chrollo, Guy Crimson, Yuta, Kakashi...)
+        if (!selfSilenced && fx.copyPct > 0) {
+          const edge = Math.max(0, foe.raw.abl - self.raw.abl) + 12;
+          self.buff = Math.min(0.45, self.buff + fx.copyPct * 0.55);
+          const copyHit = roundNum(edge * fx.copyPct * 2.4);
+          if (isOne) dmgTo2 += copyHit; else dmgTo1 += copyHit;
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'copy',
+            text: `${self.char.nameRu} копирует технику врага (+${Math.round(fx.copyPct * 100)}%)!`
+          });
+          subEvents.push({ kind: 'hax', side: self.side, targetSide: self.side, value: Math.round(fx.copyPct * 100), label: `КОПИЯ ${Math.round(fx.copyPct * 100)}%` });
+        }
+
+        // Stat Buff (Erwin, Deku, Mumen...)
+        if (!selfSilenced && fx.buffAtk > 0) {
+          self.buff = Math.min(0.45, self.buff + fx.buffAtk);
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'buff',
+            text: `${self.char.nameRu}: усиление +${Math.round(fx.buffAtk * 100)}% до конца боя!`
+          });
+          subEvents.push({ kind: 'comeback', side: self.side, targetSide: self.side, value: Math.round(fx.buffAtk * 100), label: `БАФФ +${Math.round(fx.buffAtk * 100)}%` });
+        }
+
+        // Signature Bonus Damage scaled by character's key stat
+        const scaleStatVal = self.raw[fx.scaleStat] ?? self.raw.abl;
+        let sigHit = roundNum(fx.bonusDmg * (0.62 + scaleStatVal / 145) * scaleFactor);
+        if (!selfSilenced && fx.executePct > 0 && foe.hp <= foe.maxHp * 0.48) {
+          sigHit = roundNum(sigHit * (1 + fx.executePct));
+          subEvents.push({ kind: 'burst', side: self.side, targetSide: foeSide, value: sigHit, label: 'КАЗНЬ!' });
+        }
+        if (sigHit > 0) {
+          if (isOne) dmgTo2 += sigHit; else dmgTo1 += sigHit;
+        }
+
+        // Multi-Hit Follow-up Barrage (Byakuya, Minato, Korosensei, Jinwoo, Yoriichi, Levi...)
+        if (!selfSilenced && fx.multiHit >= 2) {
+          const extraHits = (fx.multiHit - 1) * roundNum(22 + scaleStatVal * 0.24);
+          if (isOne) dmgTo2 += extraHits; else dmgTo1 += extraHits;
+          multiHit = true;
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'blitz',
+            text: `${self.char.nameRu}: серия ×${fx.multiHit} (+${extraHits})!`
+          });
+          subEvents.push({ kind: 'blitz', side: self.side, targetSide: foeSide, value: extraHits, label: `СЕРИЯ ×${fx.multiHit}` });
+        }
+
+        // True Damage (bypasses barrier & HP shield! Sukuna, Gojo, Saitama, Maki, Ubel, Ainz...)
+        if (!selfSilenced && fx.trueDmg > 0) {
+          const td = roundNum(fx.trueDmg * (0.72 + self.raw.abl / 250));
+          if (isOne) trueDmgTo2 += td; else trueDmgTo1 += td;
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'hax',
+            text: `${self.char.nameRu}: пробивает щиты (${td} чист. урона)!`
+          });
+          subEvents.push({ kind: 'hax', side: self.side, targetSide: foeSide, value: td, label: `ЧИСТ. +${td}` });
+        }
+
+        // Guaranteed Crit
+        if (!selfSilenced && fx.critForce) {
+          if (isOne && !crit1) { crit1 = true; dmgTo2 *= 1.18; }
+          if (!isOne && !crit2) { crit2 = true; dmgTo1 *= 1.18; }
+        }
+
+        // Flat Heal
+        if (fx.healFlat > 0) {
+          const h = roundNum(fx.healFlat * scaleFactor);
+          if (isOne) heal1 += h; else heal2 += h;
+          triggers.push({ side: self.side, name: self.ab.name, type: 'regen', text: `${self.char.nameRu} восстанавливает +${h} HP!` });
+          subEvents.push({ kind: 'regen', side: self.side, targetSide: self.side, value: h, label: `РЕГЕН +${h}` });
+        }
+
+        // Lifesteal
+        if (!selfSilenced && fx.lifestealPct > 0) {
+          const dealtBase = (isOne ? dmgTo2 : dmgTo1) + sigHit;
+          const drain = roundNum(Math.min(185, dealtBase * fx.lifestealPct));
+          if (isOne) heal1 += drain; else heal2 += drain;
+          triggers.push({ side: self.side, name: self.ab.name, type: 'drain', text: `${self.char.nameRu}: вампиризм +${drain} HP!` });
+          subEvents.push({ kind: 'drain', side: self.side, targetSide: self.side, value: drain, label: `ВАМПИР +${drain}` });
+        }
+
+        // Silence enemy technique (Aizawa, Aizen, Itachi, Lelouch, L, Jeremiah, Gojo, Kurapika...)
+        if (!selfSilenced && fx.silenceRounds > 0) {
+          queuedSilence[foeSide] = Math.max(queuedSilence[foeSide], fx.silenceRounds);
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'silence',
+            text: `${self.char.nameRu} блокирует технику врага (${fx.silenceRounds} р.)!`
+          });
+          subEvents.push({ kind: 'silence', side: self.side, targetSide: foeSide, value: fx.silenceRounds, label: `БЛОК ${fx.silenceRounds}р` });
+        }
+
+        // Weaken enemy damage/roll
+        if (!selfSilenced && fx.weakenPct > 0) {
+          const cur = queuedWeaken[foeSide];
+          queuedWeaken[foeSide] = {
+            pct: Math.max(cur.pct, fx.weakenPct),
+            rounds: Math.max(cur.rounds, fx.weakenRounds || 1)
+          };
+          subEvents.push({ kind: 'mind', side: self.side, targetSide: foeSide, value: Math.round(fx.weakenPct * 100), label: `СЛАБОСТЬ -${Math.round(fx.weakenPct * 100)}%` });
+        }
+
+        // DoT: Amaterasu, Wisteria poison, Cleave, Death Note heart attack, Decay...
+        if (!selfSilenced && fx.dot) {
+          queuedDots[foeSide].push({
+            dmg: fx.dot.dmg,
+            rounds: fx.dot.rounds,
+            label: fx.dot.label
+          });
+          triggers.push({
+            side: self.side,
+            name: self.ab.name,
+            type: 'dot',
+            text: `${self.char.nameRu} накладывает «${fx.dot.label}» (${fx.dot.dmg}×${fx.dot.rounds} р.)!`
+          });
+          subEvents.push({ kind: 'dot', side: self.side, targetSide: foeSide, value: fx.dot.dmg, label: `${fx.dot.label.toUpperCase()}` });
+        }
+
+        // Main damage callout if nothing louder already wrote burst/true/multi
+        if (sigHit >= 45 && !subEvents.some((e) => e.side === self.side && (e.kind === 'blitz' || e.kind === 'burst'))) {
+          subEvents.push({ kind: 'burst', side: self.side, targetSide: foeSide, value: sigHit, label: `+${sigHit}` });
         }
       };
 
-      applyMainAbility(1, ab1, raw1, raw2);
-      applyMainAbility(2, ab2, raw2, raw1);
+      executeUniqueKit(f1, f2, silenced1);
+      executeUniqueKit(f2, f1, silenced2);
     } else {
-      // Lively passive triggers across regular rounds for all archetypes
-      if (ab1.type === 'blitz' && catKey === 'spd') {
-        const extra = 42 + raw1.spd * 0.42;
-        dmgTo2 += extra;
-        multiHit = true;
-        triggers.push({ side: 1, name: ab1.name, type: 'blitz', text: `Двойной блиц ${p1Slots.abl.nameRu}: +${roundNum(extra)}!` });
-        subEvents.push({ kind: 'blitz', side: 1, targetSide: 2, value: roundNum(extra), label: `2-й удар +${roundNum(extra)}` });
-      }
-      if (ab2.type === 'blitz' && catKey === 'spd') {
-        const extra = 42 + raw2.spd * 0.42;
-        dmgTo1 += extra;
-        multiHit = true;
-        triggers.push({ side: 2, name: ab2.name, type: 'blitz', text: `Двойной блиц ${p2Slots.abl.nameRu}: +${roundNum(extra)}!` });
-        subEvents.push({ kind: 'blitz', side: 2, targetSide: 1, value: roundNum(extra), label: `2-й удар +${roundNum(extra)}` });
-      }
+      // ==================== CHARACTER-SPECIFIC PASSIVES ON OTHER ROUNDS ====================
+      const applyPassive = (self, foe, selfSilenced) => {
+        if (selfSilenced) return;
+        const fx = self.fx;
+        const isOne = self.side === 1;
+        const foeSide = isOne ? 2 : 1;
 
-      if (ab1.type === 'burst' && catKey === 'str' && winner === 1) {
-        const extra = 38 + raw1.abl * 0.36;
-        dmgTo2 += extra;
-        triggers.push({ side: 1, name: ab1.name, type: 'burst', text: `Перегрузка ${p1Slots.abl.nameRu}: +${roundNum(extra)}!` });
-        subEvents.push({ kind: 'burst', side: 1, targetSide: 2, value: roundNum(extra), label: `ПЕРЕГРУЗКА +${roundNum(extra)}` });
-      }
-      if (ab2.type === 'burst' && catKey === 'str' && winner === 2) {
-        const extra = 38 + raw2.abl * 0.36;
-        dmgTo1 += extra;
-        triggers.push({ side: 2, name: ab2.name, type: 'burst', text: `Перегрузка ${p2Slots.abl.nameRu}: +${roundNum(extra)}!` });
-        subEvents.push({ kind: 'burst', side: 2, targetSide: 1, value: roundNum(extra), label: `ПЕРЕГРУЗКА +${roundNum(extra)}` });
-      }
+        if (catKey === fx.passiveCat) {
+          const statVal = self.raw[fx.scaleStat] ?? self.raw.abl;
+          if (fx.bonusDmg > 0 && (winner === self.side || catKey === 'spd' || catKey === 'iq')) {
+            const pDmg = roundNum(Math.min(72, fx.bonusDmg * 0.34 + statVal * 0.16));
+            if (isOne) dmgTo2 += pDmg; else dmgTo1 += pDmg;
+            if (fx.multiHit >= 2) multiHit = true;
+            triggers.push({ side: self.side, name: self.ab.name, type: self.ab.type, text: `Пассивка «${self.ab.name}»: +${pDmg}!` });
+            subEvents.push({ kind: fx.multiHit >= 2 ? 'blitz' : 'burst', side: self.side, targetSide: foeSide, value: pDmg, label: `ПАССИВ +${pDmg}` });
+          } else if (fx.healFlat > 0 && self.hp < self.maxHp * 0.90) {
+            const h = roundNum(fx.healFlat * 0.30);
+            if (isOne) heal1 += h; else heal2 += h;
+            triggers.push({ side: self.side, name: self.ab.name, type: 'regen', text: `Пассивка «${self.ab.name}»: +${h} HP` });
+            subEvents.push({ kind: 'regen', side: self.side, targetSide: self.side, value: h, label: `РЕГЕН +${h}` });
+          } else if (fx.shieldHp > 0 && self.shieldHp < 140) {
+            const sh = roundNum(fx.shieldHp * 0.25);
+            self.shieldHp = Math.min(440, self.shieldHp + sh);
+            self.maxShieldHint = Math.max(self.maxShieldHint, self.shieldHp);
+            subEvents.push({ kind: 'shield', side: self.side, targetSide: self.side, value: sh, label: `ЩИТ +${sh}` });
+          } else if (fx.weakenPct > 0 && foe.weakenRounds === 0) {
+            queuedWeaken[foeSide] = { pct: fx.weakenPct * 0.6, rounds: 1 };
+            subEvents.push({ kind: 'mind', side: self.side, targetSide: foeSide, value: Math.round(fx.weakenPct * 60), label: 'РАСЧЁТ' });
+          }
+        }
 
-      if (ab1.type === 'counter' && winner === 2 && !parry1 && rng() < 0.55) {
-        const ref = 48 + raw1.abl * 0.48;
+        // Lifesteal small sip on STR/STA win
+        if (fx.lifestealPct > 0 && (catKey === 'str' || catKey === 'sta') && winner === self.side && self.hp < self.maxHp * 0.92) {
+          const sip = roundNum(30 + self.raw.abl * 0.24);
+          if (isOne) heal1 += sip; else heal2 += sip;
+          subEvents.push({ kind: 'drain', side: self.side, targetSide: self.side, value: sip, label: `+${sip} HP` });
+        }
+
+        // Ramp per round (Metal Bat, Kenpachi, Garou, Deku, Megumi...)
+        const incoming = isOne ? dmgTo1 : dmgTo2;
+        if (fx.rampPerRound > 0 && incoming >= 120 && self.buff < 0.28) {
+          self.buff = Math.min(0.28, self.buff + fx.rampPerRound);
+          subEvents.push({ kind: 'comeback', side: self.side, targetSide: self.side, value: Math.round(fx.rampPerRound * 100), label: `РАЗГОН +${Math.round(fx.rampPerRound * 100)}%` });
+        }
+      };
+
+      applyPassive(f1, f2, silenced1);
+      applyPassive(f2, f1, silenced2);
+    }
+
+    // ==================== COUNTER / SWAP REFLECTION (Amenotejikara, Antithesis, Full Counter...) ====================
+    if (!silenced1 && f1.fx.counterPct > 0 && (catKey === 'abl' || (winner === 2 && !parry1 && rng() < 0.60))) {
+      const ref = roundNum(Math.min(165, dmgTo1 * f1.fx.counterPct));
+      if (ref >= 22) {
         dmgTo2 += ref;
+        dmgTo1 *= Math.max(0.65, 1 - f1.fx.counterPct * 0.45);
         multiHit = true;
-        triggers.push({ side: 1, name: ab1.name, type: 'counter', text: `Контратака ${p1Slots.abl.nameRu}: ${roundNum(ref)}!` });
-        subEvents.push({ kind: 'counter', side: 1, targetSide: 2, value: roundNum(ref), label: `КОНТРА +${roundNum(ref)}` });
+        triggers.push({ side: 1, name: f1.ab.name, type: 'counter', text: `${f1.char.nameRu} отражает ${ref} урона!` });
+        subEvents.push({ kind: 'counter', side: 1, targetSide: 2, value: ref, label: `КОНТРА ${ref}` });
       }
-      if (ab2.type === 'counter' && winner === 1 && !parry2 && rng() < 0.55) {
-        const ref = 48 + raw2.abl * 0.48;
+    }
+    if (!silenced2 && f2.fx.counterPct > 0 && (catKey === 'abl' || (winner === 1 && !parry2 && rng() < 0.60))) {
+      const ref = roundNum(Math.min(165, dmgTo2 * f2.fx.counterPct));
+      if (ref >= 22) {
         dmgTo1 += ref;
+        dmgTo2 *= Math.max(0.65, 1 - f2.fx.counterPct * 0.45);
         multiHit = true;
-        triggers.push({ side: 2, name: ab2.name, type: 'counter', text: `Контратака ${p2Slots.abl.nameRu}: ${roundNum(ref)}!` });
-        subEvents.push({ kind: 'counter', side: 2, targetSide: 1, value: roundNum(ref), label: `КОНТРА +${roundNum(ref)}` });
-      }
-
-      if (ab1.type === 'drain' && (catKey === 'str' || catKey === 'sta') && winner === 1 && hp1 < maxHp1 * 0.92) {
-        const sip = 34 + raw1.abl * 0.28;
-        heal1 += sip;
-        triggers.push({ side: 1, name: ab1.name, type: 'drain', text: `Поглощение ${p1Slots.abl.nameRu}: +${roundNum(sip)} HP` });
-        subEvents.push({ kind: 'drain', side: 1, targetSide: 1, value: roundNum(sip), label: `+${roundNum(sip)} HP` });
-      }
-      if (ab2.type === 'drain' && (catKey === 'str' || catKey === 'sta') && winner === 2 && hp2 < maxHp2 * 0.92) {
-        const sip = 34 + raw2.abl * 0.28;
-        heal2 += sip;
-        triggers.push({ side: 2, name: ab2.name, type: 'drain', text: `Поглощение ${p2Slots.abl.nameRu}: +${roundNum(sip)} HP` });
-        subEvents.push({ kind: 'drain', side: 2, targetSide: 2, value: roundNum(sip), label: `+${roundNum(sip)} HP` });
-      }
-
-      if (ab1.type === 'regen' && i >= 2 && hp1 < maxHp1 * 0.88) {
-        const h = 42 + raw1.sta * 0.34;
-        heal1 += h;
-        triggers.push({ side: 1, name: ab1.name, type: 'regen', text: `Реген ${p1Slots.abl.nameRu}: +${roundNum(h)} HP` });
-        subEvents.push({ kind: 'regen', side: 1, targetSide: 1, value: roundNum(h), label: `РЕГЕН +${roundNum(h)}` });
-      }
-      if (ab2.type === 'regen' && i >= 2 && hp2 < maxHp2 * 0.88) {
-        const h = 42 + raw2.sta * 0.34;
-        heal2 += h;
-        triggers.push({ side: 2, name: ab2.name, type: 'regen', text: `Реген ${p2Slots.abl.nameRu}: +${roundNum(h)} HP` });
-        subEvents.push({ kind: 'regen', side: 2, targetSide: 2, value: roundNum(h), label: `РЕГЕН +${roundNum(h)}` });
-      }
-
-      if (ab1.type === 'mind' && catKey === 'iq') {
-        dmgTo1 *= 0.78;
-        triggers.push({ side: 1, name: ab1.name, type: 'mind', text: `Просчёт ${p1Slots.abl.nameRu}: -22% входящего урона!` });
-        subEvents.push({ kind: 'mind', side: 1, targetSide: 1, value: 22, label: 'ПРОСЧЁТ -22%' });
-      }
-      if (ab2.type === 'mind' && catKey === 'iq') {
-        dmgTo2 *= 0.78;
-        triggers.push({ side: 2, name: ab2.name, type: 'mind', text: `Просчёт ${p2Slots.abl.nameRu}: -22% входящего урона!` });
-        subEvents.push({ kind: 'mind', side: 2, targetSide: 2, value: 22, label: 'ПРОСЧЁТ -22%' });
-      }
-
-      if (ab1.type === 'summon' && (catKey === 'str' || catKey === 'agi') && rng() < 0.48) {
-        const assist = 36 + raw1.abl * 0.34;
-        dmgTo2 += assist;
-        multiHit = true;
-        triggers.push({ side: 1, name: ab1.name, type: 'summon', text: `Ассист призыва ${p1Slots.abl.nameRu}: +${roundNum(assist)}!` });
-        subEvents.push({ kind: 'summon', side: 1, targetSide: 2, value: roundNum(assist), label: `АССИСТ +${roundNum(assist)}` });
-      }
-      if (ab2.type === 'summon' && (catKey === 'str' || catKey === 'agi') && rng() < 0.48) {
-        const assist = 36 + raw2.abl * 0.34;
-        dmgTo1 += assist;
-        multiHit = true;
-        triggers.push({ side: 2, name: ab2.name, type: 'summon', text: `Ассист призыва ${p2Slots.abl.nameRu}: +${roundNum(assist)}!` });
-        subEvents.push({ kind: 'summon', side: 2, targetSide: 1, value: roundNum(assist), label: `АССИСТ +${roundNum(assist)}` });
-      }
-
-      if (ab1.type === 'buff' && dmgTo1 >= 150 && buff1 < 0.22) {
-        buff1 += 0.04;
-        subEvents.push({ kind: 'comeback', side: 1, targetSide: 1, value: 4, label: 'РАЗГОН +4%' });
-      }
-      if (ab2.type === 'buff' && dmgTo2 >= 150 && buff2 < 0.22) {
-        buff2 += 0.04;
-        subEvents.push({ kind: 'comeback', side: 2, targetSide: 2, value: 4, label: 'РАЗГОН +4%' });
+        triggers.push({ side: 2, name: f2.ab.name, type: 'counter', text: `${f2.char.nameRu} отражает ${ref} урона!` });
+        subEvents.push({ kind: 'counter', side: 2, targetSide: 1, value: ref, label: `КОНТРА ${ref}` });
       }
     }
 
-    // Apply passive shields and record visible blocked amount
-    const rawDmgTo1 = dmgTo1;
-    const rawDmgTo2 = dmgTo2;
-    dmgTo1 = roundNum(dmgTo1 * (1 - shield1));
-    dmgTo2 = roundNum(dmgTo2 * (1 - shield2));
-    const blocked1 = Math.max(0, roundNum(rawDmgTo1 - dmgTo1));
-    const blocked2 = Math.max(0, roundNum(rawDmgTo2 - dmgTo2));
-    if (blocked1 >= 24 && catKey !== 'abl') {
-      subEvents.push({ kind: 'shield', side: 1, targetSide: 1, value: blocked1, label: `БЛОК -${blocked1}` });
+    // ==================== DAMAGE MITIGATION PIPELINE ====================
+    const applyMitigation = (def, rawDmg, trueDmg) => {
+      const afterBarrier = roundNum(rawDmg * (1 - def.barrier));
+      const barrierBlocked = Math.max(0, roundNum(rawDmg - afterBarrier));
+      const shieldAbsorbed = Math.min(def.shieldHp, afterBarrier);
+      def.shieldHp = Math.max(0, def.shieldHp - shieldAbsorbed);
+      let finalHpDmg = (afterBarrier - shieldAbsorbed) + roundNum(trueDmg);
+
+      let immortalBlocked = 0;
+      if (def.immortalRounds > 0 && finalHpDmg > 0) {
+        const reduced = Math.max(12, Math.round(finalHpDmg * 0.12));
+        immortalBlocked = finalHpDmg - reduced;
+        finalHpDmg = reduced;
+      }
+      return {
+        finalHpDmg,
+        blockedTotal: barrierBlocked + shieldAbsorbed + immortalBlocked,
+        shieldAbsorbed,
+        immortalBlocked
+      };
+    };
+
+    const m1 = applyMitigation(f1, dmgTo1, trueDmgTo1);
+    const m2 = applyMitigation(f2, dmgTo2, trueDmgTo2);
+    dmgTo1 = m1.finalHpDmg;
+    dmgTo2 = m2.finalHpDmg;
+    const blocked1 = m1.blockedTotal;
+    const blocked2 = m2.blockedTotal;
+
+    if (m1.immortalBlocked >= 40) {
+      subEvents.push({ kind: 'immortal', side: 1, targetSide: 1, value: m1.immortalBlocked, label: `НЕУЯЗВИМ -${m1.immortalBlocked}` });
+    } else if (m1.shieldAbsorbed >= 24) {
+      subEvents.push({ kind: 'shield', side: 1, targetSide: 1, value: m1.shieldAbsorbed, label: `ЩИТ -${m1.shieldAbsorbed}` });
     }
-    if (blocked2 >= 24 && catKey !== 'abl') {
-      subEvents.push({ kind: 'shield', side: 2, targetSide: 2, value: blocked2, label: `БЛОК -${blocked2}` });
+    if (m2.immortalBlocked >= 40) {
+      subEvents.push({ kind: 'immortal', side: 2, targetSide: 2, value: m2.immortalBlocked, label: `НЕУЯЗВИМ -${m2.immortalBlocked}` });
+    } else if (m2.shieldAbsorbed >= 24) {
+      subEvents.push({ kind: 'shield', side: 2, targetSide: 2, value: m2.shieldAbsorbed, label: `ЩИТ -${m2.shieldAbsorbed}` });
     }
 
     heal1 = roundNum(heal1);
     heal2 = roundNum(heal2);
 
-    hp1 = clamp(hp1 - dmgTo1 + heal1, 0, maxHp1);
-    hp2 = clamp(hp2 - dmgTo2 + heal2, 0, maxHp2);
+    f1.hp = clamp(f1.hp - dmgTo1 + heal1, f1.immortalRounds > 0 ? 1 : 0, f1.maxHp);
+    f2.hp = clamp(f2.hp - dmgTo2 + heal2, f2.immortalRounds > 0 ? 1 : 0, f2.maxHp);
 
-    // Willpower second wind prevents an early KO once!
-    if (hp1 <= 0 && !willUsed1 && ab1.type === 'will') {
-      willUsed1 = true;
-      hp1 = Math.max(100, Math.round(maxHp1 * 0.15));
-      buff1 += 0.14;
-      triggers.push({ side: 1, name: ab1.name, type: 'will', text: `ВТОРОЕ ДЫХАНИЕ! ${p1Name} выживает с ${hp1} HP!` });
-      subEvents.push({ kind: 'will', side: 1, targetSide: 1, value: hp1, label: 'ВТОРОЕ ДЫХАНИЕ!' });
+    // Tick EXISTING DoTs (burn / poison / bleed / Amaterasu / Death Note)
+    let dotDmg1 = 0;
+    let dotDmg2 = 0;
+    const tickDots = (target) => {
+      let total = 0;
+      const keep = [];
+      for (const d of target.dots) {
+        const hit = target.immortalRounds > 0 ? Math.max(4, Math.round(d.dmg * 0.25)) : d.dmg;
+        total += hit;
+        triggers.push({
+          side: target.side,
+          name: d.label,
+          type: 'dot',
+          text: `${d.label}: ${target.name} теряет ${hit} HP!`
+        });
+        subEvents.push({ kind: 'dot', side: target.side, targetSide: target.side, value: hit, label: `${d.label} -${hit}` });
+        if (d.rounds - 1 > 0) keep.push({ ...d, rounds: d.rounds - 1 });
+      }
+      target.dots = keep;
+      target.hp = clamp(target.hp - total, target.immortalRounds > 0 ? 1 : 0, target.maxHp);
+      return total;
+    };
+    dotDmg1 = tickDots(f1);
+    dotDmg2 = tickDots(f2);
+
+    // Death-save / Second Wind checks
+    tryDeathSave(f1, triggers, subEvents, false);
+    tryDeathSave(f2, triggers, subEvents, false);
+
+    // Decrement round-scoped statuses, then apply newly queued debuffs/DoTs
+    if (f1.immortalRounds > 0) f1.immortalRounds -= 1;
+    if (f2.immortalRounds > 0) f2.immortalRounds -= 1;
+    if (f1.silenceRounds > 0) f1.silenceRounds -= 1;
+    if (f2.silenceRounds > 0) f2.silenceRounds -= 1;
+    if (f1.weakenRounds > 0) { f1.weakenRounds -= 1; if (f1.weakenRounds === 0) f1.weakenPct = 0; }
+    if (f2.weakenRounds > 0) { f2.weakenRounds -= 1; if (f2.weakenRounds === 0) f2.weakenPct = 0; }
+
+    if (queuedSilence[1] > 0) f1.silenceRounds = Math.max(f1.silenceRounds, queuedSilence[1]);
+    if (queuedSilence[2] > 0) f2.silenceRounds = Math.max(f2.silenceRounds, queuedSilence[2]);
+    if (queuedWeaken[1].rounds > 0) {
+      f1.weakenPct = Math.max(f1.weakenPct, queuedWeaken[1].pct);
+      f1.weakenRounds = Math.max(f1.weakenRounds, queuedWeaken[1].rounds);
     }
-    if (hp2 <= 0 && !willUsed2 && ab2.type === 'will') {
-      willUsed2 = true;
-      hp2 = Math.max(100, Math.round(maxHp2 * 0.15));
-      buff2 += 0.14;
-      triggers.push({ side: 2, name: ab2.name, type: 'will', text: `ВТОРОЕ ДЫХАНИЕ! ${p2Name} выживает с ${hp2} HP!` });
-      subEvents.push({ kind: 'will', side: 2, targetSide: 2, value: hp2, label: 'ВТОРОЕ ДЫХАНИЕ!' });
+    if (queuedWeaken[2].rounds > 0) {
+      f2.weakenPct = Math.max(f2.weakenPct, queuedWeaken[2].pct);
+      f2.weakenRounds = Math.max(f2.weakenRounds, queuedWeaken[2].rounds);
     }
+    if (queuedDots[1].length) f1.dots.push(...queuedDots[1]);
+    if (queuedDots[2].length) f2.dots.push(...queuedDots[2]);
 
     const willSide = triggers.find((t) => t.type === 'will')?.side || 0;
-    const isKoRound = hp1 <= 0 || hp2 <= 0;
+    const isKoRound = f1.hp <= 0 || f2.hp <= 0;
     const dialogue = buildRoundDialogue({
       roundNum: i + 1,
       category: catKey,
@@ -684,75 +853,90 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       p1Effective: eff1,
       p2Effective: eff2,
       winner,
-      damageToP1: dmgTo1,
-      damageToP2: dmgTo2,
+      damageToP1: dmgTo1 + dotDmg1,
+      damageToP2: dmgTo2 + dotDmg2,
+      trueDmgTo1: roundNum(trueDmgTo1),
+      trueDmgTo2: roundNum(trueDmgTo2),
+      dotDmg1,
+      dotDmg2,
       healP1: heal1,
       healP2: heal2,
       blocked1,
       blocked2,
+      shieldAbsorbed1: m1.shieldAbsorbed,
+      shieldAbsorbed2: m2.shieldAbsorbed,
+      shield1After: f1.shieldHp,
+      shield2After: f2.shieldHp,
+      immortal1: f1.immortalRounds,
+      immortal2: f2.immortalRounds,
+      silence1: f1.silenceRounds,
+      silence2: f2.silenceRounds,
+      weaken1: f1.weakenRounds > 0 ? Math.round(f1.weakenPct * 100) : 0,
+      weaken2: f2.weakenRounds > 0 ? Math.round(f2.weakenPct * 100) : 0,
+      dots1: snapshotDots(f1),
+      dots2: snapshotDots(f2),
+      ab1Activated,
+      ab2Activated,
       crit1,
       crit2,
       dodge1,
       dodge2,
       parry1,
       parry2,
-      streak1,
-      streak2,
+      streak1: f1.streak,
+      streak2: f2.streak,
       comeback1,
       comeback2,
       multiHit,
       triggers,
       subEvents,
       dialogue,
-      hp1After: hp1,
-      hp2After: hp2,
+      hp1After: f1.hp,
+      hp2After: f2.hp,
       commentary,
-      vfx: isKoRound ? 'ko' : vfxForCategory(catKey, winner === 1 ? ab1.type : ab2.type)
+      vfx: isKoRound ? 'ko' : vfxForCategory(catKey, winner === 1 ? f1.ab.type : f2.ab.type)
     });
 
-    if (hp1 <= 0 || hp2 <= 0) break;
+    if (f1.hp <= 0 || f2.hp <= 0) break;
   }
 
   // Overtime / Final Finisher if both fighters still stand
   let otCount = 0;
-  while (hp1 > 0 && hp2 > 0 && otCount < 3) {
+  while (f1.hp > 0 && f2.hp > 0 && otCount < 3) {
     otCount++;
-    const comeback1 = hp1 <= maxHp1 * 0.38;
-    const comeback2 = hp2 <= maxHp2 * 0.38;
-    const roll1 = power1 * (1 + buff1) + (hp1 / maxHp1) * 16 + (comeback1 ? 4 : 0) + rng() * 15;
-    const roll2 = power2 * (1 + buff2) + (hp2 / maxHp2) * 16 + (comeback2 ? 4 : 0) + rng() * 15;
+    const comeback1 = f1.hp <= f1.maxHp * 0.38;
+    const comeback2 = f2.hp <= f2.maxHp * 0.38;
+    const roll1 = power1 * (1 + f1.buff) + (f1.hp / f1.maxHp) * 16 + (comeback1 ? 4 : 0) + rng() * 15;
+    const roll2 = power2 * (1 + f2.buff) + (f2.hp / f2.maxHp) * 16 + (comeback2 ? 4 : 0) + rng() * 15;
     const winner = roll1 >= roll2 ? 1 : 2;
     const dmgBig = roundNum(275 + Math.abs(roll1 - roll2) * 6.2 + otCount * 115);
     const dmgSmall = roundNum(125 + otCount * 55);
 
-    const dmgTo1 = winner === 2 ? dmgBig : dmgSmall;
-    const dmgTo2 = winner === 1 ? dmgBig : dmgSmall;
+    const rawTo1 = winner === 2 ? dmgBig : dmgSmall;
+    const rawTo2 = winner === 1 ? dmgBig : dmgSmall;
 
-    if (winner === 1) { streak1 += 1; streak2 = 0; bestStreak1 = Math.max(bestStreak1, streak1); }
-    else { streak2 += 1; streak1 = 0; bestStreak2 = Math.max(bestStreak2, streak2); }
+    const abs1 = Math.min(f1.shieldHp, rawTo1);
+    const abs2 = Math.min(f2.shieldHp, rawTo2);
+    f1.shieldHp -= abs1;
+    f2.shieldHp -= abs2;
+    const dmgTo1 = f1.immortalRounds > 0 ? Math.max(20, Math.round((rawTo1 - abs1) * 0.25)) : (rawTo1 - abs1);
+    const dmgTo2 = f2.immortalRounds > 0 ? Math.max(20, Math.round((rawTo2 - abs2) * 0.25)) : (rawTo2 - abs2);
 
-    hp1 = clamp(hp1 - dmgTo1, 0, maxHp1);
-    hp2 = clamp(hp2 - dmgTo2, 0, maxHp2);
+    if (winner === 1) { f1.streak += 1; f2.streak = 0; f1.bestStreak = Math.max(f1.bestStreak, f1.streak); }
+    else { f2.streak += 1; f1.streak = 0; f2.bestStreak = Math.max(f2.bestStreak, f2.streak); }
+
+    f1.hp = clamp(f1.hp - dmgTo1, f1.immortalRounds > 0 ? 1 : 0, f1.maxHp);
+    f2.hp = clamp(f2.hp - dmgTo2, f2.immortalRounds > 0 ? 1 : 0, f2.maxHp);
 
     const triggers = [];
     const subEvents = [];
-    if (hp1 <= 0 && !willUsed1 && ab1.type === 'will') {
-      willUsed1 = true;
-      hp1 = Math.max(90, Math.round(maxHp1 * 0.14));
-      buff1 += 0.16;
-      triggers.push({ side: 1, name: ab1.name, type: 'will', text: `ЧУДО! ${p1Name} отказывается падать (${hp1} HP)!` });
-      subEvents.push({ kind: 'will', side: 1, targetSide: 1, value: hp1, label: 'ВТОРОЕ ДЫХАНИЕ!' });
-    }
-    if (hp2 <= 0 && !willUsed2 && ab2.type === 'will') {
-      willUsed2 = true;
-      hp2 = Math.max(90, Math.round(maxHp2 * 0.14));
-      buff2 += 0.16;
-      triggers.push({ side: 2, name: ab2.name, type: 'will', text: `ЧУДО! ${p2Name} отказывается падать (${hp2} HP)!` });
-      subEvents.push({ kind: 'will', side: 2, targetSide: 2, value: hp2, label: 'ВТОРОЕ ДЫХАНИЕ!' });
-    }
+    if (f1.immortalRounds > 0) f1.immortalRounds -= 1;
+    if (f2.immortalRounds > 0) f2.immortalRounds -= 1;
+    tryDeathSave(f1, triggers, subEvents, true);
+    tryDeathSave(f2, triggers, subEvents, true);
 
     const winName = winner === 1 ? p1Name : p2Name;
-    const isKo = hp1 <= 0 || hp2 <= 0;
+    const isKo = f1.hp <= 0 || f2.hp <= 0;
     const lines = [
       isKo
         ? `ФИНАЛЬНЫЙ УДАР! ${winName} сокрушает соперника решающей атакой на ${winner === 1 ? dmgTo2 : dmgTo1} HP!`
@@ -792,40 +976,57 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       winner,
       damageToP1: dmgTo1,
       damageToP2: dmgTo2,
+      trueDmgTo1: 0,
+      trueDmgTo2: 0,
+      dotDmg1: 0,
+      dotDmg2: 0,
       healP1: 0,
       healP2: 0,
-      blocked1: 0,
-      blocked2: 0,
+      blocked1: abs1,
+      blocked2: abs2,
+      shieldAbsorbed1: abs1,
+      shieldAbsorbed2: abs2,
+      shield1After: f1.shieldHp,
+      shield2After: f2.shieldHp,
+      immortal1: f1.immortalRounds,
+      immortal2: f2.immortalRounds,
+      silence1: 0,
+      silence2: 0,
+      weaken1: 0,
+      weaken2: 0,
+      dots1: [],
+      dots2: [],
+      ab1Activated: false,
+      ab2Activated: false,
       crit1: winner === 1 && isKo,
       crit2: winner === 2 && isKo,
       dodge1: false,
       dodge2: false,
       parry1: false,
       parry2: false,
-      streak1,
-      streak2,
+      streak1: f1.streak,
+      streak2: f2.streak,
       comeback1,
       comeback2,
       multiHit: false,
       triggers,
       subEvents,
       dialogue: otDialogue,
-      hp1After: hp1,
-      hp2After: hp2,
+      hp1After: f1.hp,
+      hp2After: f2.hp,
       commentary: lines,
       vfx: isKo ? 'ko' : 'clash'
     });
   }
 
-  // Decide final winner cleanly (no boring draw)
   let winner = 1;
   let finishReason = 'ko';
-  if (hp1 > 0 && hp2 <= 0) {
+  if (f1.hp > 0 && f2.hp <= 0) {
     winner = 1;
-  } else if (hp2 > 0 && hp1 <= 0) {
+  } else if (f2.hp > 0 && f1.hp <= 0) {
     winner = 2;
-  } else if (hp1 !== hp2) {
-    winner = hp1 > hp2 ? 1 : 2;
+  } else if (f1.hp !== f2.hp) {
+    winner = f1.hp > f2.hp ? 1 : 2;
     finishReason = 'hp';
   } else if (power1 !== power2) {
     winner = power1 > power2 ? 1 : 2;
@@ -844,11 +1045,15 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       slots: p1Slots,
       rawStats: raw1,
       synergy: syn1,
-      maxHp: maxHp1,
-      finalHp: hp1,
+      maxHp: f1.maxHp,
+      finalHp: f1.hp,
+      startShield: f1.fx.shieldHp >= 140 ? Math.round(f1.fx.shieldHp * 0.45) : 0,
+      maxShieldHint: f1.maxShieldHint,
+      abilityTag: getAbilityTag(f1.char),
+      abilitySummary: formatAbilityEffects(f1.char),
       rating: power1,
-      roundsWon: roundsWon1,
-      bestStreak: bestStreak1,
+      roundsWon: f1.roundsWon,
+      bestStreak: f1.bestStreak,
       mvp: getMvp(p1Slots)
     },
     p2: {
@@ -856,11 +1061,15 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       slots: p2Slots,
       rawStats: raw2,
       synergy: syn2,
-      maxHp: maxHp2,
-      finalHp: hp2,
+      maxHp: f2.maxHp,
+      finalHp: f2.hp,
+      startShield: f2.fx.shieldHp >= 140 ? Math.round(f2.fx.shieldHp * 0.45) : 0,
+      maxShieldHint: f2.maxShieldHint,
+      abilityTag: getAbilityTag(f2.char),
+      abilitySummary: formatAbilityEffects(f2.char),
       rating: power2,
-      roundsWon: roundsWon2,
-      bestStreak: bestStreak2,
+      roundsWon: f2.roundsWon,
+      bestStreak: f2.bestStreak,
       mvp: getMvp(p2Slots)
     },
     rounds
@@ -882,6 +1091,5 @@ export function pickBotSlot(char, openCategories, difficulty = 'tactic') {
     return ranked[Math.min(1, ranked.length - 1)];
   }
 
-  // 'god' difficulty: optimal open slot
   return ranked[0];
 }

@@ -1,3 +1,4 @@
+import { formatAbilityEffects, getAbilityTag } from '../shared/abilities.js';
 import { CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { iconSvg } from './icons.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
@@ -97,7 +98,12 @@ export function initCatalogModal(animeList, characters) {
       ab.innerHTML = `${iconSvg('abl', 'ico-xs')} <span></span>`;
       ab.querySelector('span').textContent = c.ability?.name || '—';
 
-      body.append(name, statsGrid, ab);
+      const abTag = document.createElement('div');
+      abTag.className = 'cat-ability-tag';
+      abTag.textContent = getAbilityTag(c);
+      abTag.title = formatAbilityEffects(c) || c.ability?.desc || '';
+
+      body.append(name, statsGrid, ab, abTag);
       card.append(top, body);
       frag.appendChild(card);
     }

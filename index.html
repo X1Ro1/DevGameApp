@@ -256,8 +256,12 @@
               <h3 class="spotlight-name" id="spotlight-name">Имя персонажа</h3>
               <div class="spotlight-en" id="spotlight-en">Original Name</div>
               <div class="spotlight-ability">
-                <span class="ab-label">КОЗЫРЬ</span>
-                <span id="spotlight-ability-name">—</span>
+                <div class="spotlight-ability-top">
+                  <span class="ab-label">КОЗЫРЬ</span>
+                  <span id="spotlight-ability-name">—</span>
+                  <span class="spotlight-ability-tag" id="spotlight-ability-tag"></span>
+                </div>
+                <div class="spotlight-ability-desc" id="spotlight-ability-desc"></div>
               </div>
               <div class="spotlight-prompt" id="spotlight-prompt">
                 Выберите свободную ячейку ниже. Статы откроются в бою.
@@ -369,6 +373,7 @@
             <div class="hp-bar-outer">
               <div class="hp-bar-trail" id="hp-p1-trail"></div>
               <div class="hp-bar-fill" id="hp-p1-fill"></div>
+              <div class="hp-bar-shield" id="hp-p1-shield"></div>
             </div>
           </div>
 
@@ -388,6 +393,7 @@
             <div class="hp-bar-outer">
               <div class="hp-bar-trail" id="hp-p2-trail"></div>
               <div class="hp-bar-fill" id="hp-p2-fill"></div>
+              <div class="hp-bar-shield" id="hp-p2-shield"></div>
             </div>
           </div>
         </div>
@@ -569,7 +575,59 @@
     </div>
   </div>
 
+  <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
+    <span class="ver-dot"></span>
+    <span id="version-badge-text">v1.1.0</span>
+  </button>
+
+  <div id="modal-changelog" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.1.0</span></span></h3>
+        <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
+      </div>
+      <div class="version-legend" id="version-legend"></div>
+      <div class="changelog-list" id="changelog-list"></div>
+      <div class="modal-footer">
+        <button class="cta-btn cta-yellow compact" data-close="modal-changelog">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./js/vendor/peerjs.min.js"></script>
   <script type="module" src="./js/app.js"></script>
+
+  <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
+  <script type="text/javascript">
+    (function () {
+      var host = location.hostname;
+      if (host === 'localhost' || host === '127.0.0.1' || host === '') return;
+      function loadMetrika() {
+        try {
+          (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) { return; } }
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r;
+            k.onerror=function(){};
+            a.parentNode.insertBefore(k,a);
+          })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115402827', 'ym');
+          ym(115402827, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+        } catch (err) {}
+      }
+      function scheduleMetrika() {
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadMetrika, { timeout: 3500 });
+        } else {
+          setTimeout(loadMetrika, 2200);
+        }
+      }
+      if (document.readyState === 'complete') scheduleMetrika();
+      else window.addEventListener('load', scheduleMetrika, { once: true });
+    })();
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115402827" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
 </body>
 </html>

@@ -1,4 +1,6 @@
+import { formatAbilityEffects, getAbilityTag } from '../shared/abilities.js';
 import { CATEGORIES, CATEGORY_MAP, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
+import { APP_VERSION, CHANGELOG, VERSION_SCHEME } from '../shared/version.js';
 import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
@@ -250,6 +252,10 @@ function showSpotlight(char, promptText) {
   document.getElementById('spotlight-name').textContent = char.nameRu;
   document.getElementById('spotlight-en').textContent = char.nameEn;
   document.getElementById('spotlight-ability-name').textContent = char.ability?.name || '—';
+  const tagEl = document.getElementById('spotlight-ability-tag');
+  const descEl = document.getElementById('spotlight-ability-desc');
+  if (tagEl) tagEl.textContent = getAbilityTag(char);
+  if (descEl) descEl.textContent = formatAbilityEffects(char) || char.ability?.desc || '';
   document.getElementById('spotlight-prompt').textContent = promptText;
 }
 
@@ -926,9 +932,53 @@ async function loadBootstrapData() {
   return { mode: 'p2p', anime, characters, lanUrls: [] };
 }
 
+function initVersionControl() {
+  const btn = document.getElementById('btn-version-badge');
+  const txt = document.getElementById('version-badge-text');
+  const cur = document.getElementById('changelog-current-ver');
+  const legend = document.getElementById('version-legend');
+  const list = document.getElementById('changelog-list');
+  const modal = document.getElementById('modal-changelog');
+  if (!btn || !modal) return;
+
+  if (txt) txt.textContent = `v${APP_VERSION}`;
+  if (cur) cur.textContent = APP_VERSION;
+
+  if (legend) {
+    legend.innerHTML = '';
+    for (const item of VERSION_SCHEME) {
+      const chip = document.createElement('div');
+      chip.className = 'ver-scheme-chip';
+      chip.innerHTML = `<strong>${item.key}</strong><span>${item.desc}</span>`;
+      legend.appendChild(chip);
+    }
+  }
+
+  if (list) {
+    list.innerHTML = '';
+    for (const entry of CHANGELOG) {
+      const card = document.createElement('div');
+      card.className = `cl-entry ${entry.version === APP_VERSION ? 'current' : ''}`;
+      const ul = entry.changes.map((line) => `<li>${line}</li>`).join('');
+      card.innerHTML = `
+        <div class="cl-head">
+          <span class="cl-ver">v${entry.version}</span>
+          <span class="cl-title">${entry.title}</span>
+          <span class="cl-date">${entry.date}</span>
+        </div>
+        <ul class="cl-list">${ul}</ul>
+      `;
+      list.appendChild(card);
+    }
+  }
+
+  btn.addEventListener('click', () => modal.classList.remove('hidden'));
+}
+
 // ==================== BOOT ====================
 async function init() {
   hydrateIcons();
+  initVersionControl();
   startBgParticles();
 
   const savedName = localStorage.getItem('animeBattleName') || '';

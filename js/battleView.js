@@ -1,3 +1,4 @@
+import { getAbilityTag } from '../shared/abilities.js';
 import { ABILITY_TYPE_LABELS, CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { sound } from './audio.js';
 import { iconSvg } from './icons.js';
@@ -113,6 +114,8 @@ function makeFighter(homeX, homeY, color) {
     targetScale: 1,
     hurt: 0,
     shield: 0,
+    immortal: 0,
+    silenced: 0,
     rage: 0,
     koDim: 0,
     chargeGlow: 0,
@@ -310,6 +313,8 @@ class ArenaAnimator {
       f.targetScale = 1;
       f.hurt = 0;
       f.shield = 0;
+      f.immortal = 0;
+      f.silenced = 0;
       f.rage = 0;
       f.koDim = 0;
       f.chargeGlow = 0;
@@ -606,6 +611,19 @@ class ArenaAnimator {
     } else if (sub.kind === 'shield') {
       def.shield = 0.95;
       this.spawnPopup(def.x, 96, sub.label, '#f3f1ea', 22);
+    } else if (sub.kind === 'immortal') {
+      def.immortal = 1;
+      this.rings.push({ x: def.x, y: def.y, r: 22, maxR: 205, color: '#f4d000', life: 1 });
+      this.spawnBurst(def.x, def.y, '#f4d000', 22, 8);
+      this.spawnPopup(def.x, 92, sub.label || 'БЕССМЕРТИЕ', '#f4d000', 28);
+      this.showStamp('IMMORTAL', '#f4d000');
+    } else if (sub.kind === 'silence') {
+      def.silenced = 1;
+      this.spawnPopup(def.x, 98, sub.label || 'БЛОК', '#ff4c7b', 24);
+      this.showStamp('SEALED', '#ff4c7b');
+    } else if (sub.kind === 'dot') {
+      this.spawnBurst(def.x, def.y, '#ff4c1f', 12, 5.5);
+      this.spawnPopup(def.x, 112, sub.label, '#ff7d54', 22);
     } else if (sub.kind === 'hax') {
       this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f3f1ea', life: 0.95 });
       this.spawnBurst(atk.x, atk.y, '#f3f1ea', 16, 6);
@@ -697,6 +715,8 @@ class ArenaAnimator {
       f.targetScale += (1 - f.targetScale) * Math.min(1, 0.08 * dt);
       f.hurt *= Math.pow(0.89, dt);
       f.shield *= Math.pow(0.955, dt);
+      f.immortal *= Math.pow(0.968, dt);
+      f.silenced *= Math.pow(0.968, dt);
       f.chargeGlow *= Math.pow(0.93, dt);
       f.reticle *= Math.pow(0.955, dt);
     }
@@ -865,6 +885,38 @@ class ArenaAnimator {
       ctx.beginPath();
       ctx.arc(0, 0, r + 24, startA, endA);
       ctx.stroke();
+    }
+
+    // Golden Absolute Defense / Immortality Sphere (Koro-sensei, Obito, Rei, Boros...)
+    if (f.immortal > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.95, f.immortal * 0.85);
+      ctx.strokeStyle = '#f4d000';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = f.immortal * 0.2;
+      ctx.fillStyle = '#f4d000';
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Silenced / Ability-Sealed Crimson X Overlay
+    if (f.silenced > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.9, f.silenced * 0.85);
+      ctx.strokeStyle = '#ff4c7b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-26, -26);
+      ctx.lineTo(26, 26);
+      ctx.moveTo(26, -26);
+      ctx.lineTo(-26, 26);
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
@@ -1324,10 +1376,20 @@ export class BattleViewController {
     const r2 = Math.max(0, Math.min(1, p2Hp / max2));
     document.getElementById('hp-p1-fill').style.transform = `scaleX(${r1.toFixed(4)})`;
     document.getElementById('hp-p1-trail').style.transform = `scaleX(${r1.toFixed(4)})`;
-    document.getElementById('hp-p1-num').textContent = `${Math.round(p1Hp)} / ${max1}`;
+    const s1 = opts.shield1 || 0;
+    const s2 = opts.shield2 || 0;
+    const sh1El = document.getElementById('hp-p1-shield');
+    const sh2El = document.getElementById('hp-p2-shield');
+    if (sh1El) sh1El.style.transform = `scaleX(${Math.max(0, Math.min(1, s1 / max1)).toFixed(4)})`;
+    if (sh2El) sh2El.style.transform = `scaleX(${Math.max(0, Math.min(1, s2 / max2)).toFixed(4)})`;
+    document.getElementById('hp-p1-num').textContent = s1 > 0
+      ? `${Math.round(p1Hp)} (+${Math.round(s1)}) / ${max1}`
+      : `${Math.round(p1Hp)} / ${max1}`;
     document.getElementById('hp-p2-fill').style.transform = `scaleX(${r2.toFixed(4)})`;
     document.getElementById('hp-p2-trail').style.transform = `scaleX(${r2.toFixed(4)})`;
-    document.getElementById('hp-p2-num').textContent = `${Math.round(p2Hp)} / ${max2}`;
+    document.getElementById('hp-p2-num').textContent = s2 > 0
+      ? `${Math.round(p2Hp)} (+${Math.round(s2)}) / ${max2}`
+      : `${Math.round(p2Hp)} / ${max2}`;
 
     const p1Panel = document.getElementById('hp-p1-panel');
     const p2Panel = document.getElementById('hp-p2-panel');
@@ -1351,11 +1413,46 @@ export class BattleViewController {
     }
   }
 
-  updateStatusBadges(streak1, streak2, comeback1, comeback2, hasShield1, hasShield2) {
-    const render = (id, streak, comeback, hasShield) => {
+  updateStatusBadges(streak1, streak2, comeback1, comeback2, st1 = {}, st2 = {}) {
+    const render = (id, streak, comeback, st) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.innerHTML = '';
+      if (st.immortal > 0) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge immortal';
+        b.textContent = 'БЕССМЕРТ.';
+        el.appendChild(b);
+      }
+      if (st.shieldHp > 0) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge shield';
+        b.innerHTML = `${iconSvg('shield', 'ico-xs')}<span>${Math.round(st.shieldHp)}</span>`;
+        el.appendChild(b);
+      } else if (st.hasBarrier) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge shield';
+        b.innerHTML = iconSvg('shield', 'ico-xs');
+        el.appendChild(b);
+      }
+      if (st.silence > 0) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge silence';
+        b.textContent = 'БЛОК';
+        el.appendChild(b);
+      }
+      if (st.weaken > 0) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge weak';
+        b.textContent = `-${st.weaken}%`;
+        el.appendChild(b);
+      }
+      if (st.dots?.length) {
+        const b = document.createElement('span');
+        b.className = 'hp-badge dot';
+        b.textContent = st.dots[0].label;
+        el.appendChild(b);
+      }
       if (streak >= 2) {
         const b = document.createElement('span');
         b.className = 'hp-badge streak';
@@ -1368,15 +1465,9 @@ export class BattleViewController {
         b.innerHTML = `${iconSvg('alert', 'ico-xs')}<span>ПРЕДЕЛ</span>`;
         el.appendChild(b);
       }
-      if (hasShield) {
-        const b = document.createElement('span');
-        b.className = 'hp-badge shield';
-        b.innerHTML = iconSvg('shield', 'ico-xs');
-        el.appendChild(b);
-      }
     };
-    render('hp-p1-badges', streak1, comeback1, hasShield1);
-    render('hp-p2-badges', streak2, comeback2, hasShield2);
+    render('hp-p1-badges', streak1, comeback1, st1);
+    render('hp-p2-badges', streak2, comeback2, st2);
   }
 
   spawnTriggerPills(events) {
@@ -1420,8 +1511,8 @@ export class BattleViewController {
     attachImgFallback(img, char);
     document.getElementById('cutin-kicker').textContent = kicker;
     document.getElementById('cutin-title').textContent = char?.ability?.name || 'Техника';
-    const typeLabel = ABILITY_TYPE_LABELS[char?.ability?.type] || 'Эффект';
-    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''} • ${typeLabel}`;
+    const typeLabel = getAbilityTag(char) || ABILITY_TYPE_LABELS[char?.ability?.type] || 'Эффект';
+    document.getElementById('cutin-sub').textContent = `${char?.nameRu || ''} — ${typeLabel}`;
 
     void el.offsetWidth;
     el.className = `ability-cutin ${side === 1 ? 'p1-cut' : 'p2-cut'}`;
@@ -1448,10 +1539,19 @@ export class BattleViewController {
 
     document.getElementById('hp-p1-name').textContent = battle.p1.name;
     document.getElementById('hp-p2-name').textContent = battle.p2.name;
-    this.updateHp(battle.p1.maxHp, battle.p1.maxHp, battle.p2.maxHp, battle.p2.maxHp);
-    const hasShield1 = battle.p1.slots.abl?.ability?.type === 'shield';
-    const hasShield2 = battle.p2.slots.abl?.ability?.type === 'shield';
-    this.updateStatusBadges(0, 0, false, false, hasShield1, hasShield2);
+    const startSh1 = battle.p1.startShield || 0;
+    const startSh2 = battle.p2.startShield || 0;
+    this.updateHp(battle.p1.maxHp, battle.p1.maxHp, battle.p2.maxHp, battle.p2.maxHp, {
+      shield1: startSh1,
+      shield2: startSh2
+    });
+    const hasBarrier1 = (battle.p1.slots.abl?.ability?.fx?.shieldStart || 0) > 0 || battle.p1.slots.abl?.ability?.type === 'shield';
+    const hasBarrier2 = (battle.p2.slots.abl?.ability?.fx?.shieldStart || 0) > 0 || battle.p2.slots.abl?.ability?.type === 'shield';
+    this.updateStatusBadges(
+      0, 0, false, false,
+      { shieldHp: startSh1, hasBarrier: hasBarrier1 },
+      { shieldHp: startSh2, hasBarrier: hasBarrier2 }
+    );
 
     this.animator.setChars(battle.p1.slots.spd, battle.p2.slots.spd);
     this.animator.start();
@@ -1546,29 +1646,49 @@ export class BattleViewController {
       }
 
       this.updateHp(rd.hp1After, battle.p1.maxHp, rd.hp2After, battle.p2.maxHp, {
+        shield1: rd.shield1After || 0,
+        shield2: rd.shield2After || 0,
         shake1: rd.damageToP1 >= 180 || rd.crit2,
         shake2: rd.damageToP2 >= 180 || rd.crit1,
         heal1: rd.healP1 > 0,
         heal2: rd.healP2 > 0
       });
+      if (rd.immortal1 > 0) this.animator.state.left.immortal = 1;
+      if (rd.immortal2 > 0) this.animator.state.right.immortal = 1;
+      if (rd.silence1 > 0) this.animator.state.left.silenced = 1;
+      if (rd.silence2 > 0) this.animator.state.right.silenced = 1;
       this.updateStatusBadges(
         rd.streak1 || 0,
         rd.streak2 || 0,
         rd.hp1After > 0 && rd.hp1After <= battle.p1.maxHp * 0.38,
         rd.hp2After > 0 && rd.hp2After <= battle.p2.maxHp * 0.38,
-        hasShield1,
-        hasShield2
+        {
+          shieldHp: rd.shield1After || 0,
+          hasBarrier: hasBarrier1,
+          immortal: rd.immortal1 || 0,
+          silence: rd.silence1 || 0,
+          weaken: rd.weaken1 || 0,
+          dots: rd.dots1 || []
+        },
+        {
+          shieldHp: rd.shield2After || 0,
+          hasBarrier: hasBarrier2,
+          immortal: rd.immortal2 || 0,
+          silence: rd.silence2 || 0,
+          weaken: rd.weaken2 || 0,
+          dots: rd.dots2 || []
+        }
       );
       this.pushCommentary(rd.commentary);
 
       const pillEvents = (rd.subEvents || []).filter((e) => e.kind !== 'comeback');
       if (pillEvents.length) {
-        this.spawnTriggerPills(pillEvents.slice(0, 3));
+        this.spawnTriggerPills(pillEvents.slice(0, 4));
       }
 
-      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will!)
+      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will / immortal / silence / dot!)
       const followUps = (rd.subEvents || []).filter((e) =>
-        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will'].includes(e.kind)
+        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will', 'immortal', 'silence', 'dot'].includes(e.kind)
       );
       if (followUps.length > 0 && rd.vfx !== 'ko') {
         if (!(await this.sleep(360))) return;

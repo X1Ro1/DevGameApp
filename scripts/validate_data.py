@@ -40,6 +40,8 @@ for c in chars:
         errors.append(f"Invalid ability type on {cid}: {ab.get('type')}")
     if not ab.get("name") or not ab.get("desc"):
         errors.append(f"Missing ability text on {cid}")
+    if not ab.get("tag") or not isinstance(ab.get("fx"), dict) or len(ab["fx"]) == 0:
+        errors.append(f"Missing unique ability tag/fx on {cid}")
     if chars_path.exists():
         img = c.get("image", "")
         if not img:
@@ -48,6 +50,23 @@ for c in chars:
             fp = PUBLIC / img.lstrip("/")
             if not fp.exists() or fp.stat().st_size < 800:
                 errors.append(f"Broken local image file on {cid}: {fp}")
+
+by_id = {c["id"]: c for c in chars}
+import json as _json
+seen_fx = set()
+for c in chars:
+    fp = _json.dumps(c["ability"].get("fx", {}), sort_keys=True, ensure_ascii=False)
+    if fp in seen_fx:
+        errors.append(f"Duplicate ability fx fingerprint on {c['id']}")
+    seen_fx.add(fp)
+if by_id["byakuya_kuchiki"]["stats"]["str"] <= by_id["asuka_langley"]["stats"]["str"]:
+    errors.append("Balance check failed: byakuya_kuchiki STR must exceed asuka_langley STR")
+if by_id["byakuya_kuchiki"]["stats"]["str"] <= by_id["yor_forger"]["stats"]["str"]:
+    errors.append("Balance check failed: byakuya_kuchiki STR must exceed yor_forger STR")
+if by_id["ichigo_kurosaki"]["stats"]["str"] <= by_id["thorkell"]["stats"]["str"]:
+    errors.append("Balance check failed: ichigo_kurosaki STR must exceed thorkell STR")
+if by_id["satoru_gojo"]["stats"]["spd"] <= by_id["levi_ackerman"]["stats"]["spd"]:
+    errors.append("Balance check failed: satoru_gojo SPD must exceed levi_ackerman SPD")
 
 counts = Counter(c["animeId"] for c in chars)
 print(f"Total anime: {len(anime)} | Total characters: {len(chars)}")
