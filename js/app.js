@@ -71,20 +71,27 @@ const roulette = new RouletteSpinner(
 );
 const battleView = new BattleViewController();
 
-// ---------- Ambient particles canvas (runs ONLY on home/lobby when visible!) ----------
+// ---------- Ambient snow from header (reuses single canvas, ~30fps, ONLY on home/lobby) ----------
 const bgParticles = (() => {
   const canvas = document.getElementById('fx-bg-canvas');
   const ctx = canvas.getContext('2d');
   let w = 0;
   let h = 0;
+  let topOriginY = 54;
   let rafId = null;
   let lastTime = 0;
-  let dots = [];
+  let flakes = [];
+
+  const measureHeader = () => {
+    const bar = document.getElementById('topbar');
+    topOriginY = bar ? Math.max(40, Math.round(bar.getBoundingClientRect().bottom)) : 54;
+  };
 
   let resizeTimer = null;
   const resize = () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
+    measureHeader();
   };
   resize();
   window.addEventListener('resize', () => {
@@ -92,16 +99,24 @@ const bgParticles = (() => {
     resizeTimer = setTimeout(resize, 160);
   }, { passive: true });
 
-  const dotCount = window.innerWidth < 720 ? 12 : 20;
-  dots = Array.from({ length: dotCount }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: 1.0 + Math.random() * 1.8,
-    vx: -0.18 + Math.random() * 0.36,
-    vy: -0.3 - Math.random() * 0.42,
-    alpha: 0.14 + Math.random() * 0.2,
-    color: ['#f4d000', '#f3f1ea', '#ff4c1f'][Math.floor(Math.random() * 3)]
-  }));
+  const makeFlake = (randomY = false) => {
+    const r = 1.2 + Math.random() * 2.2;
+    return {
+      x: Math.random() * w,
+      y: randomY ? (topOriginY + 6 + Math.random() * Math.max(120, h - topOriginY - 6)) : (topOriginY + Math.random() * 5),
+      r,
+      vy: 0.44 + Math.random() * 0.64,
+      swayAmp: 0.14 + Math.random() * 0.24,
+      swaySpeed: 0.0009 + Math.random() * 0.001,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.30 + Math.random() * 0.46,
+      star: r >= 1.65 && Math.random() < 0.38,
+      ice: Math.random() < 0.45
+    };
+  };
+
+  const flakeCount = window.innerWidth < 720 ? 16 : 28;
+  flakes = Array.from({ length: flakeCount }, () => makeFlake(true));
 
   const loop = (now) => {
     const shouldRun = !document.hidden && (state.screen === 'home' || state.screen === 'lobby');
@@ -110,7 +125,7 @@ const bgParticles = (() => {
       ctx.clearRect(0, 0, w, h);
       return;
     }
-    // Cap ambient particles to ~30fps to cut mobile CPU/GPU load in half
+    // Cap to ~30fps so PC and mobile stay completely lag-free
     const elapsed = now - lastTime;
     if (elapsed < 32) {
       rafId = requestAnimationFrame(loop);
@@ -119,18 +134,40 @@ const bgParticles = (() => {
     const dt = Math.min(2.6, Math.max(0.5, elapsed / 16.6667));
     lastTime = now;
     ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < dots.length; i++) {
-      const d = dots[i];
-      d.x += d.vx * dt;
-      d.y += d.vy * dt;
-      if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
-      if (d.x < -12) d.x = w + 12;
-      if (d.x > w + 12) d.x = -12;
-      ctx.globalAlpha = d.alpha;
-      ctx.fillStyle = d.color;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.vy * dt;
+      f.x += Math.sin(now * f.swaySpeed + f.phase) * f.swayAmp * dt;
+      if (f.y > h + 10) {
+        f.y = topOriginY + Math.random() * 5;
+        f.x = Math.random() * w;
+      }
+      if (f.x < -10) f.x = w + 10;
+      else if (f.x > w + 10) f.x = -10;
+
+      ctx.globalAlpha = f.alpha;
+      const color = f.ice ? '#cbe7ff' : '#f7fbff';
+      if (f.star) {
+        const s = f.r * 1.65;
+        const d = s * 0.866;
+        const v = s * 0.5;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y - s);
+        ctx.lineTo(f.x, f.y + s);
+        ctx.moveTo(f.x - d, f.y - v);
+        ctx.lineTo(f.x + d, f.y + v);
+        ctx.moveTo(f.x + d, f.y - v);
+        ctx.lineTo(f.x - d, f.y + v);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     rafId = requestAnimationFrame(loop);
@@ -147,6 +184,7 @@ const bgParticles = (() => {
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const active = !reduceMotion && !document.hidden && (state.screen === 'home' || state.screen === 'lobby');
       if (active && rafId === null) {
+        measureHeader();
         lastTime = performance.now();
         rafId = requestAnimationFrame(loop);
       } else if (!active && rafId !== null) {
