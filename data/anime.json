@@ -343,5 +343,69 @@
     ],
     "accent": "#e53935",
     "short": "Ван Пис"
+  },
+  {
+    "id": "konosuba",
+    "ruTitle": "Коносуба",
+    "enTitle": "Kono Subarashii Sekai ni Shukufuku wo!",
+    "searchTitles": [
+      "Kono Subarashii Sekai ni Shukufuku wo!",
+      "Kono Subarashii Sekai ni Shukufuku wo! 2",
+      "Kono Subarashii Sekai ni Shukufuku wo! 3"
+    ],
+    "accent": "#38bdf8",
+    "short": "Коносуба"
+  },
+  {
+    "id": "mahouako",
+    "ruTitle": "Становясь волшебницей",
+    "enTitle": "Mahou Shoujo ni Akogarete",
+    "searchTitles": [
+      "Mahou Shoujo ni Akogarete"
+    ],
+    "accent": "#c084fc",
+    "short": "Волшебница"
+  },
+  {
+    "id": "bocchi",
+    "ruTitle": "Одинокий рокер",
+    "enTitle": "Bocchi the Rock!",
+    "searchTitles": [
+      "Bocchi the Rock!"
+    ],
+    "accent": "#f472b6",
+    "short": "Рокер"
+  },
+  {
+    "id": "dandadan",
+    "ruTitle": "Дандадан",
+    "enTitle": "Dandadan",
+    "searchTitles": [
+      "Dandadan"
+    ],
+    "accent": "#f97316",
+    "short": "Дандадан"
+  },
+  {
+    "id": "munou_na_nana",
+    "ruTitle": "Бездарная Нана",
+    "enTitle": "Munou na Nana",
+    "searchTitles": [
+      "Munou na Nana"
+    ],
+    "accent": "#fb7185",
+    "short": "Нана"
+  },
+  {
+    "id": "seven_deadly_sins",
+    "ruTitle": "Семь смертных грехов",
+    "enTitle": "Nanatsu no Taizai",
+    "searchTitles": [
+      "Nanatsu no Taizai",
+      "Nanatsu no Taizai: Imashime no Fukkatsu",
+      "Nanatsu no Taizai: Kamigami no Gekirin"
+    ],
+    "accent": "#eab308",
+    "short": "7 Грехов"
   }
 ]

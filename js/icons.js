@@ -43,15 +43,15 @@ export const ICON_PATHS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5.2 0 9.4 4.2 10 6-.3.9-1.1 2.2-2.4 3.4M6.6 8.3C4.5 9.8 3.2 11.4 2 12c.6 1.8 4.8 6 10 6 1.2 0 2.4-.2 3.5-.6"/>',
 
-  // Categories (6 core stats)
-  str: '<path d="M5 19l8-8"/><path d="M11 5l8 8-3 3-8-8z"/><path d="M4 16l4 4"/>',
+  // Categories (8 stats, clear silhouettes at small sizes)
+  str: '<path d="M5 19l9-9"/><path d="M11 4l9 9-2.8 2.8-9-9z"/><path d="M3.5 16.5l4 4"/>',
   spd: '<polygon points="13,2 4,13 11,13 10,22 20,10 13,10"/>',
   agi: '<path d="M3 8h11l3-3M3 12h15l2 2M3 16h9l3 3"/>',
   abl: '<polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>',
-  iq: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><path d="M12 7v10M8 9.5l4 2.5 4-2.5M8 14.5l4-2.5 4 2.5"/>',
-  sta: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/><path d="M12 7.5v9"/>',
-  lck: '<rect x="4" y="4" width="16" height="16"/><rect x="7.5" y="7.5" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="14.3" y="7.5" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="10.9" y="10.9" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="7.5" y="14.3" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="14.3" y="14.3" width="2.2" height="2.2" fill="currentColor" stroke="none"/>',
-  wil: '<polygon points="12,2 19,8 19,16 12,22 5,16 5,8"/><path d="M12 6.5l3 5.5-3 5.5-3-5.5z" fill="currentColor" stroke="none"/>',
+  iq: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  sta: '<path d="M12 3L4 6.5V12c0 5 3.6 7.8 8 9 4.4-1.2 8-4 8-9V6.5z"/><path d="M12 8v8M8 12h8"/>',
+  lck: '<rect x="4" y="4" width="16" height="16"/><rect x="7.5" y="7.5" width="2.3" height="2.3" fill="currentColor" stroke="none"/><rect x="14.2" y="7.5" width="2.3" height="2.3" fill="currentColor" stroke="none"/><rect x="10.85" y="10.85" width="2.3" height="2.3" fill="currentColor" stroke="none"/><rect x="7.5" y="14.2" width="2.3" height="2.3" fill="currentColor" stroke="none"/><rect x="14.2" y="14.2" width="2.3" height="2.3" fill="currentColor" stroke="none"/>',
+  wil: '<path d="M12 2l3 6 4 1-1.5 5.5C16.5 18.5 14.6 21 12 22c-2.6-1-4.5-3.5-5.5-7.5L5 9l4-1 3-6z"/><path d="M12 9l1.8 4.2L12 17l-1.8-3.8L12 9z" fill="currentColor" stroke="none"/>',
 
   // Reactions & battle badges
   fire: '<path d="M12 2l3 5.5 3.5 1.5c1 4-1.5 11-6.5 13-5-2-7.5-9-6.5-13L9 7.5z"/><path d="M12 13l1.8 3.2c-.3 1.2-1 2.2-1.8 2.8-.8-.6-1.5-1.6-1.8-2.8z"/>',

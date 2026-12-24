@@ -8,7 +8,7 @@ PUBLIC = ROOT
 
 anime = json.loads((DATA / "anime.json").read_text(encoding="utf-8"))
 anime_ids = {a["id"] for a in anime}
-assert len(anime) == 31, f"Expected 31 anime, got {len(anime)}"
+assert len(anime) == 37, f"Expected 37 anime, got {len(anime)}"
 
 chars_path = DATA / "characters.json"
 if chars_path.exists():
@@ -76,10 +76,10 @@ counts = Counter(c["animeId"] for c in chars)
 print(f"Total anime: {len(anime)} | Total characters: {len(chars)}")
 for a in anime:
     cnt = counts[a["id"]]
-    flag = "OK" if 10 <= cnt <= 20 else "OUT_OF_RANGE!"
+    flag = "OK" if 10 <= cnt <= 32 else "OUT_OF_RANGE!"
     print(f"  {a['id']:25s} {cnt:2d}  [{flag}]  {a['ruTitle']}")
-    if not (10 <= cnt <= 20):
-        errors.append(f"Anime {a['id']} has {cnt} chars (expected 10-20)")
+    if not (10 <= cnt <= 32):
+        errors.append(f"Anime {a['id']} has {cnt} chars (expected 10-32)")
 
 if errors:
     print(f"\nERRORS ({len(errors)}):")

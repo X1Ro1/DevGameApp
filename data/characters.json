@@ -13855,5 +13855,2843 @@
     },
     "image": "/images/chars/charlotte_katakuri.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b124077-TODX2ThCdyx2.png"
+  },
+  {
+    "id": "kazuma_satou",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Казума Сато",
+    "nameEn": "Kazuma Satou",
+    "image": "/images/chars/kazuma_satou.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89364-7Th8Tv1XKJtt.png",
+    "stats": {
+      "str": 46,
+      "spd": 58,
+      "agi": 68,
+      "abl": 72,
+      "iq": 86,
+      "sta": 56,
+      "wil": 76,
+      "lck": 94
+    },
+    "ability": {
+      "name": "Кража и смекалка",
+      "type": "mind",
+      "desc": "Ловко выбивает козырь соперника за счет дикой удачи",
+      "tag": "Кража + Ослабление + Крит",
+      "fx": {
+        "weakenPct": 0.19,
+        "weakenRounds": 2,
+        "critAdd": 0.14,
+        "dodgeAdd": 0.11,
+        "passiveCat": "lck"
+      }
+    }
+  },
+  {
+    "id": "aqua_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Аква",
+    "nameEn": "Aqua",
+    "image": "/images/chars/aqua_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89362-ibkc0eoECaW1.png",
+    "stats": {
+      "str": 42,
+      "spd": 54,
+      "agi": 52,
+      "abl": 86,
+      "iq": 36,
+      "sta": 76,
+      "wil": 62,
+      "lck": 18
+    },
+    "ability": {
+      "name": "Священное очищение",
+      "type": "regen",
+      "desc": "Мощное исцеление и усиленная магия воды",
+      "tag": "Реген + Щит + Очищение",
+      "fx": {
+        "healFlat": 165,
+        "shieldHp": 135,
+        "bonusDmg": 44,
+        "scaleStat": "abl",
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "megumin",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Мегумин",
+    "nameEn": "Megumin",
+    "image": "/images/chars/megumin.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89361-tq8PQQ4MmF0M.png",
+    "stats": {
+      "str": 28,
+      "spd": 48,
+      "agi": 50,
+      "abl": 96,
+      "iq": 78,
+      "sta": 28,
+      "wil": 92,
+      "lck": 64
+    },
+    "ability": {
+      "name": "Магия взрыва",
+      "type": "burst",
+      "desc": "Колоссальный единственный взрыв, расходующий силы",
+      "tag": "Взрыв + Чистый урон + Цена",
+      "fx": {
+        "bonusDmg": 124,
+        "trueDmg": 56,
+        "selfCostPct": 0.14,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "darkness_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Даркнесс",
+    "nameEn": "Darkness",
+    "image": "/images/chars/darkness_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89363-mm21Ll4NegUD.png",
+    "stats": {
+      "str": 76,
+      "spd": 44,
+      "agi": 24,
+      "abl": 62,
+      "iq": 54,
+      "sta": 96,
+      "wil": 94,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Крепость крестоносца",
+      "type": "shield",
+      "desc": "Стойко держит удары любой силы",
+      "tag": "Щит + Барьер + Стойкость",
+      "fx": {
+        "shieldHp": 215,
+        "shieldStart": 0.18,
+        "dodgeAdd": 0.02,
+        "rampPerRound": 0.06,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "wiz_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Виз",
+    "nameEn": "Wiz",
+    "image": "/images/chars/wiz_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120655-LfUD7Mb1Mncg.jpg",
+    "stats": {
+      "str": 58,
+      "spd": 62,
+      "agi": 58,
+      "abl": 90,
+      "iq": 62,
+      "sta": 86,
+      "wil": 74,
+      "lck": 34
+    },
+    "ability": {
+      "name": "Похищение жизни лича",
+      "type": "drain",
+      "desc": "Вытягивает жизненную энергию и накрывает льдом",
+      "tag": "Вампиризм + Мороз + Щит",
+      "fx": {
+        "lifestealPct": 0.29,
+        "bonusDmg": 62,
+        "shieldHp": 115,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "vanir_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Ванир",
+    "nameEn": "Vanir",
+    "image": "/images/chars/vanir_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b130106-SmSbkyTcmmTl.png",
+    "stats": {
+      "str": 72,
+      "spd": 68,
+      "agi": 66,
+      "abl": 91,
+      "iq": 93,
+      "sta": 88,
+      "wil": 86,
+      "lck": 62
+    },
+    "ability": {
+      "name": "Всевидящий демон",
+      "type": "hax",
+      "desc": "Читает ходы наперед и взрывает маской",
+      "tag": "Тактика + Блок + Контра",
+      "fx": {
+        "silenceRounds": 1,
+        "counterPct": 0.31,
+        "weakenPct": 0.18,
+        "weakenRounds": 2,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "yunyun",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Юнъюн",
+    "nameEn": "Yunyun",
+    "image": "/images/chars/yunyun.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120652-YxrBBPbmJno2.png",
+    "stats": {
+      "str": 44,
+      "spd": 64,
+      "agi": 66,
+      "abl": 84,
+      "iq": 82,
+      "sta": 58,
+      "wil": 72,
+      "lck": 46
+    },
+    "ability": {
+      "name": "Световое копье",
+      "type": "blitz",
+      "desc": "Череда быстрых заклинаний алых магов",
+      "tag": "Серия + Урон + Точность",
+      "fx": {
+        "bonusDmg": 72,
+        "multiHit": 2,
+        "critAdd": 0.09,
+        "scaleStat": "abl",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "chris_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Крис",
+    "nameEn": "Chris",
+    "image": "/images/chars/chris_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120658-SJ9YrXEluqaX.jpg",
+    "stats": {
+      "str": 52,
+      "spd": 74,
+      "agi": 82,
+      "abl": 74,
+      "iq": 79,
+      "sta": 58,
+      "wil": 74,
+      "lck": 91
+    },
+    "ability": {
+      "name": "Мастер воровства",
+      "type": "crit",
+      "desc": "Молниеносный уворот и точный удар",
+      "tag": "Уворот + Крит + Скорость",
+      "fx": {
+        "dodgeAdd": 0.22,
+        "critAdd": 0.16,
+        "bonusDmg": 48,
+        "scaleStat": "agi",
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "eris_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Эрис",
+    "nameEn": "Eris",
+    "image": "/images/chars/eris_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120658-SJ9YrXEluqaX.jpg",
+    "stats": {
+      "str": 48,
+      "spd": 66,
+      "agi": 70,
+      "abl": 88,
+      "iq": 84,
+      "sta": 74,
+      "wil": 88,
+      "lck": 93
+    },
+    "ability": {
+      "name": "Благословение удачи",
+      "type": "will",
+      "desc": "Хранит от поражения и дарует чудо",
+      "tag": "Спасение + Реген + Щит",
+      "fx": {
+        "healFlat": 122,
+        "shieldHp": 148,
+        "deathSave": {
+          "pct": 0.17,
+          "buff": 0.09,
+          "shield": 55
+        },
+        "passiveCat": "lck"
+      }
+    }
+  },
+  {
+    "id": "iris_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Айрис",
+    "nameEn": "Iris",
+    "image": "/images/chars/iris_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120659-LvdqYuSv04Gi.png",
+    "stats": {
+      "str": 74,
+      "spd": 76,
+      "agi": 74,
+      "abl": 85,
+      "iq": 72,
+      "sta": 70,
+      "wil": 86,
+      "lck": 78
+    },
+    "ability": {
+      "name": "Священное лезвие Эксибалиона",
+      "type": "burst",
+      "desc": "Королевский разрез огромной силы",
+      "tag": "Всплеск + Крит + Усиление",
+      "fx": {
+        "bonusDmg": 88,
+        "critForce": true,
+        "buffAtk": 0.11,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "kyouya_mitsurugi",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Кёя Мицуруги",
+    "nameEn": "Kyouya Mitsurugi",
+    "image": "/images/chars/kyouya_mitsurugi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136044-VxljJJ3MAor8.png",
+    "stats": {
+      "str": 75,
+      "spd": 68,
+      "agi": 62,
+      "abl": 79,
+      "iq": 58,
+      "sta": 74,
+      "wil": 78,
+      "lck": 42
+    },
+    "ability": {
+      "name": "Проклятый меч Грам",
+      "type": "burst",
+      "desc": "Тяжелый магический удар клинком героя",
+      "tag": "Урон + Щит + Бафф",
+      "fx": {
+        "bonusDmg": 77,
+        "shieldHp": 92,
+        "buffAtk": 0.08,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "dust_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Даст",
+    "nameEn": "Dust",
+    "image": "/images/chars/dust_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b136046-lq9XrHBsalDn.png",
+    "stats": {
+      "str": 62,
+      "spd": 64,
+      "agi": 65,
+      "abl": 60,
+      "iq": 61,
+      "sta": 64,
+      "wil": 66,
+      "lck": 38
+    },
+    "ability": {
+      "name": "Удар рыцаря драконов",
+      "type": "counter",
+      "desc": "Резкий выпад в ближнем бою",
+      "tag": "Контра + Разгон",
+      "fx": {
+        "counterPct": 0.24,
+        "bonusDmg": 41,
+        "rampPerRound": 0.04,
+        "scaleStat": "str",
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "sena_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Сена",
+    "nameEn": "Sena",
+    "image": "/images/chars/sena_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/122424-hRsHYqmISnmG.png",
+    "stats": {
+      "str": 38,
+      "spd": 52,
+      "agi": 54,
+      "abl": 58,
+      "iq": 84,
+      "sta": 50,
+      "wil": 72,
+      "lck": 60
+    },
+    "ability": {
+      "name": "Королевский приговор",
+      "type": "mind",
+      "desc": "Запрещает уловки и ослабляет защиту",
+      "tag": "Блок + Слабость",
+      "fx": {
+        "silenceRounds": 1,
+        "weakenPct": 0.21,
+        "weakenRounds": 1,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "luna_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Луна",
+    "nameEn": "Luna",
+    "image": "/images/chars/luna_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120657-xT7lUbz4uk0k.png",
+    "stats": {
+      "str": 32,
+      "spd": 46,
+      "agi": 50,
+      "abl": 52,
+      "iq": 78,
+      "sta": 54,
+      "wil": 68,
+      "lck": 66
+    },
+    "ability": {
+      "name": "Сводка гильдии",
+      "type": "regen",
+      "desc": "Помогает восстановить силы перед новым боем",
+      "tag": "Реген + Барьер",
+      "fx": {
+        "healFlat": 98,
+        "shieldStart": 0.08,
+        "shieldHp": 72,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "wolbach_ksb",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Вольбах",
+    "nameEn": "Wolbach",
+    "image": "/images/chars/wolbach_ksb.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b177157-NO5ssqvYj0EL.jpg",
+    "stats": {
+      "str": 58,
+      "spd": 70,
+      "agi": 68,
+      "abl": 93,
+      "iq": 86,
+      "sta": 80,
+      "wil": 82,
+      "lck": 54
+    },
+    "ability": {
+      "name": "Взрыв богини лени",
+      "type": "hax",
+      "desc": "Сочетает темную магию и взрывное заклинание",
+      "tag": "Взрыв + Ожог + Блок",
+      "fx": {
+        "bonusDmg": 96,
+        "dot": {
+          "dmg": 26,
+          "rounds": 2,
+          "label": "Пепел взрыва"
+        },
+        "silenceRounds": 1,
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "chomusuke",
+    "animeId": "konosuba",
+    "animeRu": "Коносуба",
+    "animeShort": "Коносуба",
+    "animeAccent": "#38bdf8",
+    "nameRu": "Чомуске",
+    "nameEn": "Chomusuke",
+    "image": "/images/chars/chomusuke.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b120654-9yWTm8QyQy0O.jpg",
+    "stats": {
+      "str": 26,
+      "spd": 72,
+      "agi": 84,
+      "abl": 70,
+      "iq": 60,
+      "sta": 48,
+      "wil": 64,
+      "lck": 88
+    },
+    "ability": {
+      "name": "Огненное дыхание фамильяра",
+      "type": "blitz",
+      "desc": "Небольшой, но проворный огненный залп",
+      "tag": "Уворот + Ожог",
+      "fx": {
+        "dodgeAdd": 0.24,
+        "dot": {
+          "dmg": 19,
+          "rounds": 2,
+          "label": "Искра"
+        },
+        "bonusDmg": 32,
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "utena_hiiragi",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Утена Хиираги",
+    "nameEn": "Utena Hiiragi",
+    "image": "/images/chars/utena_hiiragi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b175746-JlJnFu7so79j.png",
+    "stats": {
+      "str": 62,
+      "spd": 70,
+      "agi": 72,
+      "abl": 91,
+      "iq": 88,
+      "sta": 76,
+      "wil": 86,
+      "lck": 62
+    },
+    "ability": {
+      "name": "Темное пробуждение",
+      "type": "summon",
+      "desc": "Оживляет талисманы и усиливается с каждым раундом",
+      "tag": "Бафф + Блок + Разгон",
+      "fx": {
+        "buffAtk": 0.16,
+        "silenceRounds": 1,
+        "bonusDmg": 69,
+        "rampPerRound": 0.05,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "kiwi_araga",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Киви Арага",
+    "nameEn": "Kiwi Araga",
+    "image": "/images/chars/kiwi_araga.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b190374-mqGruyIYBjmo.png",
+    "stats": {
+      "str": 70,
+      "spd": 72,
+      "agi": 66,
+      "abl": 84,
+      "iq": 62,
+      "sta": 74,
+      "wil": 84,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Артиллерийский залп",
+      "type": "burst",
+      "desc": "Мощный обстрел по площади с высоким уроном",
+      "tag": "Взрыв + Серия",
+      "fx": {
+        "bonusDmg": 84,
+        "multiHit": 3,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "korisu_morino",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Корису Морино",
+    "nameEn": "Korisu Morino",
+    "image": "/images/chars/korisu_morino.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b191858-VcAmTDFM9lQH.png",
+    "stats": {
+      "str": 34,
+      "spd": 48,
+      "agi": 52,
+      "abl": 90,
+      "iq": 91,
+      "sta": 56,
+      "wil": 78,
+      "lck": 74
+    },
+    "ability": {
+      "name": "Кукольный домик",
+      "type": "hax",
+      "desc": "Меняет правила поля боя и запирает врага",
+      "tag": "Блок + Щит + Контроль",
+      "fx": {
+        "silenceRounds": 2,
+        "shieldHp": 132,
+        "weakenPct": 0.16,
+        "weakenRounds": 1,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "haruka_hanabishi",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Харука Ханабиши",
+    "nameEn": "Haruka Hanabishi",
+    "image": "/images/chars/haruka_hanabishi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b191857-UBO6dKSU2Iin.png",
+    "stats": {
+      "str": 64,
+      "spd": 72,
+      "agi": 74,
+      "abl": 82,
+      "iq": 64,
+      "sta": 72,
+      "wil": 86,
+      "lck": 68
+    },
+    "ability": {
+      "name": "Светлая защита Мадженты",
+      "type": "regen",
+      "desc": "Чистый свет исцеляет и отражает атаку",
+      "tag": "Реген + Щит + Воля",
+      "fx": {
+        "healFlat": 134,
+        "shieldHp": 124,
+        "deathSave": {
+          "pct": 0.14,
+          "buff": 0.08,
+          "shield": 45
+        },
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "sayo_minakami",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Саё Минаками",
+    "nameEn": "Sayo Minakami",
+    "image": "/images/chars/sayo_minakami.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b183417-4wWFMvcf0jpW.png",
+    "stats": {
+      "str": 72,
+      "spd": 76,
+      "agi": 78,
+      "abl": 86,
+      "iq": 76,
+      "sta": 74,
+      "wil": 88,
+      "lck": 60
+    },
+    "ability": {
+      "name": "Ледяной клинок Азур",
+      "type": "blitz",
+      "desc": "Точный шквал ледяных ударов",
+      "tag": "Серия + Лед + Крит",
+      "fx": {
+        "bonusDmg": 66,
+        "multiHit": 3,
+        "critAdd": 0.12,
+        "dot": {
+          "dmg": 21,
+          "rounds": 2,
+          "label": "Холод"
+        },
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "kaoruko_tenkawa",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Каоруко Тенкава",
+    "nameEn": "Kaoruko Tenkawa",
+    "image": "/images/chars/kaoruko_tenkawa.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b191859-tmn24DMDFPIc.png",
+    "stats": {
+      "str": 84,
+      "spd": 74,
+      "agi": 72,
+      "abl": 83,
+      "iq": 74,
+      "sta": 82,
+      "wil": 84,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Громовой кулак Сульфур",
+      "type": "counter",
+      "desc": "Сокрушительный ближний бой и барьер",
+      "tag": "Удар + Контра + Щит",
+      "fx": {
+        "bonusDmg": 74,
+        "counterPct": 0.29,
+        "shieldHp": 112,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "matama_akoya",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Матама Акуя",
+    "nameEn": "Matama Akoya",
+    "image": "/images/chars/matama_akoya.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b255890-QaJpYLkOCpwz.png",
+    "stats": {
+      "str": 48,
+      "spd": 64,
+      "agi": 62,
+      "abl": 78,
+      "iq": 56,
+      "sta": 60,
+      "wil": 74,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Ультразвуковая нота",
+      "type": "burst",
+      "desc": "Громкая звуковая волна сбивает темп",
+      "tag": "Волна + Ослабление",
+      "fx": {
+        "bonusDmg": 58,
+        "weakenPct": 0.17,
+        "weakenRounds": 1,
+        "scaleStat": "abl",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "nemo_anemo",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Немо Анемо",
+    "nameEn": "Nemo Anemo",
+    "image": "/images/chars/nemo_anemo.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b255889-p212OLFZ385a.png",
+    "stats": {
+      "str": 54,
+      "spd": 78,
+      "agi": 86,
+      "abl": 83,
+      "iq": 78,
+      "sta": 58,
+      "wil": 72,
+      "lck": 64
+    },
+    "ability": {
+      "name": "Теневой переход",
+      "type": "crit",
+      "desc": "Исчезает в тени и бьет в спину",
+      "tag": "Уворот + Крит + Чистый урон",
+      "fx": {
+        "dodgeAdd": 0.23,
+        "critAdd": 0.13,
+        "trueDmg": 34,
+        "scaleStat": "agi",
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "sister_gigant",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Систер Гигант",
+    "nameEn": "Sister Gigant",
+    "image": "/images/chars/sister_gigant.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b301181-skLBJd1bN0Tm.png",
+    "stats": {
+      "str": 86,
+      "spd": 56,
+      "agi": 48,
+      "abl": 82,
+      "iq": 66,
+      "sta": 90,
+      "wil": 82,
+      "lck": 48
+    },
+    "ability": {
+      "name": "Колоссальная форма",
+      "type": "shield",
+      "desc": "Увеличивается в размерах и давит мощью",
+      "tag": "Щит + Барьер + Урон",
+      "fx": {
+        "shieldHp": 182,
+        "shieldStart": 0.14,
+        "bonusDmg": 54,
+        "scaleStat": "sta",
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "venalita",
+    "animeId": "mahouako",
+    "animeRu": "Становясь волшебницей",
+    "animeShort": "Волшебница",
+    "animeAccent": "#c084fc",
+    "nameRu": "Веналита",
+    "nameEn": "Venalita",
+    "image": "/images/chars/venalita.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b301180-8vJH8ZjQuZmb.jpg",
+    "stats": {
+      "str": 30,
+      "spd": 68,
+      "agi": 76,
+      "abl": 76,
+      "iq": 88,
+      "sta": 52,
+      "wil": 70,
+      "lck": 76
+    },
+    "ability": {
+      "name": "Интрига маскота",
+      "type": "mind",
+      "desc": "Скрытно меняет расклад в свою пользу",
+      "tag": "Ослабление + Уворот",
+      "fx": {
+        "weakenPct": 0.22,
+        "weakenRounds": 2,
+        "dodgeAdd": 0.16,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "hitori_gotoh",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Хитори Гото",
+    "nameEn": "Hitori Gotoh",
+    "image": "/images/chars/hitori_gotoh.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b257562-Ru35NYPfsqhY.png",
+    "stats": {
+      "str": 18,
+      "spd": 66,
+      "agi": 54,
+      "abl": 76,
+      "iq": 72,
+      "sta": 34,
+      "wil": 84,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Соло Героя Гитары",
+      "type": "will",
+      "desc": "Преодолевает панику ради идеального выступления",
+      "tag": "Воля + Серия + Разгон",
+      "fx": {
+        "bonusDmg": 61,
+        "multiHit": 2,
+        "deathSave": {
+          "pct": 0.15,
+          "buff": 0.14,
+          "shield": 35
+        },
+        "rampPerRound": 0.04,
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "nijika_ijichi",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Ниджика Иджичи",
+    "nameEn": "Nijika Ijichi",
+    "image": "/images/chars/nijika_ijichi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b261674-a8tJYvtzqWgC.png",
+    "stats": {
+      "str": 32,
+      "spd": 64,
+      "agi": 62,
+      "abl": 68,
+      "iq": 80,
+      "sta": 64,
+      "wil": 82,
+      "lck": 72
+    },
+    "ability": {
+      "name": "Ритм лидера",
+      "type": "regen",
+      "desc": "Держит команду вместе и задает точный темп",
+      "tag": "Реген + Бафф + Щит",
+      "fx": {
+        "healFlat": 106,
+        "buffAtk": 0.09,
+        "shieldHp": 68,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "ryo_yamada",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Рё Ямада",
+    "nameEn": "Ryo Yamada",
+    "image": "/images/chars/ryo_yamada.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b264529-BvEusZnJLD2Y.png",
+    "stats": {
+      "str": 36,
+      "spd": 58,
+      "agi": 60,
+      "abl": 70,
+      "iq": 86,
+      "sta": 58,
+      "wil": 74,
+      "lck": 64
+    },
+    "ability": {
+      "name": "Холодный бас",
+      "type": "mind",
+      "desc": "Полное спокойствие и расчетливый ритм",
+      "tag": "Расчет + Крит + Контра",
+      "fx": {
+        "weakenPct": 0.15,
+        "weakenRounds": 2,
+        "critAdd": 0.12,
+        "counterPct": 0.22,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "ikuyo_kita",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Икуё Кита",
+    "nameEn": "Ikuyo Kita",
+    "image": "/images/chars/ikuyo_kita.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b266041-1HKgjJGP2MmM.png",
+    "stats": {
+      "str": 34,
+      "spd": 68,
+      "agi": 66,
+      "abl": 71,
+      "iq": 68,
+      "sta": 62,
+      "wil": 78,
+      "lck": 82
+    },
+    "ability": {
+      "name": "Ослепительная аура",
+      "type": "buff",
+      "desc": "Заражает энергией и ускоряет атаку",
+      "tag": "Бафф + Урон + Удача",
+      "fx": {
+        "buffAtk": 0.13,
+        "bonusDmg": 45,
+        "dodgeAdd": 0.1,
+        "passiveCat": "lck"
+      }
+    }
+  },
+  {
+    "id": "kikuri_hiroi",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Кикури Хирой",
+    "nameEn": "Kikuri Hiroi",
+    "image": "/images/chars/kikuri_hiroi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b291639-VYrixXvuwLqx.png",
+    "stats": {
+      "str": 38,
+      "spd": 62,
+      "agi": 58,
+      "abl": 74,
+      "iq": 56,
+      "sta": 68,
+      "wil": 76,
+      "lck": 46
+    },
+    "ability": {
+      "name": "Пьяный драйв баса",
+      "type": "drain",
+      "desc": "Импровизация на сцене восстанавливает кураж",
+      "tag": "Вампиризм + Урон",
+      "fx": {
+        "lifestealPct": 0.25,
+        "bonusDmg": 49,
+        "rampPerRound": 0.03,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "seika_ijichi",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Сейка Иджичи",
+    "nameEn": "Seika Ijichi",
+    "image": "/images/chars/seika_ijichi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289054-UnScwd5RkqBk.png",
+    "stats": {
+      "str": 48,
+      "spd": 60,
+      "agi": 62,
+      "abl": 66,
+      "iq": 84,
+      "sta": 68,
+      "wil": 86,
+      "lck": 62
+    },
+    "ability": {
+      "name": "Строгое слово менеджера",
+      "type": "shield",
+      "desc": "Мгновенно гасит лишний пыл соперника",
+      "tag": "Блок + Щит",
+      "fx": {
+        "silenceRounds": 1,
+        "shieldHp": 96,
+        "counterPct": 0.23,
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "pa_san",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "PA-сан",
+    "nameEn": "PA-san",
+    "image": "/images/chars/pa_san.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289055-khOP70WdXl2V.jpg",
+    "stats": {
+      "str": 34,
+      "spd": 52,
+      "agi": 54,
+      "abl": 62,
+      "iq": 82,
+      "sta": 56,
+      "wil": 68,
+      "lck": 60
+    },
+    "ability": {
+      "name": "Пульт звукорежиссера",
+      "type": "mind",
+      "desc": "Выкручивает частоту и сбивает баланс врага",
+      "tag": "Ослабление + Тактика",
+      "fx": {
+        "weakenPct": 0.18,
+        "weakenRounds": 1,
+        "critAdd": 0.08,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "futari_gotoh",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Футари Гото",
+    "nameEn": "Futari Gotoh",
+    "image": "/images/chars/futari_gotoh.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289059-AbMjfO2YoThz.png",
+    "stats": {
+      "str": 22,
+      "spd": 62,
+      "agi": 68,
+      "abl": 56,
+      "iq": 74,
+      "sta": 48,
+      "wil": 72,
+      "lck": 86
+    },
+    "ability": {
+      "name": "Прямолинейная правда",
+      "type": "crit",
+      "desc": "Неожиданный комментарий бьет точно в цель",
+      "tag": "Крит + Уворот",
+      "fx": {
+        "critForce": true,
+        "dodgeAdd": 0.17,
+        "bonusDmg": 28,
+        "passiveCat": "lck"
+      }
+    }
+  },
+  {
+    "id": "eliza_shimizu",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Элиза Симидзу",
+    "nameEn": "Eliza Shimizu",
+    "image": "/images/chars/eliza_shimizu.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b293862-sMo65ZZ69lC5.png",
+    "stats": {
+      "str": 36,
+      "spd": 60,
+      "agi": 60,
+      "abl": 64,
+      "iq": 72,
+      "sta": 62,
+      "wil": 74,
+      "lck": 70
+    },
+    "ability": {
+      "name": "Яркий рифф",
+      "type": "blitz",
+      "desc": "Энергичный гитарный проигрыш",
+      "tag": "Серия + Урон",
+      "fx": {
+        "bonusDmg": 42,
+        "multiHit": 2,
+        "scaleStat": "spd",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "shima_iwashita",
+    "animeId": "bocchi",
+    "animeRu": "Одинокий рокер",
+    "animeShort": "Рокер",
+    "animeAccent": "#f472b6",
+    "nameRu": "Сима Ивата",
+    "nameEn": "Shima Iwashita",
+    "image": "/images/chars/shima_iwashita.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b293861-9JlcvpPnUblL.png",
+    "stats": {
+      "str": 42,
+      "spd": 62,
+      "agi": 58,
+      "abl": 63,
+      "iq": 70,
+      "sta": 66,
+      "wil": 75,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Ударная линия",
+      "type": "counter",
+      "desc": "Держит ритм барабанами и отвечает контратакой",
+      "tag": "Контра + Стойкость",
+      "fx": {
+        "counterPct": 0.26,
+        "shieldHp": 78,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "momo_ayase",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Момо Аясэ",
+    "nameEn": "Momo Ayase",
+    "image": "/images/chars/momo_ayase.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b222594-24Jn7qlI5spH.png",
+    "stats": {
+      "str": 66,
+      "spd": 74,
+      "agi": 76,
+      "abl": 89,
+      "iq": 86,
+      "sta": 74,
+      "wil": 90,
+      "lck": 68
+    },
+    "ability": {
+      "name": "Телекинетическая рука",
+      "type": "hax",
+      "desc": "Хватает ауру врага и швыряет с огромной силой",
+      "tag": "Чистый урон + Контроль",
+      "fx": {
+        "trueDmg": 48,
+        "bonusDmg": 67,
+        "weakenPct": 0.16,
+        "weakenRounds": 1,
+        "scaleStat": "abl",
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "ken_takakura_ddd",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Окарун",
+    "nameEn": "Ken Takakura",
+    "image": "/images/chars/ken_takakura_ddd.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b222593-qBqUvpodooAI.png",
+    "stats": {
+      "str": 76,
+      "spd": 93,
+      "agi": 88,
+      "abl": 88,
+      "iq": 78,
+      "sta": 74,
+      "wil": 91,
+      "lck": 44
+    },
+    "ability": {
+      "name": "Форма Турбо-Бабки",
+      "type": "blitz",
+      "desc": "Взрывной рывок на запредельной скорости",
+      "tag": "Блиц + Серия + Цена",
+      "fx": {
+        "bonusDmg": 86,
+        "multiHit": 3,
+        "selfCostPct": 0.08,
+        "scaleStat": "spd",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "seiko_ayase",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Сейко Аясэ",
+    "nameEn": "Seiko Ayase",
+    "image": "/images/chars/seiko_ayase.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b234824-i3s64ueaBqGq.png",
+    "stats": {
+      "str": 74,
+      "spd": 76,
+      "agi": 74,
+      "abl": 87,
+      "iq": 89,
+      "sta": 78,
+      "wil": 92,
+      "lck": 64
+    },
+    "ability": {
+      "name": "Запечатывающий удар битой",
+      "type": "counter",
+      "desc": "Баффается от духа местности и жестко наказывает",
+      "tag": "Контра + Блок + Щит",
+      "fx": {
+        "counterPct": 0.34,
+        "silenceRounds": 1,
+        "shieldHp": 118,
+        "scaleStat": "wil",
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "turbo_granny",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Турбо-Бабка",
+    "nameEn": "Turbo Granny",
+    "image": "/images/chars/turbo_granny.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b239956-Fok0Pl3rNOEL.png",
+    "stats": {
+      "str": 64,
+      "spd": 94,
+      "agi": 90,
+      "abl": 86,
+      "iq": 82,
+      "sta": 68,
+      "wil": 80,
+      "lck": 66
+    },
+    "ability": {
+      "name": "Спринт 100 км/ч",
+      "type": "blitz",
+      "desc": "Сверхбыстрая серия атак с проклятием",
+      "tag": "Скорость + Уворот + Проклятие",
+      "fx": {
+        "bonusDmg": 68,
+        "multiHit": 3,
+        "dodgeAdd": 0.21,
+        "dot": {
+          "dmg": 22,
+          "rounds": 2,
+          "label": "Проклятие"
+        },
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "aira_shiratori",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Айра Ширатори",
+    "nameEn": "Aira Shiratori",
+    "image": "/images/chars/aira_shiratori.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b245466-rd5I5mchZ3bv.png",
+    "stats": {
+      "str": 64,
+      "spd": 80,
+      "agi": 84,
+      "abl": 82,
+      "iq": 66,
+      "sta": 68,
+      "wil": 86,
+      "lck": 56
+    },
+    "ability": {
+      "name": "Танец Акробатической Силки",
+      "type": "crit",
+      "desc": "Гибкие прыжки и хлысты из волос",
+      "tag": "Уворот + Серия + Крит",
+      "fx": {
+        "dodgeAdd": 0.2,
+        "bonusDmg": 59,
+        "multiHit": 2,
+        "critAdd": 0.11,
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "jin_enjouji",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Дзидзи",
+    "nameEn": "Jin Enjouji",
+    "image": "/images/chars/jin_enjouji.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b258506-mMMInKyQq7ib.png",
+    "stats": {
+      "str": 84,
+      "spd": 84,
+      "agi": 80,
+      "abl": 87,
+      "iq": 62,
+      "sta": 86,
+      "wil": 84,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Злой Глаз",
+      "type": "burst",
+      "desc": "Неудержимый поток духовной силы и мощный пинок",
+      "tag": "Всплеск + Разгон + Щит",
+      "fx": {
+        "bonusDmg": 92,
+        "rampPerRound": 0.06,
+        "shieldHp": 104,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "acrobatic_silky",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Акробатическая Силки",
+    "nameEn": "Acrobatic Silky",
+    "image": "/images/chars/acrobatic_silky.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b245467-xnhV5etjTvHZ.png",
+    "stats": {
+      "str": 66,
+      "spd": 82,
+      "agi": 88,
+      "abl": 84,
+      "iq": 54,
+      "sta": 72,
+      "wil": 82,
+      "lck": 34
+    },
+    "ability": {
+      "name": "Шелковые нити",
+      "type": "drain",
+      "desc": "Опутывает врага и восстанавливает форму",
+      "tag": "Вампиризм + Уворот",
+      "fx": {
+        "lifestealPct": 0.27,
+        "dodgeAdd": 0.19,
+        "bonusDmg": 52,
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "kinta_sakata",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Кинта Саката",
+    "nameEn": "Kinta Sakata",
+    "image": "/images/chars/kinta_sakata.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289257-4p0AjmUUT0lg.jpg",
+    "stats": {
+      "str": 70,
+      "spd": 52,
+      "agi": 48,
+      "abl": 82,
+      "iq": 80,
+      "sta": 74,
+      "wil": 78,
+      "lck": 72
+    },
+    "ability": {
+      "name": "Нано-меха Грейт Кинта",
+      "type": "shield",
+      "desc": "Строит боевого робота из наномашин",
+      "tag": "Щит + Взрыв + Броня",
+      "fx": {
+        "shieldHp": 168,
+        "shieldStart": 0.12,
+        "bonusDmg": 63,
+        "scaleStat": "iq",
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "vamola_ddd",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Вамола",
+    "nameEn": "Vamola",
+    "image": "/images/chars/vamola_ddd.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289256-HEnb2zsSwsrF.png",
+    "stats": {
+      "str": 82,
+      "spd": 68,
+      "agi": 66,
+      "abl": 85,
+      "iq": 68,
+      "sta": 86,
+      "wil": 84,
+      "lck": 62
+    },
+    "ability": {
+      "name": "Броня Кайдзю",
+      "type": "shield",
+      "desc": "Тяжелый костюм поглощает удары и бьет хвостом",
+      "tag": "Щит + Барьер + Урон",
+      "fx": {
+        "shieldHp": 190,
+        "shieldStart": 0.16,
+        "bonusDmg": 58,
+        "scaleStat": "sta",
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "evil_eye_ddd",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Злой Глаз",
+    "nameEn": "Evil Eye",
+    "image": "/images/chars/evil_eye_ddd.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b309809-HHGduVD6KgVk.jpg",
+    "stats": {
+      "str": 86,
+      "spd": 86,
+      "agi": 82,
+      "abl": 88,
+      "iq": 52,
+      "sta": 88,
+      "wil": 86,
+      "lck": 40
+    },
+    "ability": {
+      "name": "Проклятый мяч",
+      "type": "burst",
+      "desc": "Нескончаемая ярость и удар сгустком обиды",
+      "tag": "Чистый урон + Ожог + Бафф",
+      "fx": {
+        "bonusDmg": 94,
+        "trueDmg": 38,
+        "dot": {
+          "dmg": 23,
+          "rounds": 2,
+          "label": "Злоба"
+        },
+        "buffAtk": 0.07,
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "mr_mantis_shrimp",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Богомол-креветка",
+    "nameEn": "Mr. Mantis Shrimp",
+    "image": "/images/chars/mr_mantis_shrimp.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b270705-IDJ3yjRmTcPg.png",
+    "stats": {
+      "str": 88,
+      "spd": 78,
+      "agi": 72,
+      "abl": 79,
+      "iq": 64,
+      "sta": 84,
+      "wil": 80,
+      "lck": 48
+    },
+    "ability": {
+      "name": "Подводный апперкот",
+      "type": "burst",
+      "desc": "Удар клешней на скорости пули",
+      "tag": "Удар + Крит + Стойкость",
+      "fx": {
+        "bonusDmg": 79,
+        "critAdd": 0.14,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "serpo_ddd",
+    "animeId": "dandadan",
+    "animeRu": "Дандадан",
+    "animeShort": "Дандадан",
+    "animeAccent": "#f97316",
+    "nameRu": "Серпо",
+    "nameEn": "Serpo",
+    "image": "/images/chars/serpo_ddd.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b309827-Vt2rOVTzwglz.png",
+    "stats": {
+      "str": 58,
+      "spd": 62,
+      "agi": 56,
+      "abl": 80,
+      "iq": 88,
+      "sta": 64,
+      "wil": 66,
+      "lck": 46
+    },
+    "ability": {
+      "name": "Психокинез пришельцев",
+      "type": "mind",
+      "desc": "Координирует телепатическую атаку",
+      "tag": "Блок + Слабость",
+      "fx": {
+        "silenceRounds": 1,
+        "weakenPct": 0.2,
+        "weakenRounds": 2,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "nana_hiiragi",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Нана Хиираги",
+    "nameEn": "Nana Hiiragi",
+    "image": "/images/chars/nana_hiiragi.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166102-mv0gaP8QVFLz.png",
+    "stats": {
+      "str": 38,
+      "spd": 62,
+      "agi": 70,
+      "abl": 74,
+      "iq": 96,
+      "sta": 54,
+      "wil": 84,
+      "lck": 72
+    },
+    "ability": {
+      "name": "Смертельный расчет",
+      "type": "mind",
+      "desc": "Плетет ловушку и бьет без предупреждения",
+      "tag": "Ослабление + Крит + Блок",
+      "fx": {
+        "silenceRounds": 1,
+        "weakenPct": 0.23,
+        "weakenRounds": 2,
+        "critForce": true,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "kyouya_onodera",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Кёя Онодэра",
+    "nameEn": "Kyouya Onodera",
+    "image": "/images/chars/kyouya_onodera.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166103-TtYXCB3f4C5X.jpg",
+    "stats": {
+      "str": 66,
+      "spd": 68,
+      "agi": 66,
+      "abl": 89,
+      "iq": 92,
+      "sta": 92,
+      "wil": 90,
+      "lck": 62
+    },
+    "ability": {
+      "name": "Абсолютное бессмертие",
+      "type": "will",
+      "desc": "Восстает после смертельной раны и разоблачает врага",
+      "tag": "Бессмертие + Спасение + Реген",
+      "fx": {
+        "immortalRounds": 1,
+        "deathSave": {
+          "pct": 0.21,
+          "buff": 0.09,
+          "shield": 50
+        },
+        "healFlat": 90,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "nanao_nakajima",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Нанао Накадзима",
+    "nameEn": "Nanao Nakajima",
+    "image": "/images/chars/nanao_nakajima.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166104-sFwNO2hkLNRr.png",
+    "stats": {
+      "str": 48,
+      "spd": 60,
+      "agi": 58,
+      "abl": 86,
+      "iq": 76,
+      "sta": 60,
+      "wil": 72,
+      "lck": 28
+    },
+    "ability": {
+      "name": "Обнуление талантов",
+      "type": "hax",
+      "desc": "Полностью гасит способности противника",
+      "tag": "Блок 2р + Ослабление",
+      "fx": {
+        "silenceRounds": 2,
+        "weakenPct": 0.17,
+        "weakenRounds": 1,
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "michiru_inukai",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Мичиру Инукай",
+    "nameEn": "Michiru Inukai",
+    "image": "/images/chars/michiru_inukai.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166106-393709jJH1aG.jpg",
+    "stats": {
+      "str": 32,
+      "spd": 52,
+      "agi": 56,
+      "abl": 83,
+      "iq": 66,
+      "sta": 68,
+      "wil": 88,
+      "lck": 66
+    },
+    "ability": {
+      "name": "Дар исцеления",
+      "type": "regen",
+      "desc": "Лечит глубокие раны ценой собственных сил",
+      "tag": "Реген + Воля",
+      "fx": {
+        "healFlat": 172,
+        "selfCostPct": 0.07,
+        "shieldHp": 70,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "tsunekichi_hatadaira",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Цунэкичи Хатадайра",
+    "nameEn": "Tsunekichi Hatadaira",
+    "image": "/images/chars/tsunekichi_hatadaira.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166112-AnNC1wfS3VMt.jpg",
+    "stats": {
+      "str": 50,
+      "spd": 54,
+      "agi": 54,
+      "abl": 72,
+      "iq": 78,
+      "sta": 58,
+      "wil": 62,
+      "lck": 54
+    },
+    "ability": {
+      "name": "Снимок будущего",
+      "type": "mind",
+      "desc": "Заранее видит момент нападения",
+      "tag": "Уворот + Контра",
+      "fx": {
+        "dodgeAdd": 0.21,
+        "counterPct": 0.25,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "yuuka_sasaki",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Юка Сасаки",
+    "nameEn": "Yuuka Sasaki",
+    "image": "/images/chars/yuuka_sasaki.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166116-t1ujw5cQvpJw.png",
+    "stats": {
+      "str": 52,
+      "spd": 60,
+      "agi": 62,
+      "abl": 82,
+      "iq": 80,
+      "sta": 64,
+      "wil": 76,
+      "lck": 48
+    },
+    "ability": {
+      "name": "Некромантия теней",
+      "type": "summon",
+      "desc": "Поднимает павших и навязывает бой",
+      "tag": "Урон + Яд + Щит",
+      "fx": {
+        "bonusDmg": 62,
+        "dot": {
+          "dmg": 24,
+          "rounds": 2,
+          "label": "Тень"
+        },
+        "shieldHp": 84,
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "moguo_mn",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Могэо",
+    "nameEn": "Moguo",
+    "image": "/images/chars/moguo_mn.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166105-hyp5KgMXrjUc.png",
+    "stats": {
+      "str": 74,
+      "spd": 62,
+      "agi": 56,
+      "abl": 80,
+      "iq": 52,
+      "sta": 72,
+      "wil": 74,
+      "lck": 42
+    },
+    "ability": {
+      "name": "Огненная вспышка",
+      "type": "burst",
+      "desc": "Создает плотные шары пламени",
+      "tag": "Взрыв + Ожог",
+      "fx": {
+        "bonusDmg": 76,
+        "dot": {
+          "dmg": 25,
+          "rounds": 2,
+          "label": "Огонь"
+        },
+        "scaleStat": "abl",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "jin_tachibana",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Джин Татибана",
+    "nameEn": "Jin Tachibana",
+    "image": "/images/chars/jin_tachibana.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166108-sHTjzabDni9P.png",
+    "stats": {
+      "str": 62,
+      "spd": 70,
+      "agi": 74,
+      "abl": 86,
+      "iq": 88,
+      "sta": 72,
+      "wil": 84,
+      "lck": 60
+    },
+    "ability": {
+      "name": "Абсолютное перевоплощение",
+      "type": "hax",
+      "desc": "Копирует облик и козырь соперника",
+      "tag": "Копия + Уворот",
+      "fx": {
+        "copyPct": 0.44,
+        "dodgeAdd": 0.14,
+        "bonusDmg": 44,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "seiya_kori",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Сэйя Кори",
+    "nameEn": "Seiya Kori",
+    "image": "/images/chars/seiya_kori.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166109-Ml3yMWlHBhX8.png",
+    "stats": {
+      "str": 64,
+      "spd": 66,
+      "agi": 60,
+      "abl": 76,
+      "iq": 66,
+      "sta": 68,
+      "wil": 70,
+      "lck": 44
+    },
+    "ability": {
+      "name": "Ледяной барьер",
+      "type": "shield",
+      "desc": "Замораживает все вокруг на ходу",
+      "tag": "Щит + Холод",
+      "fx": {
+        "shieldHp": 138,
+        "dot": {
+          "dmg": 18,
+          "rounds": 2,
+          "label": "Иней"
+        },
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "fuuko_sorano",
+    "animeId": "munou_na_nana",
+    "animeRu": "Бездарная Нана",
+    "animeShort": "Нана",
+    "animeAccent": "#fb7185",
+    "nameRu": "Фууко Сорано",
+    "nameEn": "Fuuko Sorano",
+    "image": "/images/chars/fuuko_sorano.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b166123-OkXYPXUqNfIZ.png",
+    "stats": {
+      "str": 48,
+      "spd": 76,
+      "agi": 78,
+      "abl": 79,
+      "iq": 68,
+      "sta": 56,
+      "wil": 68,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Поток воздуха",
+      "type": "blitz",
+      "desc": "Лезвия ветра рассекают дистанцию",
+      "tag": "Серия + Уворот",
+      "fx": {
+        "bonusDmg": 53,
+        "multiHit": 2,
+        "dodgeAdd": 0.16,
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "meliodas",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Мелиодас",
+    "nameEn": "Meliodas",
+    "image": "/images/chars/meliodas.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b72921-XDHNd1wflN6P.png",
+    "stats": {
+      "str": 96,
+      "spd": 95,
+      "agi": 92,
+      "abl": 97,
+      "iq": 84,
+      "sta": 96,
+      "wil": 97,
+      "lck": 74
+    },
+    "ability": {
+      "name": "Полное отражение",
+      "type": "counter",
+      "desc": "Отражает любую атаку с удвоенной мощью",
+      "tag": "Контра + Спасение + Урон",
+      "fx": {
+        "counterPct": 0.45,
+        "bonusDmg": 94,
+        "deathSave": {
+          "pct": 0.19,
+          "buff": 0.14,
+          "shield": 85
+        },
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "escanor",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Эсканор",
+    "nameEn": "Escanor",
+    "image": "/images/chars/escanor.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b90202-1H7FIX2hDmYd.png",
+    "stats": {
+      "str": 100,
+      "spd": 88,
+      "agi": 78,
+      "abl": 97,
+      "iq": 72,
+      "sta": 97,
+      "wil": 98,
+      "lck": 76
+    },
+    "ability": {
+      "name": "Единственный (Полдень)",
+      "type": "burst",
+      "desc": "Солнечный жар сжигает любую защиту",
+      "tag": "Взрыв + Чистый урон + Ожог",
+      "fx": {
+        "bonusDmg": 122,
+        "trueDmg": 62,
+        "dot": {
+          "dmg": 31,
+          "rounds": 2,
+          "label": "Солнце"
+        },
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "ban_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Бан",
+    "nameEn": "Ban",
+    "image": "/images/chars/ban_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b77605-NrjhQwZwgJ3l.png",
+    "stats": {
+      "str": 92,
+      "spd": 91,
+      "agi": 90,
+      "abl": 93,
+      "iq": 74,
+      "sta": 99,
+      "wil": 95,
+      "lck": 70
+    },
+    "ability": {
+      "name": "Бессмертие и кража",
+      "type": "drain",
+      "desc": "Забирает силы врага и регенерирует раны",
+      "tag": "Вампиризм + Реген + Бафф",
+      "fx": {
+        "lifestealPct": 0.34,
+        "healFlat": 130,
+        "buffAtk": 0.12,
+        "deathSave": {
+          "pct": 0.2,
+          "buff": 0.08,
+          "shield": 40
+        },
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "king_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Кинг (Арлекин)",
+    "nameEn": "King",
+    "image": "/images/chars/king_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b83801-52RnDXQDZ1I7.png",
+    "stats": {
+      "str": 66,
+      "spd": 86,
+      "agi": 88,
+      "abl": 95,
+      "iq": 86,
+      "sta": 80,
+      "wil": 92,
+      "lck": 68
+    },
+    "ability": {
+      "name": "Копье духа Частифол",
+      "type": "blitz",
+      "desc": "Множество форм священного копья",
+      "tag": "Серия + Щит + Реген",
+      "fx": {
+        "bonusDmg": 91,
+        "multiHit": 4,
+        "shieldHp": 135,
+        "healFlat": 65,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "diane_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Диана",
+    "nameEn": "Diane",
+    "image": "/images/chars/diane_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b74653-XpMcsLVZBnkZ.jpg",
+    "stats": {
+      "str": 93,
+      "spd": 72,
+      "agi": 66,
+      "abl": 87,
+      "iq": 68,
+      "sta": 94,
+      "wil": 88,
+      "lck": 56
+    },
+    "ability": {
+      "name": "Тяжелая сталь великана",
+      "type": "shield",
+      "desc": "Обращает тело в металл и сокрушает землю",
+      "tag": "Щит + Барьер + Урон",
+      "fx": {
+        "shieldHp": 195,
+        "shieldStart": 0.15,
+        "bonusDmg": 75,
+        "scaleStat": "str",
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "gowther_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Гаутер",
+    "nameEn": "Gowther",
+    "image": "/images/chars/gowther_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88823-Oppzl2h6OhO8.png",
+    "stats": {
+      "str": 58,
+      "spd": 74,
+      "agi": 72,
+      "abl": 94,
+      "iq": 95,
+      "sta": 76,
+      "wil": 78,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Вторжение в разум",
+      "type": "mind",
+      "desc": "Полностью путает восприятие и блокирует техники",
+      "tag": "Блок 2р + Ослабление",
+      "fx": {
+        "silenceRounds": 2,
+        "weakenPct": 0.25,
+        "weakenRounds": 2,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "merlin_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Мерлин",
+    "nameEn": "Merlin",
+    "image": "/images/chars/merlin_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89180-rN6OVPki8h3V.png",
+    "stats": {
+      "str": 60,
+      "spd": 82,
+      "agi": 80,
+      "abl": 97,
+      "iq": 98,
+      "sta": 78,
+      "wil": 90,
+      "lck": 78
+    },
+    "ability": {
+      "name": "Бесконечность",
+      "type": "hax",
+      "desc": "Продлевает действие любых заклинаний без конца",
+      "tag": "Чистый урон + Щит + Блок",
+      "fx": {
+        "trueDmg": 54,
+        "shieldHp": 165,
+        "silenceRounds": 1,
+        "weakenPct": 0.19,
+        "weakenRounds": 2,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "elizabeth_liones",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Элизабет Лионес",
+    "nameEn": "Elizabeth Liones",
+    "image": "/images/chars/elizabeth_liones.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b72923-Hidpb955mwMW.png",
+    "stats": {
+      "str": 48,
+      "spd": 66,
+      "agi": 68,
+      "abl": 89,
+      "iq": 82,
+      "sta": 76,
+      "wil": 94,
+      "lck": 82
+    },
+    "ability": {
+      "name": "Свет богини",
+      "type": "regen",
+      "desc": "Мощнейшее массовое исцеление и очищение",
+      "tag": "Реген + Щит + Воля",
+      "fx": {
+        "healFlat": 182,
+        "shieldHp": 144,
+        "deathSave": {
+          "pct": 0.18,
+          "buff": 0.08,
+          "shield": 60
+        },
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "hawk_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Хоук",
+    "nameEn": "Hawk",
+    "image": "/images/chars/hawk_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n86683-ZXPoLZnKqNtx.png",
+    "stats": {
+      "str": 42,
+      "spd": 62,
+      "agi": 64,
+      "abl": 62,
+      "iq": 56,
+      "sta": 78,
+      "wil": 82,
+      "lck": 90
+    },
+    "ability": {
+      "name": "Натиск сэра Хоука",
+      "type": "crit",
+      "desc": "Мастер утиля выживает в любых схватках",
+      "tag": "Удача + Спасение + Удар",
+      "fx": {
+        "deathSave": {
+          "pct": 0.16,
+          "buff": 0.1,
+          "shield": 30
+        },
+        "critAdd": 0.14,
+        "bonusDmg": 38,
+        "passiveCat": "lck"
+      }
+    }
+  },
+  {
+    "id": "zeldris",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Зелдрис",
+    "nameEn": "Zeldris",
+    "image": "/images/chars/zeldris.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131559-MmROAidOkGqL.jpg",
+    "stats": {
+      "str": 94,
+      "spd": 94,
+      "agi": 92,
+      "abl": 94,
+      "iq": 86,
+      "sta": 92,
+      "wil": 93,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Оминус Небула",
+      "type": "burst",
+      "desc": "Вихрь тьмы затягивает и режет на части",
+      "tag": "Серия + Чистый урон + Блок",
+      "fx": {
+        "bonusDmg": 98,
+        "multiHit": 3,
+        "trueDmg": 42,
+        "silenceRounds": 1,
+        "scaleStat": "spd",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "estarossa",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Эстаросса",
+    "nameEn": "Estarossa",
+    "image": "/images/chars/estarossa.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126851-m1Vyj4V0IHNo.jpg",
+    "stats": {
+      "str": 92,
+      "spd": 86,
+      "agi": 84,
+      "abl": 92,
+      "iq": 74,
+      "sta": 91,
+      "wil": 88,
+      "lck": 44
+    },
+    "ability": {
+      "name": "Заповедь милосердия",
+      "type": "counter",
+      "desc": "Останавливает физические атаки и отвечает ударом",
+      "tag": "Контра + Ослабление",
+      "fx": {
+        "counterPct": 0.41,
+        "weakenPct": 0.24,
+        "weakenRounds": 1,
+        "bonusDmg": 74,
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "mael_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Маэль",
+    "nameEn": "Mael",
+    "image": "/images/chars/mael_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b126851-m1Vyj4V0IHNo.jpg",
+    "stats": {
+      "str": 96,
+      "spd": 93,
+      "agi": 90,
+      "abl": 96,
+      "iq": 86,
+      "sta": 95,
+      "wil": 94,
+      "lck": 68
+    },
+    "ability": {
+      "name": "Солнечная грация",
+      "type": "burst",
+      "desc": "Истинная мощь архангела света",
+      "tag": "Взрыв + Ожог + Щит",
+      "fx": {
+        "bonusDmg": 106,
+        "dot": {
+          "dmg": 29,
+          "rounds": 2,
+          "label": "Сияние"
+        },
+        "shieldHp": 130,
+        "scaleStat": "abl",
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "dreyfus_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Дрейфус",
+    "nameEn": "Dreyfus",
+    "image": "/images/chars/dreyfus_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86677-TVr1h1HFTZ43.png",
+    "stats": {
+      "str": 80,
+      "spd": 74,
+      "agi": 72,
+      "abl": 79,
+      "iq": 76,
+      "sta": 80,
+      "wil": 84,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Пробивающий клинок",
+      "type": "burst",
+      "desc": "Сквозной удар великого рыцаря",
+      "tag": "Чистый урон + Удар",
+      "fx": {
+        "bonusDmg": 69,
+        "trueDmg": 32,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "hendrickson_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Хендриксен",
+    "nameEn": "Hendrickson",
+    "image": "/images/chars/hendrickson_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86679-18WrlrOgWcq8.png",
+    "stats": {
+      "str": 84,
+      "spd": 80,
+      "agi": 78,
+      "abl": 86,
+      "iq": 80,
+      "sta": 86,
+      "wil": 80,
+      "lck": 38
+    },
+    "ability": {
+      "name": "Кислотное разложение",
+      "type": "drain",
+      "desc": "Темная сила разъедает и лечит",
+      "tag": "Яд + Вампиризм",
+      "fx": {
+        "dot": {
+          "dmg": 27,
+          "rounds": 2,
+          "label": "Кислота"
+        },
+        "lifestealPct": 0.26,
+        "bonusDmg": 56,
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "gilthunder",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Гилтандер",
+    "nameEn": "Gilthunder",
+    "image": "/images/chars/gilthunder.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b74285-qGwNsXKYRPcC.png",
+    "stats": {
+      "str": 78,
+      "spd": 84,
+      "agi": 82,
+      "abl": 81,
+      "iq": 74,
+      "sta": 78,
+      "wil": 84,
+      "lck": 58
+    },
+    "ability": {
+      "name": "Громовое копье",
+      "type": "blitz",
+      "desc": "Удар молнии на полной скорости",
+      "tag": "Серия + Молния",
+      "fx": {
+        "bonusDmg": 71,
+        "multiHit": 2,
+        "critAdd": 0.1,
+        "scaleStat": "spd",
+        "passiveCat": "spd"
+      }
+    }
+  },
+  {
+    "id": "howzer_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Хаузер",
+    "nameEn": "Howzer",
+    "image": "/images/chars/howzer_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86685-EVUJUHwElo95.png",
+    "stats": {
+      "str": 75,
+      "spd": 78,
+      "agi": 76,
+      "abl": 76,
+      "iq": 62,
+      "sta": 76,
+      "wil": 78,
+      "lck": 60
+    },
+    "ability": {
+      "name": "Бушующий циклон",
+      "type": "blitz",
+      "desc": "Окружает соперника вихрем",
+      "tag": "Серия + Урон",
+      "fx": {
+        "bonusDmg": 57,
+        "multiHit": 3,
+        "scaleStat": "spd",
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "jericho_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Иерихон",
+    "nameEn": "Jericho",
+    "image": "/images/chars/jericho_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86699-oRLKbh6x7ijB.jpg",
+    "stats": {
+      "str": 66,
+      "spd": 82,
+      "agi": 86,
+      "abl": 78,
+      "iq": 70,
+      "sta": 68,
+      "wil": 80,
+      "lck": 56
+    },
+    "ability": {
+      "name": "Ледяной клык",
+      "type": "crit",
+      "desc": "Шустрый рывок и обморожение",
+      "tag": "Уворот + Холод + Крит",
+      "fx": {
+        "dodgeAdd": 0.22,
+        "dot": {
+          "dmg": 20,
+          "rounds": 2,
+          "label": "Мороз"
+        },
+        "critAdd": 0.13,
+        "passiveCat": "agi"
+      }
+    }
+  },
+  {
+    "id": "arthur_pendragon_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Артур Пендрагон",
+    "nameEn": "Arthur Pendragon",
+    "image": "/images/chars/arthur_pendragon_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b122210-l6g1EMCf5NdE.png",
+    "stats": {
+      "str": 84,
+      "spd": 82,
+      "agi": 82,
+      "abl": 92,
+      "iq": 84,
+      "sta": 84,
+      "wil": 92,
+      "lck": 80
+    },
+    "ability": {
+      "name": "Меч Хаоса",
+      "type": "buff",
+      "desc": "Сила королей пробуждает новый уровень",
+      "tag": "Бафф + Щит + Чистый урон",
+      "fx": {
+        "buffAtk": 0.17,
+        "shieldHp": 122,
+        "trueDmg": 44,
+        "scaleStat": "wil",
+        "passiveCat": "wil"
+      }
+    }
+  },
+  {
+    "id": "derieri_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Дерьери",
+    "nameEn": "Derieri",
+    "image": "/images/chars/derieri_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131566-2v1OVoEuhaiA.jpg",
+    "stats": {
+      "str": 94,
+      "spd": 88,
+      "agi": 84,
+      "abl": 88,
+      "iq": 52,
+      "sta": 88,
+      "wil": 86,
+      "lck": 46
+    },
+    "ability": {
+      "name": "Комбо-звезда",
+      "type": "blitz",
+      "desc": "Каждый новый удар усиливает следующий",
+      "tag": "Серия + Разгон + Урон",
+      "fx": {
+        "bonusDmg": 78,
+        "multiHit": 4,
+        "rampPerRound": 0.08,
+        "scaleStat": "str",
+        "passiveCat": "str"
+      }
+    }
+  },
+  {
+    "id": "monspeet_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Монспиет",
+    "nameEn": "Monspeet",
+    "image": "/images/chars/monspeet_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n131572-WUWdiWoYR3eX.jpg",
+    "stats": {
+      "str": 82,
+      "spd": 84,
+      "agi": 82,
+      "abl": 90,
+      "iq": 86,
+      "sta": 84,
+      "wil": 86,
+      "lck": 52
+    },
+    "ability": {
+      "name": "Огненная птица чистилища",
+      "type": "hax",
+      "desc": "Поджигает и меняет позиции объектов",
+      "tag": "Ожог + Контра + Тактика",
+      "fx": {
+        "dot": {
+          "dmg": 29,
+          "rounds": 2,
+          "label": "Огонь тьмы"
+        },
+        "counterPct": 0.28,
+        "bonusDmg": 66,
+        "passiveCat": "iq"
+      }
+    }
+  },
+  {
+    "id": "gloxinia_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Глоксиния",
+    "nameEn": "Gloxinia",
+    "image": "/images/chars/gloxinia_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131558-IwQOc0wLQ7Ey.jpg",
+    "stats": {
+      "str": 70,
+      "spd": 80,
+      "agi": 82,
+      "abl": 90,
+      "iq": 82,
+      "sta": 80,
+      "wil": 84,
+      "lck": 54
+    },
+    "ability": {
+      "name": "Баскиас",
+      "type": "regen",
+      "desc": "Древнее копье фей лечит и атакует",
+      "tag": "Реген + Серия + Яд",
+      "fx": {
+        "healFlat": 115,
+        "bonusDmg": 65,
+        "dot": {
+          "dmg": 22,
+          "rounds": 2,
+          "label": "Шипы"
+        },
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "drole_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Дрол",
+    "nameEn": "Drole",
+    "image": "/images/chars/drole_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/n131568-PJn3LRI6y8Fx.jpg",
+    "stats": {
+      "str": 92,
+      "spd": 70,
+      "agi": 62,
+      "abl": 88,
+      "iq": 82,
+      "sta": 93,
+      "wil": 86,
+      "lck": 48
+    },
+    "ability": {
+      "name": "Тяжелая земля Дрола",
+      "type": "shield",
+      "desc": "Громадные руки из камня и барьер",
+      "tag": "Щит + Барьер + Контра",
+      "fx": {
+        "shieldHp": 188,
+        "shieldStart": 0.13,
+        "counterPct": 0.26,
+        "passiveCat": "sta"
+      }
+    }
+  },
+  {
+    "id": "chandler_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Чендлер",
+    "nameEn": "Chandler",
+    "image": "/images/chars/chandler_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b199213-aTYBMryXXTlv.jpg",
+    "stats": {
+      "str": 86,
+      "spd": 84,
+      "agi": 80,
+      "abl": 93,
+      "iq": 88,
+      "sta": 88,
+      "wil": 90,
+      "lck": 50
+    },
+    "ability": {
+      "name": "Истинная ночь",
+      "type": "hax",
+      "desc": "Обращает день в тьму и отменяет магию",
+      "tag": "Блок + Отражение + Урон",
+      "fx": {
+        "silenceRounds": 2,
+        "copyPct": 0.32,
+        "bonusDmg": 74,
+        "passiveCat": "abl"
+      }
+    }
+  },
+  {
+    "id": "elaine_sds",
+    "animeId": "seven_deadly_sins",
+    "animeRu": "Семь смертных грехов",
+    "animeShort": "7 Грехов",
+    "animeAccent": "#eab308",
+    "nameRu": "Элейн",
+    "nameEn": "Elaine",
+    "image": "/images/chars/elaine_sds.webp",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86681-6kx3mfwNhraK.png",
+    "stats": {
+      "str": 48,
+      "spd": 78,
+      "agi": 82,
+      "abl": 82,
+      "iq": 74,
+      "sta": 62,
+      "wil": 80,
+      "lck": 64
+    },
+    "ability": {
+      "name": "Гнев ветра",
+      "type": "regen",
+      "desc": "Хранительница леса защищает потоком воздуха",
+      "tag": "Реген + Уворот",
+      "fx": {
+        "healFlat": 118,
+        "dodgeAdd": 0.19,
+        "bonusDmg": 44,
+        "passiveCat": "agi"
+      }
+    }
   }
 ]

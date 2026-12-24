@@ -89,7 +89,9 @@ export function initCatalogModal(animeList, characters) {
         const pill = document.createElement('div');
         pill.className = 'cat-stat-pill';
         const val = c.stats[cat.key];
-        pill.innerHTML = `<span style="color:${cat.color}">${cat.short}</span><span>${val}</span>`;
+        pill.title = cat.label;
+        pill.setAttribute('aria-label', `${cat.label}: ${val}`);
+        pill.innerHTML = `<span class="stat-ico" style="color:${cat.color}">${iconSvg(cat.icon, 'ico-xs')}</span><span>${val}</span>`;
         statsGrid.appendChild(pill);
       }
 

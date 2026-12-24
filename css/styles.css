@@ -2076,9 +2076,16 @@ button.slot-card.suggestable:hover {
 }
 
 .sum-mini-cat {
+  display: inline-flex;
+  align-items: center;
   font-size: 8.5px;
   font-weight: 800;
   text-transform: uppercase;
+  line-height: 1;
+}
+.sum-mini-cat .ui-icon {
+  width: 11px;
+  height: 11px;
 }
 
 .sum-mini-name {
@@ -3225,9 +3232,23 @@ button.slot-card.suggestable:hover {
 .cat-stats-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .cat-stat-pill {
   background: #0d0d10;
-  padding: 3px 4px;
-  font-size: 10px;
+  padding: 4px 5px;
+  font-size: 10.5px;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.cat-stat-pill .stat-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cat-stat-pill .stat-ico .ui-icon {
+  width: 12px;
+  height: 12px;
+}
   justify-content: space-between;
   font-weight: 800;
 }

@@ -1,6 +1,6 @@
 import { formatAbilityEffects, getAbilityTag } from '../shared/abilities.js';
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, CATEGORY_MAP, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
-import { APP_VERSION, CHANGELOG, VERSION_SCHEME } from '../shared/version.js';
+import { APP_VERSION, CHANGELOG } from '../shared/version.js';
 import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
@@ -21,7 +21,8 @@ import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',
   'hells_paradise', 'overlord', 'solo_leveling', 'slime', 'demon_slayer',
-  'soul_eater', 'frieren', 'hxh', 'vinland_saga', 'tokyo_revengers', 'evangelion', 'code_geass', 'one_piece'
+  'soul_eater', 'frieren', 'hxh', 'vinland_saga', 'tokyo_revengers', 'evangelion', 'code_geass', 'one_piece',
+  'dandadan', 'seven_deadly_sins', 'mahouako', 'munou_na_nana'
 ]);
 
 const TIMER_CIRCUMFERENCE = 2 * Math.PI * 34;
@@ -367,7 +368,8 @@ function renderMiniSumBoard(container, title, slots, opts = {}) {
     const catEl = document.createElement('div');
     catEl.className = 'sum-mini-cat';
     catEl.style.color = cat.color;
-    catEl.textContent = cat.short;
+    catEl.title = cat.label;
+    catEl.innerHTML = iconSvg(cat.icon, 'ico-xs');
     const nmEl = document.createElement('div');
     nmEl.className = 'sum-mini-name';
     nmEl.textContent = ch ? ch.nameRu.split(' ')[0] : '...';
@@ -1446,6 +1448,8 @@ function buildAnimeFilterModal() {
     updateFilterCounters();
   };
 
+  const allBtn = document.getElementById('btn-filter-all');
+  if (allBtn) allBtn.textContent = `Выбрать все (${state.animeList.length})`;
   document.getElementById('btn-filter-all').addEventListener('click', () => {
     state.selectedAnimeIds = new Set(state.animeList.map((a) => a.id));
     render();
@@ -1535,23 +1539,12 @@ function initVersionControl() {
   const btn = document.getElementById('btn-version-badge');
   const txt = document.getElementById('version-badge-text');
   const cur = document.getElementById('changelog-current-ver');
-  const legend = document.getElementById('version-legend');
   const list = document.getElementById('changelog-list');
   const modal = document.getElementById('modal-changelog');
   if (!btn || !modal) return;
 
   if (txt) txt.textContent = `v${APP_VERSION}`;
   if (cur) cur.textContent = APP_VERSION;
-
-  if (legend) {
-    legend.innerHTML = '';
-    for (const item of VERSION_SCHEME) {
-      const chip = document.createElement('div');
-      chip.className = 'ver-scheme-chip';
-      chip.innerHTML = `<strong>${item.key}</strong><span>${item.desc}</span>`;
-      legend.appendChild(chip);
-    }
-  }
 
   if (list) {
     list.innerHTML = '';

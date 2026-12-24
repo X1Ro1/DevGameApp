@@ -1,7 +1,7 @@
 import { getAbilityTag } from '../shared/abilities.js';
 import { ABILITY_TYPE_LABELS, CATEGORIES, getTier } from '../shared/battleEngine.js';
 import { sound } from './audio.js';
-import { iconSvg } from './icons.js';
+import { ICON_PATHS, iconSvg } from './icons.js';
 import { attachImgFallback, charImgSrc } from './roulette.js';
 
 function easeOutCubic(t) {
@@ -54,10 +54,55 @@ function drawHexRadar(canvas, raw1, raw2) {
       ctx.strokeStyle = 'rgba(242,237,228,0.12)';
       ctx.stroke();
 
-      const lx = cx + Math.cos(a) * (radius + 26);
+      const lx = cx + Math.cos(a) * (radius + 24);
       const ly = cy + Math.sin(a) * (radius + 22);
-      ctx.fillStyle = CATEGORIES[i].color;
-      ctx.fillText(CATEGORIES[i].short, lx, ly);
+      const svgBody = ICON_PATHS[CATEGORIES[i].icon] || '';
+      const pathMatches = [...svgBody.matchAll(/<(path|polygon|rect)\s+([^>]+)\/>/g)];
+      if (pathMatches.length && typeof Path2D !== 'undefined') {
+        ctx.save();
+        ctx.translate(lx - 8, ly - 8);
+        ctx.scale(16 / 24, 16 / 24);
+        ctx.strokeStyle = CATEGORIES[i].color;
+        ctx.fillStyle = CATEGORIES[i].color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'miter';
+        for (const m of pathMatches) {
+          const tag = m[1];
+          const attrs = m[2];
+          const getAttr = (k) => (attrs.match(new RegExp(`${k}="([^"]+)"`)) || [])[1];
+          const p = new Path2D();
+          if (tag === 'path') {
+            const d = getAttr('d');
+            if (d) {
+              const p2 = new Path2D(d);
+              if (attrs.includes('fill="currentColor"')) ctx.fill(p2);
+              else ctx.stroke(p2);
+            }
+          } else if (tag === 'polygon') {
+            const pts = (getAttr('points') || '').trim().split(/\s+/).map((pt) => pt.split(',').map(Number));
+            if (pts.length >= 3) {
+              p.moveTo(pts[0][0], pts[0][1]);
+              for (let j = 1; j < pts.length; j++) p.lineTo(pts[j][0], pts[j][1]);
+              p.closePath();
+              if (attrs.includes('fill="currentColor"')) ctx.fill(p);
+              else ctx.stroke(p);
+            }
+          } else if (tag === 'rect') {
+            const rx = Number(getAttr('x') || 0);
+            const ry = Number(getAttr('y') || 0);
+            const rw = Number(getAttr('width') || 0);
+            const rh = Number(getAttr('height') || 0);
+            p.rect(rx, ry, rw, rh);
+            if (attrs.includes('fill="currentColor"')) ctx.fill(p);
+            else ctx.stroke(p);
+          }
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = CATEGORIES[i].color;
+        ctx.fillText(CATEGORIES[i].short, lx, ly);
+      }
     }
 
     const drawPoly = (raw, stroke, fill) => {

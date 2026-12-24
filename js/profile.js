@@ -31,7 +31,7 @@ export function formatMatchDateYakutsk(date = new Date()) {
     }
     if (parts.day && parts.month && parts.year && parts.hour && parts.minute) {
       const hh = parts.hour === '24' ? '00' : parts.hour;
-      return `${parts.day}.${parts.month}.${parts.year} ${hh}:${parts.minute} ЯКТ`;
+      return `${hh}:${parts.minute} ${parts.day}.${parts.month}.${parts.year}`;
     }
   }
   // Fallback manual UTC+9 offset if Intl timeZone is unavailable
@@ -41,7 +41,7 @@ export function formatMatchDateYakutsk(date = new Date()) {
   const yyyy = ykt.getUTCFullYear();
   const hh = String(ykt.getUTCHours()).padStart(2, '0');
   const mi = String(ykt.getUTCMinutes()).padStart(2, '0');
-  return `${dd}.${mm}.${yyyy} ${hh}:${mi} ЯКТ`;
+  return `${hh}:${mi} ${dd}.${mm}.${yyyy}`;
 }
 
 export function validateNickname(rawName) {
