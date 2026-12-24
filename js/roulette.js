@@ -44,20 +44,67 @@ export class RouletteSpinner {
     this.trackEl = trackEl;
     this.viewportEl = viewportEl;
     this.rafId = null;
-    this.cardStep = 136; // 126px card + 10px gap
-    this.cardWidth = 126;
-    this.padLeft = 12;
+    this.spinToken = 0;
+    this.cleanupResize = null;
   }
 
   stop() {
+    this.spinToken += 1;
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    if (this.cleanupResize) {
+      this.cleanupResize();
+      this.cleanupResize = null;
+    }
+  }
+
+  measureGeometry(cardEls, targetIndex) {
+    const viewportW = this.viewportEl.clientWidth || 900;
+    const targetEl = cardEls[targetIndex];
+    const trackRect = this.trackEl.getBoundingClientRect();
+    const firstRect = cardEls[0]?.getBoundingClientRect();
+    const secondRect = cardEls[1]?.getBoundingClientRect();
+    const targetRect = targetEl?.getBoundingClientRect();
+
+    let padLeft = 12;
+    let cardWidth = 126;
+    let cardStep = 136;
+    let targetCenterX = padLeft + targetIndex * cardStep + cardWidth / 2;
+
+    if (targetRect && targetRect.width > 0 && trackRect.width > 0) {
+      // offsetWidth ignores winner scale transform; getBoundingClientRect diffs ignore offsetParent quirks on iOS Safari
+      targetCenterX = (targetRect.left - trackRect.left) + targetRect.width / 2;
+      cardWidth = targetRect.width;
+      if (firstRect && firstRect.width > 0) {
+        padLeft = firstRect.left - trackRect.left;
+        if (secondRect && secondRect.width > 0) {
+          cardStep = Math.max(1, secondRect.left - firstRect.left);
+        } else {
+          cardStep = Math.max(1, firstRect.width + 10);
+        }
+      }
+    } else if (targetEl && targetEl.offsetWidth > 0) {
+      targetCenterX = targetEl.offsetLeft + targetEl.offsetWidth / 2;
+      cardWidth = targetEl.offsetWidth;
+      padLeft = cardEls[0]?.offsetLeft || 12;
+      cardStep = cardEls[1] ? Math.max(1, cardEls[1].offsetLeft - cardEls[0].offsetLeft) : cardWidth + 10;
+    }
+
+    // Because trackEl already has translate3d(x, 0, 0), shift trackRect relative to viewport only if measuring before reset
+    return {
+      viewportW,
+      padLeft,
+      cardWidth,
+      cardStep,
+      finalOffset: targetCenterX - viewportW / 2
+    };
   }
 
   spin(pool, targetChar, durationMs = 2600) {
     this.stop();
+    const token = this.spinToken;
     const totalCards = 38;
     const targetIndex = 31;
 
@@ -101,29 +148,38 @@ export class RouletteSpinner {
     this.trackEl.appendChild(frag);
     this.viewportEl.classList.remove('settled');
 
-    const viewportW = this.viewportEl.clientWidth || 900;
-    const targetCenterX = this.padLeft + targetIndex * this.cardStep + this.cardWidth / 2;
-    // Land dead-center smoothly directly via easing curve — no abrupt post-stop snap!
-    const finalOffset = targetCenterX - viewportW / 2;
-    const startOffset = 0;
-
     this.trackEl.style.transition = '';
-    this.trackEl.style.transform = `translate3d(0px, 0, 0)`;
+    this.trackEl.style.transform = 'translate3d(0px, 0, 0)';
 
+    let geom = this.measureGeometry(cardEls, targetIndex);
+    let needsRemeasure = false;
+    const onResize = () => { needsRemeasure = true; };
+    window.addEventListener('resize', onResize, { passive: true });
+    this.cleanupResize = () => window.removeEventListener('resize', onResize);
+
+    const startOffset = 0;
     let lastTickIndex = -1;
     const startTime = performance.now();
 
     return new Promise((resolve) => {
       const frame = (now) => {
+        if (token !== this.spinToken) return;
+        if (needsRemeasure) {
+          needsRemeasure = false;
+          const prevTransform = this.trackEl.style.transform;
+          this.trackEl.style.transform = 'translate3d(0px, 0, 0)';
+          geom = this.measureGeometry(cardEls, targetIndex);
+          this.trackEl.style.transform = prevTransform;
+        }
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / durationMs);
         // Smooth quartic-ish ease-out with subtle micro-settle baked into the curve itself
         const eased = 1 - Math.pow(1 - t, 3.8);
-        const currentOffset = startOffset + (finalOffset - startOffset) * eased;
+        const currentOffset = startOffset + (geom.finalOffset - startOffset) * eased;
         this.trackEl.style.transform = `translate3d(${-currentOffset.toFixed(2)}px, 0, 0)`;
 
-        const centerWorld = currentOffset + viewportW / 2 - this.padLeft;
-        const currentIdx = Math.floor(centerWorld / this.cardStep);
+        const centerWorld = currentOffset + geom.viewportW / 2 - geom.padLeft;
+        const currentIdx = Math.floor(centerWorld / geom.cardStep);
         if (currentIdx !== lastTickIndex && currentIdx >= 0 && currentIdx < totalCards) {
           lastTickIndex = currentIdx;
           sound.tick(1 - t);
@@ -132,8 +188,15 @@ export class RouletteSpinner {
         if (t < 1) {
           this.rafId = requestAnimationFrame(frame);
         } else {
+          // Final exact alignment check right as spin lands (in case fonts/layout shifted)
+          this.trackEl.style.transform = 'translate3d(0px, 0, 0)';
+          geom = this.measureGeometry(cardEls, targetIndex);
           this.rafId = null;
-          this.trackEl.style.transform = `translate3d(${-finalOffset.toFixed(2)}px, 0, 0)`;
+          if (this.cleanupResize) {
+            this.cleanupResize();
+            this.cleanupResize = null;
+          }
+          this.trackEl.style.transform = `translate3d(${-geom.finalOffset.toFixed(2)}px, 0, 0)`;
           cardEls[targetIndex]?.classList.add('winner-glow');
           sound.land();
           resolve(targetChar);

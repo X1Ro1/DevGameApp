@@ -100,27 +100,25 @@
             <div class="menu-block friend-block">
               <div class="menu-strip orange">
                 <span class="strip-idx">02</span>
-                <span class="strip-title">ОНЛАЙН КОМНАТА</span>
-                <svg data-icon="link"></svg>
+                <span class="strip-title">ОНЛАЙН</span>
+                <svg data-icon="globe"></svg>
               </div>
               <div class="menu-controls friend-controls">
+                <div class="online-entry-row">
+                  <button id="btn-open-online" class="cta-btn cta-team compact-cta">
+                    <svg data-icon="globe"></svg>
+                    <span>ОНЛАЙН</span>
+                  </button>
+                  <button id="btn-open-create-room" class="cta-btn cta-orange compact-cta">
+                    <svg data-icon="plus"></svg>
+                    <span>СОЗДАТЬ</span>
+                  </button>
+                </div>
                 <div class="join-inline">
-                  <input id="join-code-input" type="text" maxlength="6" placeholder="КОД" autocomplete="off" />
+                  <input id="join-code-input" type="text" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off" />
                   <button id="btn-join-room" class="pill-btn pill-orange">Войти</button>
                 </div>
-                <div class="online-create-row tri-row">
-                  <button id="btn-create-room" class="cta-btn cta-orange compact-cta">
-                    <span>1 НА 1</span>
-                    <svg class="btn-arrow" data-icon="arrowRight"></svg>
-                  </button>
-                  <button id="btn-create-room-2v2" class="cta-btn cta-team compact-cta">
-                    <span>2 НА 2 ОБЩИЙ</span>
-                  </button>
-                  <button id="btn-create-room-2v2-sum" class="cta-btn cta-sum compact-cta">
-                    <span>2 НА 2 СУММА</span>
-                  </button>
-                </div>
-                <div class="online-mode-hint">Общий: по очереди с советами союзнику. Сумма: свой состав, статы пары +, HP x2.</div>
+                <div class="online-mode-hint">Найти открытое лобби сообщества или создать комнату 1 на 1 и 2 на 2.</div>
               </div>
             </div>
           </nav>
@@ -147,9 +145,15 @@
 
       <div class="lobby-card glass-panel">
         <div class="lobby-header">
-          <div>
-            <div class="lobby-tag" id="lobby-tag-label">NET // ОНЛАЙН КОМНАТА</div>
-            <h2>Код: <span id="lobby-room-code" class="code-accent">------</span></h2>
+          <div class="lobby-title-block">
+            <div class="lobby-tag-row">
+              <span class="lobby-tag" id="lobby-tag-label">NET // ОНЛАЙН КОМНАТА</span>
+              <span class="lobby-vis-badge" id="lobby-vis-badge">
+                <svg data-icon="globe" class="ico-xs"></svg><span>ПУБЛИЧНАЯ</span>
+              </span>
+            </div>
+            <h2 id="lobby-room-title">Комната</h2>
+            <div class="lobby-code-line">Код: <span id="lobby-room-code" class="code-accent">------</span></div>
           </div>
           <button id="btn-leave-lobby" class="pill-btn">
             <svg data-icon="arrowLeft"></svg><span>Выйти</span>
@@ -169,19 +173,31 @@
 
         <div class="lobby-versus" id="lobby-versus-1v1">
           <div class="lobby-player-slot p1" id="lobby-p1-slot">
-            <div class="seat-badge">P1 / ХОСТ</div>
+            <div class="seat-badge" id="lobby-p1-badge">P1</div>
             <div class="seat-avatar"><svg data-icon="user"></svg></div>
-            <div class="seat-name" id="lobby-p1-name">Ожидание...</div>
+            <div class="seat-name-row">
+              <span class="host-crown hidden" id="lobby-p1-crown" title="Хост комнаты"><svg data-icon="crown"></svg></span>
+              <span class="seat-name" id="lobby-p1-name">Ожидание...</span>
+            </div>
             <div class="seat-status online" id="lobby-p1-status">В сети</div>
+            <button id="btn-kick-p1" class="lobby-kick-btn hidden" type="button" title="Исключить игрока (таймаут 30 сек)">
+              <svg data-icon="userX"></svg><span>Кик</span>
+            </button>
           </div>
 
           <div class="lobby-vs-badge">VS</div>
 
           <div class="lobby-player-slot p2" id="lobby-p2-slot">
-            <div class="seat-badge">P2 / ГОСТЬ</div>
+            <div class="seat-badge" id="lobby-p2-badge">P2</div>
             <div class="seat-avatar waiting"><svg data-icon="help"></svg></div>
-            <div class="seat-name" id="lobby-p2-name">Ждём соперника...</div>
+            <div class="seat-name-row">
+              <span class="host-crown hidden" id="lobby-p2-crown" title="Хост комнаты"><svg data-icon="crown"></svg></span>
+              <span class="seat-name" id="lobby-p2-name">Ждём соперника...</span>
+            </div>
             <div class="seat-status" id="lobby-p2-status">Передайте ссылку</div>
+            <button id="btn-kick-p2" class="lobby-kick-btn hidden" type="button" title="Исключить игрока (таймаут 30 сек)">
+              <svg data-icon="userX"></svg><span>Кик</span>
+            </button>
           </div>
         </div>
 
@@ -198,6 +214,13 @@
         </div>
 
         <div class="lobby-settings" id="lobby-host-settings">
+          <div class="setting-group">
+            <span class="setting-label"><svg data-icon="globe"></svg>Доступ:</span>
+            <div class="time-pills" id="lobby-visibility-pills">
+              <button class="diff-pill active" data-pub="1">Публичная</button>
+              <button class="diff-pill" data-pub="0">Приватная</button>
+            </div>
+          </div>
           <div class="setting-group">
             <span class="setting-label"><svg data-icon="clock"></svg>Время на тайм:</span>
             <div class="time-pills" id="lobby-time-pills">
@@ -571,6 +594,113 @@
   </main>
 
   <!-- ==================== MODALS ==================== -->
+  <div id="modal-online" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box modal-wide glass-panel">
+      <div class="modal-header">
+        <h3><svg data-icon="globe"></svg><span>Онлайн лобби</span></h3>
+        <button class="modal-close" data-close="modal-online" aria-label="Закрыть"><svg data-icon="close"></svg></button>
+      </div>
+      <div class="online-browser-toolbar">
+        <div class="online-filter-pills" id="online-mode-filters">
+          <button type="button" class="diff-pill active" data-mode="all">Все</button>
+          <button type="button" class="diff-pill" data-mode="1v1">1 на 1</button>
+          <button type="button" class="diff-pill" data-mode="2v2">2 на 2 общий</button>
+          <button type="button" class="diff-pill" data-mode="2v2_sum">2 на 2 сумма</button>
+        </div>
+        <div class="online-toolbar-right">
+          <span class="modal-meta" id="online-scan-status">Нажмите обновить</span>
+          <button type="button" id="btn-refresh-rooms" class="pill-btn compact-pill">
+            <svg data-icon="refresh"></svg><span>Обновить</span>
+          </button>
+          <button type="button" id="btn-online-go-create" class="cta-btn cta-orange compact">
+            <svg data-icon="plus"></svg><span>Создать</span>
+          </button>
+        </div>
+      </div>
+      <div class="online-rooms-list" id="online-rooms-list"></div>
+      <div class="online-browser-foot">
+        <span id="online-discovery-note">Видны только публичные комнаты в ожидании. После старта матча комната скрывается.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-create-room" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h3><svg data-icon="plus"></svg><span>Создать комнату</span></h3>
+        <button class="modal-close" data-close="modal-create-room" aria-label="Закрыть"><svg data-icon="close"></svg></button>
+      </div>
+      <div class="create-room-form">
+        <div class="form-field">
+          <label for="create-room-title" class="form-label">Название комнаты</label>
+          <input id="create-room-title" type="text" maxlength="32" placeholder="Например: Для своих или Без Годжо" autocomplete="off" />
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">Режим игры</span>
+          <div class="create-mode-pills" id="create-room-mode-pills">
+            <button type="button" class="diff-pill active" data-mode="1v1">1 на 1</button>
+            <button type="button" class="diff-pill" data-mode="2v2">2 на 2 общий</button>
+            <button type="button" class="diff-pill" data-mode="2v2_sum">2 на 2 сумма</button>
+          </div>
+          <div class="form-hint" id="create-room-mode-hint">Классическая дуэль на 8 раундов с туманом войны на 1 раунд.</div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">Видимость</span>
+          <div class="create-vis-pills" id="create-room-vis-pills">
+            <button type="button" class="diff-pill active" data-pub="1">
+              <svg data-icon="globe" class="ico-xs"></svg><span>Публичная</span>
+            </button>
+            <button type="button" class="diff-pill" data-pub="0">
+              <svg data-icon="lock" class="ico-xs"></svg><span>Приватная</span>
+            </button>
+          </div>
+          <div class="form-hint" id="create-room-vis-hint">Появится во вкладке Онлайн, пока вы не нажмёте Старт.</div>
+        </div>
+
+        <div class="form-row-split">
+          <div class="form-field">
+            <span class="form-label">Время на раунд</span>
+            <div class="time-pills" id="create-room-time-pills">
+              <button type="button" class="diff-pill" data-sec="15">15 сек</button>
+              <button type="button" class="diff-pill active" data-sec="20">20 сек</button>
+              <button type="button" class="diff-pill" data-sec="30">30 сек</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="form-label">Набор аниме</span>
+            <button type="button" id="btn-create-anime-filter" class="pill-btn form-full-btn">
+              <svg data-icon="film"></svg>
+              <span id="create-anime-count">31 / 31 аниме</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-field hidden" id="create-room-bot-wrap">
+          <span class="form-label">Сложность ботов в пустые слоты</span>
+          <div class="difficulty-pills compact-pills" id="create-room-bot-pills">
+            <button type="button" class="diff-pill" data-diff="novice">Новичок</button>
+            <button type="button" class="diff-pill active" data-diff="tactic">Мидл</button>
+            <button type="button" class="diff-pill" data-diff="master">Мастер</button>
+            <button type="button" class="diff-pill diff-otaku" data-diff="otaku">Отаку</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn" data-close="modal-create-room">Отмена</button>
+        <button type="button" id="btn-submit-create-room" class="cta-btn cta-orange compact">
+          <span>Создать и получить код</span>
+          <svg class="btn-arrow" data-icon="arrowRight"></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-anime-filter" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
@@ -662,14 +792,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.3.3</span>
+    <span id="version-badge-text">v1.4.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.3.3</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="version-legend" id="version-legend"></div>

@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { BOT_DIFFICULTY_LABELS, CATEGORIES, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
+import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +20,7 @@ const ROUND_BUFFER_MS = 500;
 const INTER_ROUND_PAUSE_MS = 1600;
 const PRE_BATTLE_PAUSE_MS = 1500;
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
+const KICK_BAN_MS = 30 * 1000;
 
 function loadJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -87,6 +88,60 @@ function makeToken() {
 function sanitizeName(name, fallback) {
   const clean = String(name ?? '').replace(/[<>]/g, '').trim().slice(0, 20);
   return clean || fallback;
+}
+
+function sanitizeTitle(title, hostName) {
+  const clean = String(title ?? '').replace(/[<>]/g, '').trim().slice(0, 32);
+  return clean || `Комната ${hostName}`;
+}
+
+function sanitizeClientId(raw) {
+  return String(raw ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+}
+
+function teamOtakuDamageMult(room, seatIndices) {
+  if (room.botDifficulty !== 'otaku') return 1;
+  const count = seatIndices.filter((i) => room.players[i]?.isBot).length;
+  if (count <= 0) return 1;
+  return count >= 2 ? OTAKU_DAMAGE_MULT : 1.07;
+}
+
+function buildRoomCard(room) {
+  const host = room.players.find((p) => p && p.id === room.hostId) || room.players.find((p) => p && !p.isBot) || room.players[0];
+  const playersCount = room.players.filter(Boolean).length;
+  const maxPlayers = room.players.length;
+  return {
+    code: room.code,
+    title: room.title,
+    mode: room.mode,
+    isPublic: Boolean(room.isPublic),
+    phase: room.phase,
+    hostName: host?.name || 'Хост',
+    playersCount,
+    maxPlayers,
+    full: playersCount >= maxPlayers,
+    roundSeconds: room.roundSeconds,
+    botDifficulty: room.botDifficulty,
+    animeCount: room.selectedAnimeIds?.length || ANIME_LIST.length,
+    createdAt: room.createdAt || room.updatedAt || Date.now()
+  };
+}
+
+function getKickBanRemainingSec(room, keys) {
+  if (!room?.kickedBans) return 0;
+  const now = Date.now();
+  for (const [k, exp] of room.kickedBans.entries()) {
+    if (exp <= now) room.kickedBans.delete(k);
+  }
+  let maxRem = 0;
+  for (const k of keys) {
+    if (!k) continue;
+    const exp = room.kickedBans.get(k);
+    if (exp && exp > now) {
+      maxRem = Math.max(maxRem, Math.ceil((exp - now) / 1000));
+    }
+  }
+  return maxRem;
 }
 
 function getLocalLanUrls(port) {
@@ -334,6 +389,9 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
 
   return {
     code: room.code,
+    title: room.title,
+    isPublic: Boolean(room.isPublic),
+    createdAt: room.createdAt,
     mode: room.mode,
     botDifficulty: room.botDifficulty,
     hostId: room.hostId,
@@ -475,7 +533,7 @@ function startNextRound(room) {
         if (room.phase !== 'drafting') return;
         const board = isSum ? pl.slots : room.teams[tIdx].slots;
         const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
-        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board);
+        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board, getFilteredPool(room.selectedAnimeIds));
         if (commitPick(room, sIdx, pick, false)) {
           const allPicked = active.every((idx) => room.players[idx]?.pickedCurrent);
           if (allPicked) finishRound(room);
@@ -524,7 +582,10 @@ function forceAutoPickRemaining(room) {
     if (p && !p.pickedCurrent) {
       const targetSlots = isSum ? p.slots : room.teams[tIdx].slots;
       const open = CATEGORIES.map((c) => c.key).filter((k) => !targetSlots[k]);
-      commitPick(room, sIdx, open[0], true);
+      const chosen = p.isBot
+        ? pickBotSlot(p.currentChar, open, room.botDifficulty, targetSlots, getFilteredPool(room.selectedAnimeIds))
+        : open[0];
+      commitPick(room, sIdx, chosen, !p.isBot);
     }
   }
   finishRound(room);
@@ -567,20 +628,30 @@ function finishRound(room) {
             name: teamDisplayName(room, 0),
             slots: room.players[0].slots,
             partnerSlots: room.players[1].slots,
-            memberNames: [room.players[0].name, room.players[1].name]
+            memberNames: [room.players[0].name, room.players[1].name],
+            damageMult: teamOtakuDamageMult(room, [0, 1])
           },
           {
             name: teamDisplayName(room, 1),
             slots: room.players[2].slots,
             partnerSlots: room.players[3].slots,
-            memberNames: [room.players[2].name, room.players[3].name]
+            memberNames: [room.players[2].name, room.players[3].name],
+            damageMult: teamOtakuDamageMult(room, [2, 3])
           },
           { seed, mode: '2v2_sum' }
         );
       } else {
         room.battle = simulateBattle(
-          { name: teamDisplayName(room, 0), slots: room.teams[0].slots },
-          { name: teamDisplayName(room, 1), slots: room.teams[1].slots },
+          {
+            name: teamDisplayName(room, 0),
+            slots: room.teams[0].slots,
+            damageMult: room.mode === '2v2' ? teamOtakuDamageMult(room, [0, 1]) : teamOtakuDamageMult(room, [0])
+          },
+          {
+            name: teamDisplayName(room, 1),
+            slots: room.teams[1].slots,
+            damageMult: room.mode === '2v2' ? teamOtakuDamageMult(room, [2, 3]) : teamOtakuDamageMult(room, [1])
+          },
           { seed }
         );
       }
@@ -709,13 +780,32 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Create room (1v1 or 2v2!)
+    // List public rooms waiting in lobby
+    if (req.method === 'GET' && pathname === '/api/rooms') {
+      const modeFilter = urlObj.searchParams.get('mode') || 'all';
+      const list = [];
+      for (const room of rooms.values()) {
+        if (!room.isPublic || room.phase !== 'lobby') continue;
+        if (modeFilter !== 'all' && room.mode !== modeFilter) continue;
+        const card = buildRoomCard(room);
+        if (card.full) continue;
+        list.push(card);
+      }
+      list.sort((a, b) => b.createdAt - a.createdAt);
+      return sendJson(res, 200, { rooms: list });
+    }
+
+    // Create room (1v1, 2v2, or 2v2_sum)
     if (req.method === 'POST' && pathname === '/api/rooms') {
       const body = await readJsonBody(req);
       let code = makeRoomCode();
       while (rooms.has(code)) code = makeRoomCode();
 
       const playerId = makeToken();
+      const hostName = sanitizeName(body.name, 'Игрок 1');
+      const title = sanitizeTitle(body.title, hostName);
+      const isPublic = typeof body.isPublic === 'boolean' ? body.isPublic : true;
+      const clientId = sanitizeClientId(body.clientId);
       const mode = normalizeMode(body.mode);
       const botDifficulty = ['novice', 'tactic', 'master', 'otaku'].includes(body.botDifficulty) ? body.botDifficulty : 'tactic';
       const roundSeconds = [15, 20, 30].includes(Number(body.roundSeconds)) ? Number(body.roundSeconds) : 20;
@@ -727,7 +817,8 @@ const server = http.createServer(async (req, res) => {
       const players = new Array(seatCount).fill(null);
       players[0] = {
         id: playerId,
-        name: sanitizeName(body.name, 'Игрок 1'),
+        clientId,
+        name: hostName,
         isBot: false,
         connected: false,
         ready: true,
@@ -739,8 +830,12 @@ const server = http.createServer(async (req, res) => {
         slotRounds: {}
       };
 
+      const now = Date.now();
       const room = {
         code,
+        title,
+        isPublic,
+        createdAt: now,
         mode,
         hostId: playerId,
         botDifficulty,
@@ -763,9 +858,10 @@ const server = http.createServer(async (req, res) => {
         rematchVotes: new Array(seatCount).fill(false),
         streams: new Map(),
         disconnectTimers: new Map(),
+        kickedBans: new Map(),
         timer: null,
         botTimers: [],
-        updatedAt: Date.now()
+        updatedAt: now
       };
       rooms.set(code, room);
 
@@ -789,22 +885,26 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'GET' && action === 'info') {
-        const host = room.players.find((p) => p && p.id === room.hostId) || room.players[0];
-        return sendJson(res, 200, {
-          code: room.code,
-          mode: room.mode,
-          phase: room.phase,
-          full: room.players.every(Boolean),
-          hostName: host?.name || 'Игрок 1',
-          roundSeconds: room.roundSeconds
-        });
+        return sendJson(res, 200, buildRoomCard(room));
       }
 
       if (req.method === 'POST' && action === 'join') {
         const body = await readJsonBody(req);
+        const clientId = sanitizeClientId(body.clientId);
+        const banRem = getKickBanRemainingSec(room, [clientId, body.playerId]);
+        if (banRem > 0) {
+          return sendJson(res, 403, {
+            error: `Вы были исключены из лобби. Повторный вход через ${banRem} сек.`,
+            code: 'kicked',
+            retryAfterSec: banRem
+          });
+        }
         if (body.playerId) {
           const existingIdx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
           if (existingIdx !== -1) {
+            if (clientId && !room.players[existingIdx].clientId) {
+              room.players[existingIdx].clientId = clientId;
+            }
             return sendJson(res, 200, {
               code: room.code,
               playerId: body.playerId,
@@ -813,6 +913,9 @@ const server = http.createServer(async (req, res) => {
             });
           }
         }
+        if (room.phase !== 'lobby') {
+          return sendJson(res, 409, { error: 'Матч в этой комнате уже начался' });
+        }
         const emptyIdx = room.players.findIndex((p) => !p);
         if (emptyIdx === -1) {
           return sendJson(res, 409, { error: 'Комната уже заполнена' });
@@ -820,6 +923,7 @@ const server = http.createServer(async (req, res) => {
         const playerId = makeToken();
         room.players[emptyIdx] = {
           id: playerId,
+          clientId,
           name: sanitizeName(body.name, `Игрок ${emptyIdx + 1}`),
           isBot: false,
           connected: false,
@@ -839,6 +943,41 @@ const server = http.createServer(async (req, res) => {
           seat: emptyIdx + 1,
           state: buildPublicRoomState(room, playerId)
         });
+      }
+
+      if (req.method === 'POST' && action === 'kick') {
+        const body = await readJsonBody(req);
+        if (body.playerId !== room.hostId || room.phase !== 'lobby') {
+          return sendJson(res, 403, { error: 'Исключать игроков может только хост в лобби' });
+        }
+        const targetSeat = Number(body.targetSeat);
+        if (!Number.isInteger(targetSeat) || targetSeat < 0 || targetSeat >= room.players.length) {
+          return sendJson(res, 400, { error: 'Некорректный слот игрока' });
+        }
+        const target = room.players[targetSeat];
+        if (!target || target.isBot || target.id === room.hostId) {
+          return sendJson(res, 400, { error: 'Нельзя исключить этого участника' });
+        }
+        const now = Date.now();
+        if (target.id) room.kickedBans.set(target.id, now + KICK_BAN_MS);
+        if (target.clientId) room.kickedBans.set(target.clientId, now + KICK_BAN_MS);
+
+        clearDisconnectTimer(room, target.id);
+        const clientSet = room.streams.get(target.id);
+        if (clientSet) {
+          const payload = `event: kicked\ndata: ${JSON.stringify({ reason: 'Хост исключил вас из лобби', retryAfterSec: 30 })}\n\n`;
+          for (const r of clientSet) {
+            try { r.write(payload); } catch {}
+            try { r.end(); } catch {}
+          }
+          room.streams.delete(target.id);
+        }
+        room.players[targetSeat] = null;
+        if (Array.isArray(room.rematchVotes) && targetSeat < room.rematchVotes.length) {
+          room.rematchVotes[targetSeat] = false;
+        }
+        broadcastRoom(room, 'state');
+        return sendJson(res, 200, { ok: true });
       }
 
       if (req.method === 'POST' && action === 'leave') {
@@ -940,6 +1079,13 @@ const server = http.createServer(async (req, res) => {
         const body = await readJsonBody(req);
         if (body.playerId !== room.hostId || room.phase !== 'lobby') {
           return sendJson(res, 403, { error: 'Настройки доступны только хосту в лобби' });
+        }
+        if (typeof body.isPublic === 'boolean') {
+          room.isPublic = body.isPublic;
+        }
+        if (typeof body.title === 'string') {
+          const host = room.players.find((p) => p && p.id === room.hostId);
+          room.title = sanitizeTitle(body.title, host?.name || 'Игрок 1');
         }
         if ([15, 20, 30].includes(Number(body.roundSeconds))) {
           room.roundSeconds = Number(body.roundSeconds);

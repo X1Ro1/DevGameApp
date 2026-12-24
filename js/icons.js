@@ -37,6 +37,10 @@ export const ICON_PATHS = {
   clash: '<path d="M4 20L18 6M14 6h4v4"/><path d="M20 20L6 6M6 10V6h4"/>',
   user: '<rect x="8.5" y="4" width="7" height="7"/><path d="M4.5 20v-2.5L7.5 14h9l3 3.5V20"/>',
   users: '<rect x="5.5" y="5" width="5.5" height="5.5"/><path d="M2.5 19v-2L5 14h6l2.5 3v2"/><rect x="14" y="6" width="4.5" height="4.5"/><path d="M14.5 14h4l3 3v2"/>',
+  userX: '<rect x="4.5" y="4.5" width="6.5" height="6.5"/><path d="M2 20v-2.5L5 14h6l2.5 3v3"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.8 4 6 4 9s-1.2 6.2-4 9c-2.8-2.8-4-6-4-9s1.2-6.2 4-9z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5.2 0 9.4 4.2 10 6-.3.9-1.1 2.2-2.4 3.4M6.6 8.3C4.5 9.8 3.2 11.4 2 12c.6 1.8 4.8 6 10 6 1.2 0 2.4-.2 3.5-.6"/>',
 
   // Categories (6 core stats)

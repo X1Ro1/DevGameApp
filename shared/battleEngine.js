@@ -200,7 +200,7 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
   return lines;
 }
 
-function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScale = null) {
+function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScale = null, damageMult = 1) {
   const scaleRaw = rawForScale || raw;
   const char = slots.abl || { nameRu: name, ability: { name: 'Удар', type: 'burst', desc: '' } };
   const ab = char.ability || { name: 'Удар', type: 'burst', desc: '' };
@@ -218,6 +218,7 @@ function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScal
     raw,
     scaleRaw,
     hpMultiplier,
+    damageMult: clamp(Number(damageMult) || 1, 0.75, 1.35),
     syn,
     maxHp,
     hp: maxHp,
@@ -335,8 +336,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
   const syn1 = isSum2v2 ? calcSumSynergy(p1Slots, p1PartnerSlots) : calcSynergy(p1Slots);
   const syn2 = isSum2v2 ? calcSumSynergy(p2Slots, p2PartnerSlots) : calcSynergy(p2Slots);
 
-  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1, hpMult, raw1);
-  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2, hpMult, raw2);
+  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1, hpMult, raw1, p1Input.damageMult);
+  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2, hpMult, raw2, p2Input.damageMult);
   const power1Single = calcPowerRating(raw1A, syn1.bonusPct);
   const power2Single = calcPowerRating(raw2A, syn2.bonusPct);
   const power1 = isSum2v2 ? (power1Single + calcPowerRating(raw1B, syn1.bonusPct)) : power1Single;
@@ -852,6 +853,15 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       };
     };
 
+    if (f1.damageMult !== 1) {
+      dmgTo2 *= f1.damageMult;
+      trueDmgTo2 *= f1.damageMult;
+    }
+    if (f2.damageMult !== 1) {
+      dmgTo1 *= f2.damageMult;
+      trueDmgTo1 *= f2.damageMult;
+    }
+
     const m1 = applyMitigation(f1, dmgTo1, trueDmgTo1);
     const m2 = applyMitigation(f2, dmgTo2, trueDmgTo2);
     dmgTo1 = m1.finalHpDmg;
@@ -1225,71 +1235,200 @@ export const BOT_DIFFICULTY_LABELS = {
   otaku: 'Отаку'
 };
 
-function scoreOtakuSlot(char, catKey, currentSlots) {
+export const OTAKU_DAMAGE_MULT = 1.15;
+
+const DEFAULT_STAT_BASELINES = {
+  str: { mean: 61.1, p75: 82 },
+  spd: { mean: 66.3, p75: 84 },
+  agi: { mean: 67.7, p75: 84 },
+  abl: { mean: 73.7, p75: 90 },
+  iq:  { mean: 80.3, p75: 88 },
+  sta: { mean: 73.6, p75: 86 },
+  lck: { mean: 59.1, p75: 68 },
+  wil: { mean: 82.7, p75: 92 }
+};
+
+function computePoolBaselines(pool) {
+  if (!Array.isArray(pool) || pool.length < 16) return DEFAULT_STAT_BASELINES;
+  const out = {};
+  for (const cat of CATEGORIES) {
+    const vals = pool.map((ch) => ch?.stats?.[cat.key] ?? 50).sort((a, b) => a - b);
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const p75 = vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.75))];
+    out[cat.key] = { mean, p75 };
+  }
+  return out;
+}
+
+function scoreAbilityKit(char) {
+  const fx = getAbilityFx(char);
+  let bonus = 0;
+  if (fx.immortalRounds > 0) bonus += 7 + fx.immortalRounds * 2;
+  if (fx.deathSave) bonus += 6;
+  if (fx.trueDmg > 0) bonus += Math.min(8, fx.trueDmg * 0.09);
+  if (fx.silenceRounds > 0) bonus += Math.min(6.5, fx.silenceRounds * 3.0);
+  if (fx.shieldHp >= 140) bonus += Math.min(6, fx.shieldHp * 0.024);
+  if (fx.counterPct >= 0.25) bonus += Math.min(5.5, fx.counterPct * 12);
+  if (fx.copyPct > 0) bonus += Math.min(5, fx.copyPct * 8);
+  if (fx.bonusDmg >= 65) bonus += Math.min(5, (fx.bonusDmg - 40) * 0.06);
+  if (fx.multiHit >= 2) bonus += Math.min(4.5, (fx.multiHit - 1) * 1.6);
+  if (fx.healFlat >= 110) bonus += Math.min(4.5, fx.healFlat * 0.025);
+  if (fx.lifestealPct >= 0.22) bonus += 3;
+  if (fx.weakenPct >= 0.18) bonus += 2.5;
+  if (fx.dot) bonus += Math.min(4, (fx.dot.dmg * fx.dot.rounds) * 0.04);
+  if (fx.buffAtk >= 0.12) bonus += 2.5;
+  if (fx.critForce) bonus += 2.5;
+  if (fx.selfCostPct >= 0.10) bonus -= fx.selfCostPct * 18;
+  // Center around typical mid-tier ability kit (~5.5 pts) so ordinary abilities don't steal peak stat slots
+  return clamp(bonus - 5.5, -5, 16);
+}
+
+function calcSynergyGain(char, currentSlots) {
+  if (!currentSlots || !char?.animeId) return 0;
+  const count = Object.values(currentSlots).filter((ch) => ch && ch.animeId === char.animeId).length;
+  if (count <= 0) return 0;
+  // 2nd/3rd/4th hero from same universe gives +3% synergy bonus (capped at 12%)
+  if (count >= 4) return 0.5;
+  return 4.0 + Math.min(1.5, count * 0.5);
+}
+
+function scoreMasterSlot(char, catKey, currentSlots, baselines) {
   const st = char?.stats || {};
   const val = st[catKey] ?? 50;
-  const weights = {
-    abl: 1.18,
-    str: 1.08,
-    spd: 1.06,
-    sta: 1.04,
-    wil: 1.03,
+  const base = baselines[catKey] || DEFAULT_STAT_BASELINES[catKey];
+  const impact = {
+    abl: 1.08,
+    wil: 1.05,
+    str: 1.05,
+    sta: 1.02,
+    spd: 1.0,
     agi: 0.98,
-    iq: 0.94,
-    lck: 0.88
+    iq: 0.95,
+    lck: 0.94
   };
-  let score = val * (weights[catKey] || 1);
-
-  // Reward placing characters with broken unique kits directly into the ABL slot
-  if (catKey === 'abl') {
-    const fx = getAbilityFx(char);
-    if (fx.immortalRounds > 0) score += 9;
-    if (fx.deathSave) score += 7;
-    if (fx.trueDmg >= 50) score += 6;
-    if (fx.silenceRounds > 0) score += 6;
-    if (fx.shieldHp >= 160) score += 5;
-    if (fx.counterPct >= 0.28) score += 5;
-    if (fx.dot) score += 4;
+  let score = (val - base.mean * 0.65) * (impact[catKey] || 1);
+  if (catKey === 'abl') score += scoreAbilityKit(char) * 0.55;
+  if (catKey === 'lck') {
+    if (val >= 100) score += 20;
+    else if (val >= 95) score += 14;
+    else if (val >= 92) score += 10;
+    else if (val <= 34) score -= 12;
   }
-
-  // Favor locking King / ultra-high Luck into LCK
-  if (catKey === 'lck' && val >= 90) score += 14;
-  if (catKey === 'wil' && val >= 94) score += 8;
-
-  // Avoid wasting a hero's extreme peak stat if another slot is much weaker
-  const otherBest = Math.max(0, ...CATEGORIES.filter((c) => c.key !== catKey).map((c) => st[c.key] ?? 0));
-  if (val < otherBest - 12) score -= (otherBest - val) * 0.22;
-
-  // Subtle bonus if this hero adds anime synergy with already drafted teammates
-  if (currentSlots) {
-    const sameAnime = Object.values(currentSlots).filter((ch) => ch && ch.animeId === char.animeId).length;
-    if (sameAnime >= 1) score += 4;
-  }
+  score += calcSynergyGain(char, currentSlots) * 0.5;
   return score;
 }
 
-export function pickBotSlot(char, openCategories, difficulty = 'tactic', currentSlots = null) {
-  if (!openCategories.length) return null;
+function scoreOtakuSlot(char, catKey, currentSlots, openCount, baselines) {
+  const st = char?.stats || {};
+  const val = st[catKey] ?? 50;
+  const base = baselines[catKey] || DEFAULT_STAT_BASELINES[catKey];
+
+  // Combat importance weights based on simulateBattle baseScale, HP formula, crit/dodge, and ability power
+  const impact = {
+    abl: 1.15,
+    str: 1.11,
+    wil: 1.10,
+    sta: 1.09,
+    spd: 1.03,
+    agi: 1.00,
+    iq: 0.97,
+    lck: 0.96
+  };
+
+  // Dynamic reservation: with many open slots left, expect to draft closer to p75 than mean in remaining turns
+  const reserveFactor = clamp((openCount - 2) / 6, 0, 1);
+  const expectedFuture = base.mean + (base.p75 - base.mean) * (0.28 * reserveFactor);
+  const marginalValue = val - expectedFuture;
+
+  let score = marginalValue * (impact[catKey] || 1);
+
+  // Small extra pull toward higher absolute stat so late-round ties break in favor of stronger raw rounds
+  score += val * 0.14;
+
+  // Real kit impact when placed into ABL slot (does not drown out +20 specialists in IQ/AGI/STR/LCK)
+  if (catKey === 'abl') {
+    score += scoreAbilityKit(char);
+    // Reserve ABL slot if many rounds remain and this hero's ABL is mediocre
+    if (openCount >= 5 && val < base.mean + 6 && scoreAbilityKit(char) < 4) {
+      score -= 6;
+    }
+  }
+
+  // Exact Luck round / Miracle Save / Jinx thresholds from simulateBattle
+  if (catKey === 'lck') {
+    if (val >= 100) score += 28; // Guaranteed 1 HP miracle save + guaranteed jackpot + 1.32x crit
+    else if (val >= 95) score += 20; // Guaranteed jackpot + 45% miracle save
+    else if (val >= 92) score += 14; // 45% miracle save + high jackpot
+    else if (val >= 82) score += 7;
+    else if (val <= 34) score -= 18; // Cursed Luck triggers -42 dmg jinx
+  }
+
+  // Avoid burning high-leverage slots (WIL, STR, STA) early on weak characters
+  if (openCount >= 4 && (catKey === 'wil' || catKey === 'str' || catKey === 'sta') && val < base.mean - 8) {
+    score -= (base.mean - val) * 0.25;
+  }
+
+  // Respect extreme peak stat: heavily penalize throwing a 90+ specialist into a much weaker slot
+  const charMax = Math.max(...CATEGORIES.map((c) => st[c.key] ?? 0));
+  if (charMax >= 88 && val < charMax - 14) {
+    score -= (charMax - val) * 0.32;
+  }
+
+  // Anime synergy value (subtle enough not to ruin a great stat fit)
+  score += calcSynergyGain(char, currentSlots);
+
+  return score;
+}
+
+export function pickBotSlot(char, openCategories, difficulty = 'tactic', currentSlots = null, pool = null) {
+  if (!Array.isArray(openCategories) || !openCategories.length) return null;
   if (openCategories.length === 1) return openCategories[0];
 
+  const baselines = computePoolBaselines(pool);
+
   if (difficulty === 'novice') {
-    return openCategories[Math.floor(Math.random() * openCategories.length)];
+    // Новичок (нуб): mostly random, occasionally picks from weaker slots
+    if (Math.random() < 0.72) {
+      return openCategories[Math.floor(Math.random() * openCategories.length)];
+    }
+    const worstFirst = [...openCategories].sort((a, b) => (char?.stats?.[a] ?? 0) - (char?.stats?.[b] ?? 0));
+    const slice = worstFirst.slice(0, Math.min(3, worstFirst.length));
+    return slice[Math.floor(Math.random() * slice.length)];
   }
 
   if (difficulty === 'otaku') {
-    const smart = [...openCategories].sort((a, b) => scoreOtakuSlot(char, b, currentSlots) - scoreOtakuSlot(char, a, currentSlots));
+    const openCount = openCategories.length;
+    const smart = [...openCategories].sort(
+      (a, b) =>
+        scoreOtakuSlot(char, b, currentSlots, openCount, baselines) -
+        scoreOtakuSlot(char, a, currentSlots, openCount, baselines)
+    );
     return smart[0];
   }
 
-  const ranked = [...openCategories].sort((a, b) => (char.stats[b] ?? 0) - (char.stats[a] ?? 0));
-
-  if (difficulty === 'tactic') {
-    // Мидл: mostly picks strong slot, occasionally 2nd best
-    if (Math.random() < 0.65) return ranked[0];
-    return ranked[Math.min(1, ranked.length - 1)];
+  if (difficulty === 'master') {
+    const ranked = [...openCategories].sort(
+      (a, b) =>
+        scoreMasterSlot(char, b, currentSlots, baselines) -
+        scoreMasterSlot(char, a, currentSlots, baselines)
+    );
+    const bestScore = scoreMasterSlot(char, ranked[0], currentSlots, baselines);
+    const secondScore = scoreMasterSlot(char, ranked[1], currentSlots, baselines);
+    if (ranked.length >= 2 && secondScore >= bestScore - 6 && Math.random() < 0.14) {
+      return ranked[1];
+    }
+    return ranked[0];
   }
 
-  // Мастер (or legacy 'god'): picks top raw slot nearly always
-  if (Math.random() < 0.9) return ranked[0];
-  return ranked[Math.min(1, ranked.length - 1)];
+  // Мидл (tactic): plays rationally, never throws away huge stats randomly
+  const ranked = [...openCategories].sort((a, b) => {
+    const sa = (char?.stats?.[a] ?? 0) - (a === 'lck' && (char?.stats?.lck ?? 55) <= 34 ? 14 : 0);
+    const sb = (char?.stats?.[b] ?? 0) - (b === 'lck' && (char?.stats?.lck ?? 55) <= 34 ? 14 : 0);
+    return sb - sa;
+  });
+  const topVal = char?.stats?.[ranked[0]] ?? 0;
+  const secondVal = char?.stats?.[ranked[1]] ?? 0;
+  // Never dump a character into a drastically weaker slot; only deviate to 2nd best if close
+  if (Math.random() < 0.65 || topVal - secondVal > 12) return ranked[0];
+  return ranked[1];
 }

@@ -1,6 +1,10 @@
-import { BOT_DIFFICULTY_LABELS, CATEGORIES, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
+import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
 
 const PEER_PREFIX = 'animebattle-v1-';
+const PUB_DIR_PREFIX = 'animebattle-v1-pub-';
+const PUB_DIR_SLOTS = 16;
+const BC_CHANNEL_NAME = 'ab_public_rooms_v1';
+const KICK_BAN_MS = 30 * 1000;
 const SPIN_DURATION_MS = 2700;
 const ROUND_BUFFER_MS = 500;
 const INTER_ROUND_PAUSE_MS = 1600;
@@ -32,6 +36,53 @@ function makeToken() {
 function sanitizeName(name, fallback) {
   const clean = String(name ?? '').replace(/[<>]/g, '').trim().slice(0, 20);
   return clean || fallback;
+}
+
+function sanitizeTitle(title, hostName) {
+  const clean = String(title ?? '').replace(/[<>]/g, '').trim().slice(0, 32);
+  return clean || `Комната ${hostName}`;
+}
+
+function sanitizeClientId(raw) {
+  return String(raw ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+}
+
+function getOrCreateClientId() {
+  const key = 'ab_client_id_v1';
+  try {
+    let id = localStorage.getItem(key);
+    if (!id || id.length < 8) {
+      id = `c_${makeToken()}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return `c_${makeToken()}`;
+  }
+}
+
+function teamOtakuDamageMult(room, seatIndices) {
+  if (room.botDifficulty !== 'otaku') return 1;
+  const count = seatIndices.filter((i) => room.players[i]?.isBot).length;
+  if (count <= 0) return 1;
+  return count >= 2 ? OTAKU_DAMAGE_MULT : 1.07;
+}
+
+function getKickBanRemainingSec(room, keys) {
+  if (!room?.kickedBans) return 0;
+  const now = Date.now();
+  for (const [k, exp] of room.kickedBans.entries()) {
+    if (exp <= now) room.kickedBans.delete(k);
+  }
+  let maxRem = 0;
+  for (const k of keys) {
+    if (!k) continue;
+    const exp = room.kickedBans.get(k);
+    if (exp && exp > now) {
+      maxRem = Math.max(maxRem, Math.ceil((exp - now) / 1000));
+    }
+  }
+  return maxRem;
 }
 
 function createEmptySlots() {
@@ -99,9 +150,78 @@ export class NetworkClient {
     this.disconnectTimers = new Map(); // playerId -> timeout
     this.p2pRoom = null;
 
+    // Public room directory fields (GitHub Pages serverless PeerJS + BroadcastChannel)
+    this.clientId = getOrCreateClientId();
+    this.listingPeer = null;
+    this.listingSlot = null;
+    this.listingClaiming = false;
+    this.scanPeer = null;
+    this.scanToken = 0;
+    this.bc = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        this.bc = new BroadcastChannel(BC_CHANNEL_NAME);
+        this.bc.onmessage = (ev) => this.handleBroadcastMsg(ev?.data);
+      }
+    } catch {}
+
     this.onState = null;
     this.onEmoji = null;
     this.onError = null;
+    this.onKicked = null;
+  }
+
+  handleBroadcastMsg(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'query' && this.p2pRoom && this.p2pRoom.isPublic && this.p2pRoom.phase === 'lobby') {
+      const card = this.buildP2PRoomCard(this.p2pRoom);
+      if (!card.full) {
+        try { this.bc?.postMessage({ type: 'card', card }); } catch {}
+      }
+    }
+  }
+
+  buildP2PRoomCard(room) {
+    const host = room.players.find((p) => p && p.id === room.hostId) || room.players.find((p) => p && !p.isBot) || room.players[0];
+    const playersCount = room.players.filter(Boolean).length;
+    const maxPlayers = room.players.length;
+    return {
+      code: room.code,
+      title: room.title,
+      mode: room.mode,
+      isPublic: Boolean(room.isPublic),
+      phase: room.phase,
+      hostName: host?.name || 'Хост',
+      playersCount,
+      maxPlayers,
+      full: playersCount >= maxPlayers,
+      roundSeconds: room.roundSeconds,
+      botDifficulty: room.botDifficulty,
+      animeCount: room.selectedAnimeIds?.length || this.animeList.length,
+      createdAt: room.createdAt || Date.now()
+    };
+  }
+
+  saveKickCooldown(code, retryAfterSec = 30) {
+    try {
+      const exp = Date.now() + Math.max(1, retryAfterSec) * 1000;
+      sessionStorage.setItem(`ab_kick_${String(code || '').toUpperCase()}`, String(exp));
+    } catch {}
+  }
+
+  getLocalKickCooldownSec(code) {
+    try {
+      const raw = Number(sessionStorage.getItem(`ab_kick_${String(code || '').toUpperCase()}`) || 0);
+      if (!raw) return 0;
+      const rem = Math.ceil((raw - Date.now()) / 1000);
+      if (rem <= 0) {
+        sessionStorage.removeItem(`ab_kick_${String(code || '').toUpperCase()}`);
+        return 0;
+      }
+      return rem;
+    } catch {
+      return 0;
+    }
   }
 
   configure(mode, { anime = [], characters = [] } = {}) {
@@ -143,18 +263,50 @@ export class NetworkClient {
     return data;
   }
 
-  async createRoom(name, roundSeconds, selectedAnimeIds, roomMode = '1v1', botDifficulty = 'tactic') {
+  async createRoom(name, roundSeconds, selectedAnimeIds, roomMode = '1v1', botDifficulty = 'tactic', opts = {}) {
     const mode = normalizeMode(roomMode);
+    const title = String(opts?.title ?? '').trim();
+    const isPublic = typeof opts?.isPublic === 'boolean' ? opts.isPublic : true;
     if (this.mode === 'p2p') {
-      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty);
+      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty, { title, isPublic });
     }
-    const data = await this.post('./api/rooms', { name, roundSeconds, selectedAnimeIds, mode, botDifficulty });
+    const data = await this.post('./api/rooms', {
+      name,
+      title,
+      isPublic,
+      roundSeconds,
+      selectedAnimeIds,
+      mode,
+      botDifficulty,
+      clientId: this.clientId
+    });
     this.roomCode = data.code;
     this.playerId = data.playerId;
     this.seat = data.seat;
     this.saveSession();
     this.connectStream();
     return data;
+  }
+
+  async listPublicRooms({ mode = 'all', onRoom = null, onProgress = null } = {}) {
+    if (this.mode === 'server') {
+      const resp = await fetch(`./api/rooms?mode=${encodeURIComponent(mode)}`, { cache: 'no-store' });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || 'Не удалось загрузить список комнат');
+      const list = Array.isArray(data.rooms) ? data.rooms : [];
+      if (onRoom) list.forEach((c) => onRoom(c));
+      if (onProgress) onProgress(list.length, list.length);
+      return list;
+    }
+    return this.p2pScanPublicRooms({ mode, onRoom, onProgress });
+  }
+
+  cancelRoomScan() {
+    this.scanToken += 1;
+    if (this.scanPeer) {
+      try { this.scanPeer.destroy(); } catch {}
+      this.scanPeer = null;
+    }
   }
 
   async getRoomInfo(code) {
@@ -168,14 +320,19 @@ export class NetworkClient {
   }
 
   async joinRoom(code, name) {
-    if (this.mode === 'p2p') {
-      return this.p2pJoinRoom(code, name);
+    const upper = String(code || '').trim().toUpperCase();
+    const localCd = this.getLocalKickCooldownSec(upper);
+    if (localCd > 0) {
+      throw new Error(`Вы были исключены из лобби. Повторный вход через ${localCd} сек.`);
     }
-    const upper = code.toUpperCase();
+    if (this.mode === 'p2p') {
+      return this.p2pJoinRoom(upper, name);
+    }
     const existingId = this.loadSession(upper);
     const data = await this.post(`./api/rooms/${encodeURIComponent(upper)}/join`, {
       name,
-      playerId: existingId || undefined
+      playerId: existingId || undefined,
+      clientId: this.clientId
     });
     this.roomCode = data.code;
     this.playerId = data.playerId;
@@ -203,6 +360,15 @@ export class NetworkClient {
         this.onEmoji?.(JSON.parse(ev.data));
       } catch {}
     });
+    es.addEventListener('kicked', (ev) => {
+      let info = { reason: 'Хост исключил вас из лобби', retryAfterSec: 30 };
+      try { info = { ...info, ...JSON.parse(ev.data) }; } catch {}
+      const kickedCode = this.roomCode;
+      this.clearSession(kickedCode);
+      this.saveKickCooldown(kickedCode, info.retryAfterSec || 30);
+      this.disconnect();
+      this.onKicked?.(info);
+    });
     es.onerror = () => {
       if (this.roomCode) this.onError?.('Переподключение к комнате...');
     };
@@ -221,8 +387,233 @@ export class NetworkClient {
     this.disconnectTimers.clear();
   }
 
+  p2pStopListing() {
+    this.listingClaiming = false;
+    this.listingSlot = null;
+    if (this.listingPeer) {
+      try { this.listingPeer.destroy(); } catch {}
+      this.listingPeer = null;
+    }
+  }
+
+  p2pBroadcastDirUpdate(action) {
+    if (!this.bc || !this.p2pRoom) return;
+    try {
+      if (action === 'remove') {
+        this.bc.postMessage({ type: 'remove', code: this.p2pRoom.code });
+      } else {
+        const card = this.buildP2PRoomCard(this.p2pRoom);
+        if (card.isPublic && card.phase === 'lobby' && !card.full) {
+          this.bc.postMessage({ type: 'card', card });
+        } else {
+          this.bc.postMessage({ type: 'remove', code: card.code });
+        }
+      }
+    } catch {}
+  }
+
+  p2pSyncListing() {
+    const room = this.p2pRoom;
+    if (!room || !room.isPublic || room.phase !== 'lobby') {
+      this.p2pBroadcastDirUpdate('remove');
+      this.p2pStopListing();
+      return;
+    }
+    this.p2pBroadcastDirUpdate('update');
+    if (this.listingPeer && !this.listingPeer.destroyed) return;
+    if (this.listingClaiming) return;
+    this.p2pClaimListingSlot(0);
+  }
+
+  p2pClaimListingSlot(slotIdx) {
+    const room = this.p2pRoom;
+    if (!room || !room.isPublic || room.phase !== 'lobby' || slotIdx >= PUB_DIR_SLOTS) {
+      this.listingClaiming = false;
+      return;
+    }
+    this.listingClaiming = true;
+    const Peer = window.Peer;
+    if (!Peer) {
+      this.listingClaiming = false;
+      return;
+    }
+    const id = `${PUB_DIR_PREFIX}${slotIdx}`;
+    const lp = new Peer(id, { config: { iceServers: ICE_SERVERS } });
+    this.listingPeer = lp;
+    let opened = false;
+
+    lp.on('open', () => {
+      if (this.listingPeer !== lp || !this.p2pRoom || !this.p2pRoom.isPublic || this.p2pRoom.phase !== 'lobby') {
+        try { lp.destroy(); } catch {}
+        if (this.listingPeer === lp) this.listingPeer = null;
+        this.listingClaiming = false;
+        return;
+      }
+      opened = true;
+      this.listingSlot = slotIdx;
+      this.listingClaiming = false;
+    });
+
+    lp.on('connection', (conn) => {
+      conn.on('open', () => {
+        const live = this.p2pRoom;
+        let card = null;
+        if (live && live.isPublic && live.phase === 'lobby') {
+          const built = this.buildP2PRoomCard(live);
+          if (!built.full) card = built;
+        }
+        try { conn.send({ type: 'room_card', card }); } catch {}
+        setTimeout(() => { try { conn.close(); } catch {} }, 350);
+      });
+    });
+
+    lp.on('error', (err) => {
+      if (this.listingPeer !== lp) return;
+      if (!opened && err?.type === 'unavailable-id') {
+        try { lp.destroy(); } catch {}
+        this.listingPeer = null;
+        this.p2pClaimListingSlot(slotIdx + 1);
+      } else if (!opened) {
+        try { lp.destroy(); } catch {}
+        this.listingPeer = null;
+        this.listingClaiming = false;
+      }
+    });
+  }
+
+  p2pScanPublicRooms({ mode = 'all', onRoom = null, onProgress = null } = {}) {
+    this.cancelRoomScan();
+    const token = this.scanToken;
+    const found = new Map();
+
+    const acceptCard = (card) => {
+      if (token !== this.scanToken || !card || !card.code || card.full || !card.isPublic || card.phase !== 'lobby') return;
+      if (mode !== 'all' && card.mode !== mode) return;
+      const isNew = !found.has(card.code);
+      found.set(card.code, card);
+      if (isNew && onRoom) onRoom(card);
+    };
+
+    // Instant same-browser discovery via BroadcastChannel
+    let tempBc = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        tempBc = new BroadcastChannel(BC_CHANNEL_NAME);
+        tempBc.onmessage = (ev) => {
+          if (ev?.data?.type === 'card') acceptCard(ev.data.card);
+        };
+        tempBc.postMessage({ type: 'query' });
+      }
+    } catch {}
+
+    // If current tab itself hosts a matching room, include it right away
+    if (this.p2pRoom && this.p2pRoom.isPublic && this.p2pRoom.phase === 'lobby') {
+      acceptCard(this.buildP2PRoomCard(this.p2pRoom));
+    }
+
+    const cleanup = () => {
+      try { tempBc?.close(); } catch {}
+      if (this.scanPeer) {
+        try { this.scanPeer.destroy(); } catch {}
+        this.scanPeer = null;
+      }
+    };
+
+    let Peer = null;
+    try { Peer = this.ensurePeerJs(); } catch {
+      cleanup();
+      const list = [...found.values()].sort((a, b) => b.createdAt - a.createdAt);
+      if (onProgress) onProgress(PUB_DIR_SLOTS, PUB_DIR_SLOTS);
+      return Promise.resolve(list);
+    }
+
+    return new Promise((resolve) => {
+      const peer = new Peer({ config: { iceServers: ICE_SERVERS } });
+      this.scanPeer = peer;
+      const pending = new Map(); // slotPeerId -> doneFn
+      let doneCount = 0;
+      let finished = false;
+
+      const finishAll = () => {
+        if (finished) return;
+        finished = true;
+        for (const fn of [...pending.values()]) fn();
+        pending.clear();
+        cleanup();
+        const list = [...found.values()].sort((a, b) => b.createdAt - a.createdAt);
+        resolve(list);
+      };
+
+      const overallTimer = setTimeout(finishAll, 10000);
+
+      peer.on('error', (err) => {
+        if (token !== this.scanToken) return;
+        if (err?.type === 'peer-unavailable') {
+          const msg = String(err?.message || '');
+          const match = msg.match(/animebattle-v1-pub-\d+/);
+          if (match && pending.has(match[0])) {
+            pending.get(match[0])();
+            return;
+          }
+        }
+        // Fatal signaling error — still return whatever BroadcastChannel found
+        if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err?.type)) {
+          clearTimeout(overallTimer);
+          finishAll();
+        }
+      });
+
+      const probeSlot = (slotIdx) => new Promise((resSlot) => {
+        if (token !== this.scanToken || finished) return resSlot();
+        const targetId = `${PUB_DIR_PREFIX}${slotIdx}`;
+        let settled = false;
+        let conn = null;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(t);
+          pending.delete(targetId);
+          try { conn?.close(); } catch {}
+          doneCount += 1;
+          if (token === this.scanToken && onProgress) onProgress(doneCount, PUB_DIR_SLOTS);
+          resSlot();
+        };
+        pending.set(targetId, done);
+        const t = setTimeout(done, 2600);
+        try {
+          conn = peer.connect(targetId, { reliable: true });
+          conn.on('data', (msg) => {
+            if (msg?.type === 'room_card' && msg.card) acceptCard(msg.card);
+            done();
+          });
+          conn.on('close', done);
+          conn.on('error', done);
+        } catch {
+          done();
+        }
+      });
+
+      peer.on('open', async () => {
+        if (token !== this.scanToken || finished) return;
+        const batchSize = 6;
+        for (let i = 0; i < PUB_DIR_SLOTS; i += batchSize) {
+          if (token !== this.scanToken || finished) break;
+          const batch = [];
+          for (let j = i; j < Math.min(PUB_DIR_SLOTS, i + batchSize); j++) {
+            batch.push(probeSlot(j));
+          }
+          await Promise.all(batch);
+        }
+        clearTimeout(overallTimer);
+        finishAll();
+      });
+    });
+  }
+
   destroyPeer() {
     this.clearDisconnectTimers();
+    this.p2pBroadcastDirUpdate('remove');
+    this.p2pStopListing();
     if (this.p2pRoom?.timer) {
       clearTimeout(this.p2pRoom.timer);
       this.p2pRoom.timer = null;
@@ -278,6 +669,12 @@ export class NetworkClient {
     if (!this.roomCode) return;
     if (this.mode === 'p2p') return this.p2pHostUpdateSettings(settings);
     return this.post(`./api/rooms/${this.roomCode}/settings`, { playerId: this.playerId, ...settings });
+  }
+
+  async kickPlayer(targetSeat) {
+    if (!this.roomCode) return;
+    if (this.mode === 'p2p') return this.p2pHostKick(targetSeat);
+    return this.post(`./api/rooms/${this.roomCode}/kick`, { playerId: this.playerId, targetSeat });
   }
 
   async switchSeat(targetSeat) {
@@ -496,6 +893,9 @@ export class NetworkClient {
 
     return {
       code: room.code,
+      title: room.title,
+      isPublic: Boolean(room.isPublic),
+      createdAt: room.createdAt,
       mode: room.mode,
       botDifficulty: room.botDifficulty,
       hostId: room.hostId,
@@ -533,6 +933,7 @@ export class NetworkClient {
         conn.send({ type: 'state', state: this.p2pBuildPublicState(room, pid) });
       } catch {}
     }
+    this.p2pSyncListing();
   }
 
   p2pBroadcastEmoji(seatIdx, emoji) {
@@ -607,7 +1008,7 @@ export class NetworkClient {
           if (!this.p2pRoom || this.p2pRoom !== room || room.phase !== 'drafting') return;
           const board = isSum ? pl.slots : room.teams[tIdx].slots;
           const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
-          const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board);
+          const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board, this.p2pGetPool(room.selectedAnimeIds));
           this.p2pHostPick(sIdx, pick, false);
         }, delay);
         room.botTimers.push(bt);
@@ -681,7 +1082,10 @@ export class NetworkClient {
       if (p && !p.pickedCurrent) {
         const board = isSum ? p.slots : room.teams[tIdx].slots;
         const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
-        this.p2pCommitPick(sIdx, open[0], true);
+        const chosen = p.isBot
+          ? pickBotSlot(p.currentChar, open, room.botDifficulty, board, this.p2pGetPool(room.selectedAnimeIds))
+          : open[0];
+        this.p2pCommitPick(sIdx, chosen, !p.isBot);
       }
     }
     this.p2pFinishRound();
@@ -727,20 +1131,30 @@ export class NetworkClient {
               name: this.p2pTeamDisplayName(room, 0),
               slots: room.players[0].slots,
               partnerSlots: room.players[1].slots,
-              memberNames: [room.players[0].name, room.players[1].name]
+              memberNames: [room.players[0].name, room.players[1].name],
+              damageMult: teamOtakuDamageMult(room, [0, 1])
             },
             {
               name: this.p2pTeamDisplayName(room, 1),
               slots: room.players[2].slots,
               partnerSlots: room.players[3].slots,
-              memberNames: [room.players[2].name, room.players[3].name]
+              memberNames: [room.players[2].name, room.players[3].name],
+              damageMult: teamOtakuDamageMult(room, [2, 3])
             },
             { seed, mode: '2v2_sum' }
           );
         } else {
           room.battle = simulateBattle(
-            { name: this.p2pTeamDisplayName(room, 0), slots: room.teams[0].slots },
-            { name: this.p2pTeamDisplayName(room, 1), slots: room.teams[1].slots },
+            {
+              name: this.p2pTeamDisplayName(room, 0),
+              slots: room.teams[0].slots,
+              damageMult: room.mode === '2v2' ? teamOtakuDamageMult(room, [0, 1]) : teamOtakuDamageMult(room, [0])
+            },
+            {
+              name: this.p2pTeamDisplayName(room, 1),
+              slots: room.teams[1].slots,
+              damageMult: room.mode === '2v2' ? teamOtakuDamageMult(room, [2, 3]) : teamOtakuDamageMult(room, [1])
+            },
             { seed }
           );
         }
@@ -781,9 +1195,44 @@ export class NetworkClient {
     this.p2pBroadcastState();
   }
 
+  p2pHostKick(targetSeat) {
+    const room = this.p2pRoom;
+    if (!room || room.phase !== 'lobby') return;
+    if (this.playerId !== room.hostId) throw new Error('Исключать игроков может только хост');
+    const idx = Number(targetSeat);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= room.players.length) return;
+    const target = room.players[idx];
+    if (!target || target.isBot || target.id === room.hostId) return;
+
+    const now = Date.now();
+    if (target.id) room.kickedBans.set(target.id, now + KICK_BAN_MS);
+    if (target.clientId) room.kickedBans.set(target.clientId, now + KICK_BAN_MS);
+
+    const oldT = this.disconnectTimers.get(target.id);
+    if (oldT) { clearTimeout(oldT); this.disconnectTimers.delete(target.id); }
+    const conn = this.hostGuestConns.get(target.id);
+    if (conn) {
+      this.hostGuestConns.delete(target.id);
+      if (conn.open) {
+        try { conn.send({ type: 'kicked', reason: 'Хост исключил вас из лобби', retryAfterSec: 30 }); } catch {}
+      }
+      setTimeout(() => { try { conn.close(); } catch {} }, 150);
+    }
+    room.players[idx] = null;
+    if (idx < room.rematchVotes.length) room.rematchVotes[idx] = false;
+    this.p2pBroadcastState();
+  }
+
   p2pHostUpdateSettings(settings) {
     const room = this.p2pRoom;
     if (!room || room.phase !== 'lobby') return;
+    if (typeof settings.isPublic === 'boolean') {
+      room.isPublic = settings.isPublic;
+    }
+    if (typeof settings.title === 'string') {
+      const host = room.players.find((p) => p && p.id === room.hostId);
+      room.title = sanitizeTitle(settings.title, host?.name || 'Игрок 1');
+    }
     if ([15, 20, 30].includes(Number(settings.roundSeconds))) {
       room.roundSeconds = Number(settings.roundSeconds);
     }
@@ -876,12 +1325,25 @@ export class NetworkClient {
       if (!room || !msg || typeof msg !== 'object') return;
 
       if (msg.type === 'join') {
+        const clientId = sanitizeClientId(msg.clientId);
+        const banRem = getKickBanRemainingSec(room, [clientId, msg.playerId]);
+        if (banRem > 0) {
+          conn.send({
+            type: 'error',
+            code: 'kicked',
+            retryAfterSec: banRem,
+            error: `Вы были исключены из лобби. Повторный вход через ${banRem} сек.`
+          });
+          setTimeout(() => { try { conn.close(); } catch {} }, 200);
+          return;
+        }
         if (msg.playerId) {
           const exIdx = room.players.findIndex((p) => p && !p.isBot && p.id === msg.playerId);
           if (exIdx !== -1) {
             const oldT = this.disconnectTimers.get(msg.playerId);
             if (oldT) { clearTimeout(oldT); this.disconnectTimers.delete(msg.playerId); }
             boundPlayerId = msg.playerId;
+            if (clientId && !room.players[exIdx].clientId) room.players[exIdx].clientId = clientId;
             this.hostGuestConns.set(boundPlayerId, conn);
             room.players[exIdx].connected = true;
             conn.send({
@@ -895,10 +1357,15 @@ export class NetworkClient {
             return;
           }
         }
+        if (room.phase !== 'lobby') {
+          conn.send({ type: 'error', error: 'Матч в этой комнате уже начался' });
+          setTimeout(() => { try { conn.close(); } catch {} }, 200);
+          return;
+        }
         const emptyIdx = room.players.findIndex((p) => !p);
         if (emptyIdx === -1) {
           conn.send({ type: 'error', error: 'Комната уже заполнена' });
-          setTimeout(() => conn.close(), 200);
+          setTimeout(() => { try { conn.close(); } catch {} }, 200);
           return;
         }
         const pid = makeToken();
@@ -906,6 +1373,7 @@ export class NetworkClient {
         this.hostGuestConns.set(pid, conn);
         room.players[emptyIdx] = {
           id: pid,
+          clientId,
           name: sanitizeName(msg.name, `Игрок ${emptyIdx + 1}`),
           isBot: false,
           connected: true,
@@ -967,11 +1435,14 @@ export class NetworkClient {
     });
   }
 
-  p2pCreateRoom(name, roundSeconds, selectedAnimeIds, roomMode = '1v1', botDifficulty = 'tactic', attempt = 0) {
+  p2pCreateRoom(name, roundSeconds, selectedAnimeIds, roomMode = '1v1', botDifficulty = 'tactic', opts = {}, attempt = 0) {
     this.destroyPeer();
     const Peer = this.ensurePeerJs();
     const code = makeRoomCode();
     const playerId = makeToken();
+    const hostName = sanitizeName(name, 'Игрок 1');
+    const title = sanitizeTitle(opts?.title, hostName);
+    const isPublic = typeof opts?.isPublic === 'boolean' ? opts.isPublic : true;
     const validRound = [15, 20, 30].includes(Number(roundSeconds)) ? Number(roundSeconds) : 20;
     const mode = normalizeMode(roomMode);
     const validAnimeSet = new Set(this.animeList.map((a) => a.id));
@@ -980,7 +1451,8 @@ export class NetworkClient {
     const players = new Array(seatCount).fill(null);
     players[0] = {
       id: playerId,
-      name: sanitizeName(name, 'Игрок 1'),
+      clientId: this.clientId,
+      name: hostName,
       isBot: false,
       connected: true,
       ready: true,
@@ -1015,6 +1487,9 @@ export class NetworkClient {
 
         this.p2pRoom = {
           code,
+          title,
+          isPublic,
+          createdAt: Date.now(),
           mode,
           hostId: playerId,
           botDifficulty: ['novice', 'tactic', 'master', 'otaku'].includes(botDifficulty) ? botDifficulty : 'tactic',
@@ -1035,10 +1510,12 @@ export class NetworkClient {
           battle: null,
           lastEmoji: null,
           rematchVotes: new Array(seatCount).fill(false),
+          kickedBans: new Map(),
           timer: null,
           botTimers: []
         };
 
+        this.p2pSyncListing();
         resolve({ code, playerId, seat: 1, state: this.p2pBuildPublicState(this.p2pRoom, playerId) });
       });
 
@@ -1049,7 +1526,7 @@ export class NetworkClient {
           clearTimeout(timer);
           if (err?.type === 'unavailable-id' && attempt < 4) {
             settled = true;
-            this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty, attempt + 1).then(resolve, reject);
+            this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty, opts, attempt + 1).then(resolve, reject);
             return;
           }
           settled = true;
@@ -1091,7 +1568,12 @@ export class NetworkClient {
         this.guestConn = conn;
 
         conn.on('open', () => {
-          conn.send({ type: 'join', name: sanitizeName(name, 'Игрок'), playerId: existingId || undefined });
+          conn.send({
+            type: 'join',
+            name: sanitizeName(name, 'Игрок'),
+            playerId: existingId || undefined,
+            clientId: this.clientId
+          });
         });
 
         conn.on('data', (msg) => {
@@ -1112,7 +1594,19 @@ export class NetworkClient {
             this.onState?.(msg.state);
           } else if (msg.type === 'emoji') {
             this.onEmoji?.(msg.evt);
+          } else if (msg.type === 'kicked') {
+            const kickedCode = this.roomCode || upper;
+            this.clearSession(kickedCode);
+            this.saveKickCooldown(kickedCode, msg.retryAfterSec || 30);
+            this.disconnect();
+            this.onKicked?.({
+              reason: msg.reason || 'Хост исключил вас из лобби',
+              retryAfterSec: msg.retryAfterSec || 30
+            });
           } else if (msg.type === 'error') {
+            if (msg.code === 'kicked') {
+              this.saveKickCooldown(upper, msg.retryAfterSec || 30);
+            }
             if (!settled) {
               settled = true;
               clearTimeout(timer);
