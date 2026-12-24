@@ -231,10 +231,6 @@ button, a, input, select {
   justify-content: center;
 }
 
-.icon-btn.bgm-off {
-  opacity: 0.48;
-}
-
 .icon-btn:hover {
   background: var(--yellow);
   color: #09090b;

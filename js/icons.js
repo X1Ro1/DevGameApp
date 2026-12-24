@@ -28,8 +28,6 @@ export const ICON_PATHS = {
   help: '<rect x="3" y="3" width="18" height="18"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 2v.4"/><path d="M12 17h.01" stroke-width="2.4"/>',
   volumeOn: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/>',
   volumeOff: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
-  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-  musicOff: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 3l18 18"/>',
   film: '<rect x="3" y="5" width="18" height="14"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   link: '<path d="M10 14l4-4"/><path d="M8.5 16.5L6.8 18.2a3.2 3.2 0 0 1-4.5-4.5L4 12"/><path d="M15.5 7.5l1.7-1.7a3.2 3.2 0 0 1 4.5 4.5L20 12"/>',

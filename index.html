@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=1.4.2.2" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.4.2.3" />
 </head>
 <body>
   <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
@@ -35,9 +35,6 @@
         <svg data-icon="help"></svg><span class="btn-label">Правила</span>
       </button>
       <div class="audio-control">
-        <button class="icon-btn icon-only" id="btn-bgm-toggle" title="Фоновая музыка" aria-label="Переключить фоновую музыку">
-          <svg id="bgm-icon" data-icon="music"></svg>
-        </button>
         <button class="icon-btn icon-only" id="btn-mute" title="Звук" aria-label="Переключить звук">
           <svg id="mute-icon" data-icon="volumeOn"></svg>
         </button>
@@ -858,14 +855,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.2.2</span>
+    <span id="version-badge-text">v1.4.2.3</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.2.2</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.2.3</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -876,7 +873,7 @@
   </div>
 
   <script src="./js/vendor/peerjs.min.js"></script>
-  <script type="module" src="./js/app.js?v=1.4.2.2"></script>
+  <script type="module" src="./js/app.js?v=1.4.2.3"></script>
 
   <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
   <script type="text/javascript">
