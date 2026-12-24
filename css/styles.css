@@ -836,7 +836,7 @@ select:focus {
   justify-content: flex-end;
 }
 
-/* Lightweight GPU-only home poster transitions (calm fade + subtle drift) */
+/* Lightweight GPU-only home poster transitions (keyframes for both exit and enter so every cycle stays smooth) */
 .poster-strip {
   position: relative;
   overflow: hidden;
@@ -844,30 +844,52 @@ select:focus {
   box-shadow: 6px 6px 0 #09090b;
   background: #18181d;
   transform: skewX(-6deg);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .poster-strip.poster-out {
-  opacity: 0;
-  transform: skewX(-6deg) translate3d(0, 6px, 0);
+  pointer-events: none;
+  animation: posterCardOut 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .poster-strip:nth-child(2).poster-out {
-  transform: skewX(-6deg) translate3d(0, -10px, 0);
+  animation-name: posterCardOutCenter;
 }
 
 .poster-strip.poster-in {
-  animation: posterCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: posterCardIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .poster-strip:nth-child(2).poster-in {
   animation-name: posterCardInCenter;
 }
 
+@keyframes posterCardOut {
+  from {
+    opacity: 1;
+    transform: skewX(-6deg) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: skewX(-6deg) translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes posterCardOutCenter {
+  from {
+    opacity: 1;
+    transform: skewX(-6deg) translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 0;
+    transform: skewX(-6deg) translate3d(0, -8px, 0);
+  }
+}
+
 @keyframes posterCardIn {
   from {
     opacity: 0;
-    transform: skewX(-6deg) translate3d(0, -6px, 0);
+    transform: skewX(-6deg) translate3d(0, -8px, 0);
   }
   to {
     opacity: 1;
@@ -878,7 +900,7 @@ select:focus {
 @keyframes posterCardInCenter {
   from {
     opacity: 0;
-    transform: skewX(-6deg) translate3d(0, -22px, 0);
+    transform: skewX(-6deg) translate3d(0, -24px, 0);
   }
   to {
     opacity: 1;
@@ -887,18 +909,57 @@ select:focus {
 }
 
 @media (max-width: 520px) {
+  .poster-strip.poster-out {
+    animation-name: posterCardOutMobile;
+  }
   .poster-strip:nth-child(2).poster-out {
-    transform: skewX(-4deg) translate3d(0, -2px, 0);
+    animation-name: posterCardOutCenterMobile;
+  }
+  .poster-strip.poster-in {
+    animation-name: posterCardInMobile;
   }
   .poster-strip:nth-child(2).poster-in {
     animation-name: posterCardInCenterMobile;
   }
 }
 
+@keyframes posterCardOutMobile {
+  from {
+    opacity: 1;
+    transform: skewX(-4deg) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: skewX(-4deg) translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes posterCardOutCenterMobile {
+  from {
+    opacity: 1;
+    transform: skewX(-4deg) translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 0;
+    transform: skewX(-4deg) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes posterCardInMobile {
+  from {
+    opacity: 0;
+    transform: skewX(-4deg) translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(-4deg) translate3d(0, 0, 0);
+  }
+}
+
 @keyframes posterCardInCenterMobile {
   from {
     opacity: 0;
-    transform: skewX(-4deg) translate3d(0, -10px, 0);
+    transform: skewX(-4deg) translate3d(0, -14px, 0);
   }
   to {
     opacity: 1;
@@ -4477,7 +4538,8 @@ button.slot-card.suggestable:hover {
 
 @media (prefers-reduced-motion: reduce) {
   button.slot-card.selectable::after,
-  .poster-strip.poster-in {
+  .poster-strip.poster-in,
+  .poster-strip.poster-out {
     animation: none !important;
   }
   .poster-strip {

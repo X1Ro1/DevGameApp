@@ -604,7 +604,15 @@ function buildShowcaseCards(wrap, picks, animateIn = false) {
   picks.forEach((ch, i) => {
     const card = document.createElement('div');
     card.className = `poster-strip${animateIn ? ' poster-in' : ''}`;
-    if (animateIn) card.style.animationDelay = `${i * 90}ms`;
+    if (animateIn) {
+      card.style.animationDelay = `${i * 80}ms`;
+      card.addEventListener('animationend', () => {
+        if (card.classList.contains('poster-in')) {
+          card.classList.remove('poster-in');
+          card.style.animationDelay = '';
+        }
+      }, { once: true });
+    }
     const img = document.createElement('img');
     img.src = charImgSrc(ch);
     img.alt = ch.nameRu;
@@ -639,15 +647,19 @@ function renderHomeShowcase(animate = false) {
 
   clearTimeout(showcaseSwapTimer);
   const existing = [...wrap.querySelectorAll('.poster-strip')];
-  existing.forEach((el, i) => {
-    el.style.transitionDelay = `${i * 80}ms`;
-    el.classList.remove('poster-in');
-    el.classList.add('poster-out');
-  });
+  const alreadyExiting = existing.length > 0 && existing.every((el) => el.classList.contains('poster-out'));
+  if (!alreadyExiting) {
+    existing.forEach((el, i) => {
+      el.classList.remove('poster-in');
+      el.style.animationDelay = `${i * 70}ms`;
+      el.classList.add('poster-out');
+    });
+  }
+  // Exit keyframes: 480ms + max 140ms stagger = 620ms; swap after 680ms so every card finishes cleanly
   showcaseSwapTimer = setTimeout(() => {
     buildShowcaseCards(wrap, picks, true);
     preloadShowcaseTrio((showcaseIdx + 1) % SHOWCASE_TRIOS.length);
-  }, 640);
+  }, 680);
 }
 
 function scheduleShowcaseCycle() {
