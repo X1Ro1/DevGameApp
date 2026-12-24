@@ -561,7 +561,7 @@ function buildShowcaseCards(wrap, picks, animateIn = false) {
   picks.forEach((ch, i) => {
     const card = document.createElement('div');
     card.className = `poster-strip${animateIn ? ' poster-in' : ''}`;
-    if (animateIn) card.style.animationDelay = `${i * 70}ms`;
+    if (animateIn) card.style.animationDelay = `${i * 90}ms`;
     const img = document.createElement('img');
     img.src = charImgSrc(ch);
     img.alt = ch.nameRu;
@@ -597,14 +597,14 @@ function renderHomeShowcase(animate = false) {
   clearTimeout(showcaseSwapTimer);
   const existing = [...wrap.querySelectorAll('.poster-strip')];
   existing.forEach((el, i) => {
-    el.style.transitionDelay = `${i * 55}ms`;
+    el.style.transitionDelay = `${i * 80}ms`;
     el.classList.remove('poster-in');
     el.classList.add('poster-out');
   });
   showcaseSwapTimer = setTimeout(() => {
     buildShowcaseCards(wrap, picks, true);
     preloadShowcaseTrio((showcaseIdx + 1) % SHOWCASE_TRIOS.length);
-  }, 340);
+  }, 640);
 }
 
 function scheduleShowcaseCycle() {
@@ -617,7 +617,7 @@ function scheduleShowcaseCycle() {
       renderHomeShowcase(true);
     }
     scheduleShowcaseCycle();
-  }, 5500);
+  }, 20000);
 }
 
 function rollBotPair(usedSet) {
