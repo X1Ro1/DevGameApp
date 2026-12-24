@@ -234,6 +234,7 @@ function showScreen(name) {
   state.screen = name;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   document.getElementById(`screen-${name}`).classList.add('active');
+  sound.setScene(name === 'battle' ? 'battle' : name === 'draft' ? 'draft' : 'home');
   const inMatch = name === 'draft' || name === 'battle';
   const catalogBtn = document.getElementById('btn-open-catalog');
   if (catalogBtn) catalogBtn.classList.toggle('hidden', inMatch);
@@ -2050,6 +2051,24 @@ async function init() {
     resetToHome(true);
     showToast(msg || 'Хост вышел из комнаты', 'error');
   };
+
+  const setBgmIcon = () => {
+    const btn = document.getElementById('btn-bgm-toggle');
+    const el = document.getElementById('bgm-icon');
+    const on = sound.isBgmEnabled();
+    if (el) el.innerHTML = on ? ICON_PATHS.music : ICON_PATHS.musicOff;
+    if (btn) btn.classList.toggle('bgm-off', !on);
+  };
+  setBgmIcon();
+  document.getElementById('btn-bgm-toggle')?.addEventListener('click', () => {
+    sound.toggleBgm();
+    setBgmIcon();
+  });
+  const unlockAudioOnce = () => {
+    sound.unlockBgm();
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+  document.addEventListener('keydown', unlockAudioOnce, { once: true, passive: true });
 
   // Topbar controls
   document.getElementById('btn-mute').addEventListener('click', () => {
