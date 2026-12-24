@@ -33,12 +33,15 @@ const state = {
   lanUrls: [],
   selectedAnimeIds: new Set(),
   botDifficulty: 'tactic',
+  botRoundSeconds: 20,
   mode: null, // 'bot' | 'online'
   screen: 'home',
 
   // Bot game state
   botGame: null,
   timerRafId: null,
+  countdownTimer: null,
+  countdownRunId: 0,
   lastUrgentSec: -1,
   lastTimerSecText: '',
   lastTimerCaptionText: '',
@@ -272,6 +275,8 @@ function updateFilterCounters() {
   document.getElementById('lobby-anime-count').textContent = txt;
   const createEl = document.getElementById('create-anime-count');
   if (createEl) createEl.textContent = txt;
+  const prepEl = document.getElementById('prep-anime-count');
+  if (prepEl) prepEl.textContent = txt;
   document.getElementById('filter-selected-meta').textContent = `Выбрано: ${state.selectedAnimeIds.size} аниме`;
 }
 
@@ -715,22 +720,121 @@ function fogStripText(roundNum) {
     : 'ТУМАН ВОЙНЫ: последний выбор откроется на Versus';
 }
 
+function syncBotDifficultyUI() {
+  document.querySelectorAll('#prep-difficulty-pills .diff-pill').forEach((b) => {
+    b.classList.toggle('active', b.dataset.diff === state.botDifficulty);
+  });
+  const diffShort = BOT_DIFFICULTY_LABELS[state.botDifficulty] || 'Мидл';
+  const diffLabel = `Бот • ${diffShort}`;
+  const prepP2 = document.getElementById('prep-p2-name');
+  if (prepP2) prepP2.textContent = diffLabel;
+  if (state.mode === 'bot' && state.botGame?.inPrep) {
+    state.botGame.botName = diffLabel;
+    document.getElementById('draft-mode-chip').textContent = diffLabel;
+    document.getElementById('draft-p2-name').textContent = diffLabel;
+  }
+}
+
+function cancelBotCountdown() {
+  state.countdownRunId += 1;
+  if (state.countdownTimer) {
+    clearTimeout(state.countdownTimer);
+    state.countdownTimer = null;
+  }
+  document.getElementById('draft-countdown-overlay')?.classList.add('hidden');
+}
+
+function runBotStartCountdown(g) {
+  cancelBotCountdown();
+  const runId = state.countdownRunId;
+  const ov = document.getElementById('draft-countdown-overlay');
+  const numEl = document.getElementById('draft-countdown-num');
+  const lblEl = document.getElementById('draft-countdown-label');
+  if (!ov || !numEl) {
+    nextBotRound();
+    return;
+  }
+
+  document.getElementById('roulette-status-badge').className = 'roulette-status-badge spinning';
+  document.getElementById('roulette-status-badge').textContent = 'СТАРТ';
+  const subEl = document.getElementById('roulette-sub-text');
+  if (subEl) subEl.textContent = 'Обратный отсчет перед первым раундом';
+  document.getElementById('draft-p1-state').textContent = 'Старт...';
+  document.getElementById('draft-p2-state').textContent = 'Готов';
+  setBoardStrip('draft-p1-strip', 'Матч начинается...', '');
+  if (lblEl) lblEl.textContent = 'ПРИГОТОВЬТЕСЬ';
+  ov.classList.remove('hidden');
+
+  const steps = [3, 2, 1];
+  let idx = 0;
+
+  const tick = () => {
+    if (runId !== state.countdownRunId || state.mode !== 'bot' || state.botGame !== g) {
+      ov.classList.add('hidden');
+      return;
+    }
+    if (idx >= steps.length) {
+      state.countdownTimer = null;
+      ov.classList.add('hidden');
+      nextBotRound();
+      return;
+    }
+    const n = steps[idx++];
+    numEl.textContent = String(n);
+    numEl.classList.remove('pop');
+    // Force reflow once per tick so CSS scale-pop restarts cleanly
+    void numEl.offsetWidth;
+    numEl.classList.add('pop');
+    updateTimerVisual(g.roundSeconds, g.roundSeconds, `СТАРТ ЧЕРЕЗ ${n}...`);
+    sound.tick(0.32 + (3 - n) * 0.14);
+    state.countdownTimer = setTimeout(tick, 750);
+  };
+
+  tick();
+}
+
+function syncBotPrepUI() {
+  const g = state.botGame;
+  const sec = state.botRoundSeconds || 20;
+  const playerName = g?.playerName || getPlayerName();
+  const prepP1 = document.getElementById('prep-p1-name');
+  if (prepP1) prepP1.textContent = playerName;
+  syncBotDifficultyUI();
+  document.querySelectorAll('#prep-time-pills .diff-pill').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.sec) === sec);
+  });
+  updateFilterCounters();
+}
+
+function showBotPrep() {
+  syncBotPrepUI();
+  document.getElementById('bot-prep-overlay')?.classList.remove('hidden');
+}
+
+function hideBotPrep() {
+  document.getElementById('bot-prep-overlay')?.classList.add('hidden');
+}
+
 function startBotMatch() {
   sound.ensureContext();
   net.leaveRoom();
   battleView.destroy();
   stopDraftTimer();
+  cancelBotCountdown();
   hideRoundReveal();
+  hideSpotlight();
 
   state.mode = 'bot';
   const playerName = getPlayerName();
   const diffShort = BOT_DIFFICULTY_LABELS[state.botDifficulty] || 'Мидл';
   const diffLabel = `Бот • ${diffShort}`;
+  const roundSec = state.botRoundSeconds || 20;
 
   state.botGame = {
     isTeam: false,
+    inPrep: true,
     round: 0,
-    roundSeconds: 20,
+    roundSeconds: roundSec,
     playerName,
     botName: diffLabel,
     p1Slots: createEmptySlots(),
@@ -751,18 +855,35 @@ function startBotMatch() {
     team: null
   };
 
+  resetBoardRenderKeys();
+  document.getElementById('draft-round-num').textContent = '1';
   document.getElementById('draft-mode-chip').textContent = diffLabel;
   document.getElementById('draft-emoji-bar').classList.add('hidden');
   document.getElementById('draft-p1-name').textContent = playerName;
   document.getElementById('draft-p1-badge').textContent = 'P1';
   document.getElementById('draft-p2-name').textContent = diffLabel;
   document.getElementById('draft-p2-badge').textContent = 'БОТ';
+  document.getElementById('draft-p1-state').className = 'board-state';
+  document.getElementById('draft-p1-state').textContent = 'Готов?';
+  document.getElementById('draft-p2-state').className = 'board-state';
+  document.getElementById('draft-p2-state').textContent = 'Ждет старта';
+  document.getElementById('roulette-status-badge').className = 'roulette-status-badge';
+  document.getElementById('roulette-status-badge').textContent = 'ПОДГОТОВКА';
+  const subEl = document.getElementById('roulette-sub-text');
+  if (subEl) subEl.textContent = 'Настройте параметры матча и нажмите НАЧАТЬ';
+  document.getElementById('roulette-viewport').classList.remove('hidden');
+  document.getElementById('roulette-viewport').classList.remove('settled');
   document.getElementById('ally-mini-board')?.classList.add('hidden');
   document.getElementById('enemy-sum-boards')?.classList.add('hidden');
   document.getElementById('p2-slots-grid')?.classList.remove('hidden');
+  setBoardStrip('draft-p1-strip', 'Нажмите НАЧАТЬ, чтобы запустить рулетку', '');
+  setBoardStrip('draft-p2-strip', 'Туман войны скрывает 1 раунд', '');
+  updateTimerVisual(roundSec, roundSec, 'ПОДГОТОВКА');
+  renderSlotsGrid('p1-slots-grid', state.botGame.p1Slots, false, null);
+  renderSlotsGrid('p2-slots-grid', state.botGame.p2Slots, false, null, { enemyBoard: true });
 
   showScreen('draft');
-  nextBotRound();
+  showBotPrep();
 }
 
 function launchNextTeamDuel() {
@@ -809,8 +930,12 @@ async function nextBotRound() {
   const g = state.botGame;
   if (!g || (state.mode !== 'bot' && state.mode !== 'team')) return;
   stopDraftTimer();
+  hideBotPrep();
   hideRoundReveal();
   hideSpotlight();
+
+  const subEl = document.getElementById('roulette-sub-text');
+  if (subEl) subEl.textContent = 'Каждому игроку выпадает свой случайный персонаж';
 
   g.round += 1;
   g.p1Picked = false;
@@ -1242,6 +1367,8 @@ function handleOnlineState(room) {
       state.lastSuggestionTs = 0;
     }
     battleView.destroy();
+    cancelBotCountdown();
+    hideBotPrep();
     showScreen('draft');
     document.getElementById('draft-mode-chip').textContent = isSum
       ? `2 НА 2 СУММА • ${room.code}`
@@ -1577,7 +1704,9 @@ function buildAnimeFilterModal() {
 
 function resetToHome(skipLeave = false) {
   stopDraftTimer();
+  cancelBotCountdown();
   battleView.destroy();
+  hideBotPrep();
   hideRoundReveal();
   hideSpotlight();
   net.cancelRoomScan();
@@ -1943,6 +2072,9 @@ async function init() {
   document.getElementById('btn-create-anime-filter')?.addEventListener('click', () => {
     document.getElementById('modal-anime-filter').classList.remove('hidden');
   });
+  document.getElementById('btn-prep-anime-filter')?.addEventListener('click', () => {
+    document.getElementById('modal-anime-filter').classList.remove('hidden');
+  });
 
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1959,13 +2091,38 @@ async function init() {
     });
   });
 
-  // Home difficulty pills
-  document.querySelectorAll('#bot-difficulty-pills .diff-pill').forEach((btn) => {
+  // Prep difficulty pills (all bot settings live in prep screen)
+  document.querySelectorAll('#prep-difficulty-pills .diff-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#bot-difficulty-pills .diff-pill').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
       state.botDifficulty = btn.dataset.diff;
+      syncBotDifficultyUI();
     });
+  });
+
+  // Prep screen controls
+  document.querySelectorAll('#prep-time-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sec = Number(btn.dataset.sec) || 20;
+      state.botRoundSeconds = sec;
+      document.querySelectorAll('#prep-time-pills .diff-pill').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.sec) === sec);
+      });
+      if (state.mode === 'bot' && state.botGame?.inPrep) {
+        state.botGame.roundSeconds = sec;
+        updateTimerVisual(sec, sec, 'ПОДГОТОВКА');
+      }
+    });
+  });
+
+  document.getElementById('btn-prep-back')?.addEventListener('click', goHome);
+  document.getElementById('btn-prep-start')?.addEventListener('click', () => {
+    const g = state.botGame;
+    if (state.mode !== 'bot' || !g || !g.inPrep) return;
+    sound.ensureContext();
+    g.inPrep = false;
+    g.roundSeconds = state.botRoundSeconds || 20;
+    hideBotPrep();
+    runBotStartCountdown(g);
   });
 
   // Play vs Bot

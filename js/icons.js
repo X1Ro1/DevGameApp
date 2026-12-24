@@ -1,7 +1,7 @@
 // Single-style strict geometric SVG icon set (sharp 1.85px stroke, zero emojis)
 
 export const LOGO_MARK_SVG = `
-<svg class="brand-crest" width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%;max-width:56px;max-height:56px;" aria-hidden="true">
+<svg class="brand-crest" width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%;max-width:96px;max-height:96px;" aria-hidden="true">
   <rect x="3" y="3" width="58" height="58" rx="14" fill="#09090b" stroke="#f4d000" stroke-width="3"/>
   <path d="M54 15.5c-3.1 1.1-5.8 1.5-8.4 1.2 2.2-2.1 3.7-4.6 4.2-7.5-3 1.7-6.1 2.6-9.4 2.8-4.5-3.5-11.1-3.1-15.1 1-2.5 2.6-3.7 6.3-3.1 10.1-7.4-.9-13.9-4.5-18.3-10.3-.9 5 .8 10.3 4.8 13.8-1.9-.1-3.7-.6-5.4-1.5 1.1 5.1 4.9 9.1 10 10.3-1.8.4-3.7.5-5.6.2 2.4 4.1 6.7 6.8 11.6 7.1-4.1 2.7-9 4-14.1 3.9 5.5 3.1 11.8 4.6 18.2 4.3 15.3-.6 26.8-13.1 27.1-28.4 2.1-1.8 3.9-4.1 5.3-6.7l-1.8-.3z" fill="#f4d000"/>
   <path d="M18 39c6.5-4.8 15-8.8 25-11.2-3.4 5-8.8 9.2-16 12.1-3.2 1.3-6.2 1.9-9 1.9V39z" fill="#f3f1ea"/>

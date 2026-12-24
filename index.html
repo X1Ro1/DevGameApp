@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=1.4.1.4-2" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.4.2.0-4" />
 </head>
 <body>
   <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
@@ -22,7 +22,7 @@
   <!-- Global Top Bar -->
   <header class="topbar" id="topbar">
     <button class="brand-pill" id="btn-brand-home" title="На главную" aria-label="На главную">
-      <span class="brand-logo-slot" style="width:32px;height:32px;display:inline-flex;flex-shrink:0;" data-logo-mark></span>
+      <span class="brand-logo-slot" style="width:clamp(32px,2vw,40px);height:clamp(32px,2vw,40px);display:inline-flex;flex-shrink:0;" data-logo-mark></span>
       <span class="brand-sub">DUEL</span>
     </button>
     <div class="topbar-actions">
@@ -66,7 +66,7 @@
           <h1 class="hero-title">
             <span class="hero-title-row" style="display:inline-flex;align-items:center;gap:12px;">
               <span class="title-line-1">ANIME</span>
-              <span class="hero-bird-mark" style="display:inline-flex;width:clamp(38px,4.4vw,56px);height:clamp(38px,4.4vw,56px);flex-shrink:0;" data-logo-mark aria-hidden="true"></span>
+              <span class="hero-bird-mark" style="display:inline-flex;width:clamp(38px,4.2vw,88px);height:clamp(38px,4.2vw,88px);flex-shrink:0;" data-logo-mark aria-hidden="true"></span>
             </span>
             <span class="title-sticker">BATTLE</span>
           </h1>
@@ -85,18 +85,12 @@
             <div class="menu-block bot-block">
               <div class="menu-strip primary">
                 <span class="strip-idx">01</span>
-                <span class="strip-title">БОЙ С БОТОМ</span>
+                <span class="strip-title">ОДИНОЧНАЯ ИГРА</span>
                 <svg data-icon="swords"></svg>
               </div>
               <div class="menu-controls bot-controls">
-                <div class="difficulty-pills" id="bot-difficulty-pills">
-                  <button class="diff-pill" data-diff="novice">Новичок</button>
-                  <button class="diff-pill active" data-diff="tactic">Мидл</button>
-                  <button class="diff-pill" data-diff="master">Мастер</button>
-                  <button class="diff-pill diff-otaku" data-diff="otaku">Отаку</button>
-                </div>
                 <button id="btn-play-bot" class="cta-btn cta-yellow">
-                  <span>СТАРТ</span>
+                  <span>БОЙ С БОТОМ</span>
                   <svg class="btn-arrow" data-icon="arrowRight"></svg>
                 </button>
               </div>
@@ -390,6 +384,71 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <!-- Bot Match Preparation Overlay -->
+      <div id="bot-prep-overlay" class="bot-prep-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bot-prep-title">
+        <div class="bot-prep-card glass-panel">
+          <div class="bot-prep-head">
+            <span class="prep-idx">01</span>
+            <h2 id="bot-prep-title">ПОДГОТОВКА К МАТЧУ</h2>
+            <span class="prep-rounds-chip">8 РАУНДОВ</span>
+          </div>
+
+          <div class="bot-prep-matchup">
+            <div class="prep-side p1">
+              <span class="p-badge p1">P1</span>
+              <span class="prep-name" id="prep-p1-name">Игрок</span>
+            </div>
+            <div class="prep-vs">VS</div>
+            <div class="prep-side p2">
+              <span class="p-badge p2">БОТ</span>
+              <span class="prep-name" id="prep-p2-name">Бот • Мидл</span>
+            </div>
+          </div>
+
+          <div class="bot-prep-settings">
+            <div class="prep-setting-row">
+              <span class="setting-label"><svg data-icon="swords"></svg>Сложность бота:</span>
+              <div class="difficulty-pills" id="prep-difficulty-pills">
+                <button type="button" class="diff-pill" data-diff="novice">Новичок</button>
+                <button type="button" class="diff-pill active" data-diff="tactic">Мидл</button>
+                <button type="button" class="diff-pill" data-diff="master">Мастер</button>
+                <button type="button" class="diff-pill diff-otaku" data-diff="otaku">Отаку</button>
+              </div>
+            </div>
+
+            <div class="prep-setting-row split">
+              <div class="prep-setting-group">
+                <span class="setting-label"><svg data-icon="clock"></svg>Время на раунд:</span>
+                <div class="time-pills" id="prep-time-pills">
+                  <button type="button" class="diff-pill" data-sec="15">15 сек</button>
+                  <button type="button" class="diff-pill active" data-sec="20">20 сек</button>
+                  <button type="button" class="diff-pill" data-sec="30">30 сек</button>
+                </div>
+              </div>
+              <button id="btn-prep-anime-filter" class="pill-btn prep-filter-btn" type="button">
+                <svg data-icon="film"></svg>
+                <span id="prep-anime-count">37 / 37 аниме</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bot-prep-actions">
+            <button id="btn-prep-back" class="pill-btn prep-back-btn" type="button">
+              <svg data-icon="arrowLeft"></svg><span>НАЗАД</span>
+            </button>
+            <button id="btn-prep-start" class="cta-btn cta-yellow prep-start-btn" type="button">
+              <svg data-icon="play"></svg><span>НАЧАТЬ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Start Countdown Overlay (3-2-1) -->
+      <div id="draft-countdown-overlay" class="draft-countdown-overlay hidden" aria-live="polite">
+        <div class="draft-countdown-inner">
+          <div class="draft-countdown-label" id="draft-countdown-label">ПРИГОТОВЬТЕСЬ</div>
+          <div class="draft-countdown-num" id="draft-countdown-num">3</div>
         </div>
       </div>
     </section>
@@ -797,14 +856,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.1.4</span>
+    <span id="version-badge-text">v1.4.2.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.1.4</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.2.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -815,7 +874,7 @@
   </div>
 
   <script src="./js/vendor/peerjs.min.js"></script>
-  <script type="module" src="./js/app.js?v=1.4.1.4-2"></script>
+  <script type="module" src="./js/app.js?v=1.4.2.0-3"></script>
 
   <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
   <script type="text/javascript">
