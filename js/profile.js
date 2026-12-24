@@ -1,7 +1,62 @@
-// Simple browser-local player profile (persisted in localStorage)
+// Browser-local player profile (persisted in localStorage, stats are permanent)
 
 const STORAGE_KEY = 'animeBattleProfile_v1';
 const LEGACY_NAME_KEY = 'animeBattleName';
+export const MAX_NICK_CHANGES = 3;
+export const NICK_MIN_LEN = 3;
+export const NICK_MAX_LEN = 12;
+const NICK_ALLOWED_RE = /^[A-Za-zА-Яа-яЁё0-9]+(?: [A-Za-zА-Яа-яЁё0-9]+)*$/;
+
+const YKT_FORMATTER = (() => {
+  try {
+    return new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Asia/Yakutsk',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+  } catch {
+    return null;
+  }
+})();
+
+export function formatMatchDateYakutsk(date = new Date()) {
+  if (YKT_FORMATTER) {
+    const parts = {};
+    for (const p of YKT_FORMATTER.formatToParts(date)) {
+      if (p.type !== 'literal') parts[p.type] = p.value;
+    }
+    if (parts.day && parts.month && parts.year && parts.hour && parts.minute) {
+      const hh = parts.hour === '24' ? '00' : parts.hour;
+      return `${parts.day}.${parts.month}.${parts.year} ${hh}:${parts.minute} ЯКТ`;
+    }
+  }
+  // Fallback manual UTC+9 offset if Intl timeZone is unavailable
+  const ykt = new Date(date.getTime() + 9 * 3600 * 1000);
+  const dd = String(ykt.getUTCDate()).padStart(2, '0');
+  const mm = String(ykt.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = ykt.getUTCFullYear();
+  const hh = String(ykt.getUTCHours()).padStart(2, '0');
+  const mi = String(ykt.getUTCMinutes()).padStart(2, '0');
+  return `${dd}.${mm}.${yyyy} ${hh}:${mi} ЯКТ`;
+}
+
+export function validateNickname(rawName) {
+  const normalized = String(rawName ?? '').replace(/\s+/g, ' ').trim();
+  if (normalized.length < NICK_MIN_LEN) {
+    return { ok: false, error: `Никнейм должен быть не короче ${NICK_MIN_LEN} символов` };
+  }
+  if (normalized.length > NICK_MAX_LEN) {
+    return { ok: false, error: `Никнейм должен быть не длиннее ${NICK_MAX_LEN} символов` };
+  }
+  if (!NICK_ALLOWED_RE.test(normalized)) {
+    return { ok: false, error: 'Запрещены спецсимволы и эмоджи. Можно только буквы и цифры' };
+  }
+  return { ok: true, value: normalized };
+}
 
 function defaultProfile() {
   let legacyName = '';
@@ -10,6 +65,7 @@ function defaultProfile() {
   } catch {}
   return {
     nickname: String(legacyName).trim().slice(0, 20),
+    nickChangesUsed: 0,
     onlineWins: 0,
     onlineLosses: 0,
     onlineStreak: 0,
@@ -29,9 +85,12 @@ function readProfile() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultProfile();
     const parsed = JSON.parse(raw);
+    const usedRaw = Number(parsed.nickChangesUsed);
+    // Preserve ALL existing stats, match history and saved nickname untouched when migrating
     return {
       ...defaultProfile(),
       ...parsed,
+      nickChangesUsed: Number.isFinite(usedRaw) && usedRaw >= 0 ? Math.min(MAX_NICK_CHANGES, Math.floor(usedRaw)) : 0,
       recentMatches: Array.isArray(parsed.recentMatches) ? parsed.recentMatches.slice(0, 10) : [],
       recordedKeys: Array.isArray(parsed.recordedKeys) ? parsed.recordedKeys.slice(-40) : []
     };
@@ -41,8 +100,10 @@ function readProfile() {
 }
 
 let cached = readProfile();
+let profileRev = 1;
 
 function persist() {
+  profileRev += 1;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cached));
     if (cached.nickname) {
@@ -57,15 +118,59 @@ export function getProfile() {
   return cached;
 }
 
+export function getProfileRevision() {
+  return profileRev;
+}
+
+export function getRemainingNickChanges() {
+  return Math.max(0, MAX_NICK_CHANGES - (cached.nickChangesUsed || 0));
+}
+
 export function getDisplayNickname(fallback = 'Игрок') {
   return cached.nickname || fallback;
 }
 
 export function setNickname(rawName) {
-  const clean = String(rawName ?? '').replace(/[<>]/g, '').trim().slice(0, 20);
-  cached.nickname = clean;
+  const check = validateNickname(rawName);
+  if (!check.ok) {
+    return {
+      ok: false,
+      changed: false,
+      error: check.error,
+      nickname: cached.nickname,
+      remaining: getRemainingNickChanges()
+    };
+  }
+  const value = check.value;
+  if (value === cached.nickname) {
+    return {
+      ok: true,
+      changed: false,
+      nickname: cached.nickname,
+      remaining: getRemainingNickChanges()
+    };
+  }
+  // Only count as a rename if player already had a saved nickname
+  if (cached.nickname) {
+    if (getRemainingNickChanges() <= 0) {
+      return {
+        ok: false,
+        changed: false,
+        error: `Лимит смены никнейма исчерпан (${MAX_NICK_CHANGES} из ${MAX_NICK_CHANGES})`,
+        nickname: cached.nickname,
+        remaining: 0
+      };
+    }
+    cached.nickChangesUsed = Math.min(MAX_NICK_CHANGES, (cached.nickChangesUsed || 0) + 1);
+  }
+  cached.nickname = value;
   persist();
-  return clean;
+  return {
+    ok: true,
+    changed: true,
+    nickname: value,
+    remaining: getRemainingNickChanges()
+  };
 }
 
 export function formatWinrate(wins, losses) {
@@ -108,25 +213,16 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
   }
 
   const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
   cached.recentMatches.unshift({
     mode: isOnline ? 'Онлайн' : isTeam ? '2 на 2' : 'Бот',
     opponent: String(opponent || 'Соперник').slice(0, 20),
     won: Boolean(won),
     score: String(score || ''),
     rating: Number(rating || 0),
-    date: `${dd}.${mm}`
+    date: formatMatchDateYakutsk(now),
+    ts: now.getTime()
   });
   cached.recentMatches = cached.recentMatches.slice(0, 10);
   persist();
   return true;
-}
-
-export function resetProfileStats() {
-  const keepName = cached.nickname;
-  cached = defaultProfile();
-  cached.nickname = keepName;
-  persist();
-  return cached;
 }

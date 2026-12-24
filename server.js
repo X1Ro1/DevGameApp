@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
 
@@ -86,8 +87,12 @@ function makeToken() {
 }
 
 function sanitizeName(name, fallback) {
-  const clean = String(name ?? '').replace(/[<>]/g, '').trim().slice(0, 20);
-  return clean || fallback;
+  const clean = String(name ?? '')
+    .replace(/[^A-Za-zА-Яа-яЁё0-9 ]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 12);
+  return clean.length >= 3 ? clean : fallback;
 }
 
 function sanitizeTitle(title, hostName) {
@@ -460,6 +465,67 @@ function clearDisconnectTimer(room, playerId) {
   }
 }
 
+function scheduleBotPickForSeat(room, sIdx, customDelayMs = null) {
+  const pl = room.players[sIdx];
+  if (!pl || !pl.isBot || pl.pickedCurrent || room.phase !== 'drafting') return;
+  const active = activeSeatsForRound(room.mode, room.round);
+  if (!active.includes(sIdx)) return;
+  const isSum = room.mode === '2v2_sum';
+  const tIdx = teamOfSeat(room.mode, sIdx);
+  const delay = customDelayMs !== null
+    ? Math.max(250, customDelayMs)
+    : (SPIN_DURATION_MS + 800 + Math.floor(Math.random() * 1400));
+  const bt = setTimeout(() => {
+    if (room.phase !== 'drafting') return;
+    const live = room.players[sIdx];
+    if (!live || !live.isBot || live.pickedCurrent) return;
+    const board = isSum ? live.slots : room.teams[tIdx].slots;
+    const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
+    const pick = pickBotSlot(live.currentChar, open, room.botDifficulty, board, getFilteredPool(room.selectedAnimeIds));
+    if (commitPick(room, sIdx, pick, false)) {
+      const allPicked = active.every((idx) => room.players[idx]?.pickedCurrent);
+      if (allPicked) finishRound(room);
+      else broadcastRoom(room, 'state');
+    }
+  }, delay);
+  if (!room.botTimers) room.botTimers = [];
+  room.botTimers.push(bt);
+}
+
+function convertPlayerToBot(room, idx) {
+  const old = room.players[idx];
+  if (!old || old.isBot) return false;
+  const botLbl = BOT_DIFFICULTY_LABELS[room.botDifficulty] || 'Мидл';
+  const prevName = String(old.name || `Игрок ${idx + 1}`).slice(0, 10);
+  room.players[idx] = {
+    ...old,
+    id: `bot_${idx}_${makeToken().slice(0, 6)}`,
+    name: `${prevName} (Бот ${botLbl})`,
+    isBot: true,
+    connected: true,
+    ready: true
+  };
+  if (Array.isArray(room.rematchVotes) && idx < room.rematchVotes.length) {
+    room.rematchVotes[idx] = false;
+  }
+  if (room.hostId === old.id) {
+    const nextHuman = room.players.find((p) => p && !p.isBot);
+    room.hostId = nextHuman ? nextHuman.id : null;
+  }
+  if (room.phase === 'drafting' && !room.players[idx].pickedCurrent) {
+    const waitSpin = Math.max(0, (room.spinEndsAt || 0) - Date.now());
+    scheduleBotPickForSeat(room, idx, waitSpin + 500 + Math.floor(Math.random() * 500));
+  }
+  if (room.phase === 'battle') {
+    const humans = room.players.map((p, i) => (p && !p.isBot ? i : -1)).filter((i) => i >= 0);
+    if (humans.length > 0 && humans.every((i) => room.rematchVotes[i])) {
+      resetRoomForRematch(room);
+      return true;
+    }
+  }
+  return true;
+}
+
 function removePlayerFromLobby(room, playerId) {
   if (!room || !playerId) return;
   clearDisconnectTimer(room, playerId);
@@ -493,7 +559,17 @@ function removePlayerFromLobby(room, playerId) {
     }
     broadcastRoom(room, 'state');
   } else {
-    room.players[idx].connected = false;
+    convertPlayerToBot(room, idx);
+    const hasHumans = room.players.some((p) => p && !p.isBot);
+    if (!hasHumans) {
+      clearRoomTimers(room);
+      if (room.disconnectTimers) {
+        for (const t of room.disconnectTimers.values()) clearTimeout(t);
+        room.disconnectTimers.clear();
+      }
+      rooms.delete(room.code);
+      return;
+    }
     broadcastRoom(room, 'state');
   }
 }
@@ -526,21 +602,8 @@ function startNextRound(room) {
 
   active.forEach((sIdx) => {
     const pl = room.players[sIdx];
-    const tIdx = teamOfSeat(room.mode, sIdx);
     if (pl?.isBot) {
-      const delay = SPIN_DURATION_MS + 800 + Math.floor(Math.random() * 1400);
-      const bt = setTimeout(() => {
-        if (room.phase !== 'drafting') return;
-        const board = isSum ? pl.slots : room.teams[tIdx].slots;
-        const open = CATEGORIES.map((c) => c.key).filter((k) => !board[k]);
-        const pick = pickBotSlot(pl.currentChar, open, room.botDifficulty, board, getFilteredPool(room.selectedAnimeIds));
-        if (commitPick(room, sIdx, pick, false)) {
-          const allPicked = active.every((idx) => room.players[idx]?.pickedCurrent);
-          if (allPicked) finishRound(room);
-          else broadcastRoom(room, 'state');
-        }
-      }, delay);
-      room.botTimers.push(bt);
+      scheduleBotPickForSeat(room, sIdx);
     }
   });
 
@@ -753,12 +816,30 @@ function serveStatic(req, res, pathname) {
     const ext = path.extname(filePath).toLowerCase();
     const mime = MIME_TYPES[ext] || 'application/octet-stream';
     const isStaticAsset = pathname.startsWith('/images/chars/') || pathname.startsWith('/audio/');
-    res.writeHead(200, {
-      'Content-Type': mime,
-      'Content-Length': stat.size,
-      'Cache-Control': isStaticAsset ? 'public, max-age=86400' : 'no-cache'
-    });
-    fs.createReadStream(filePath).pipe(res);
+    const isCompressible = ['.html', '.css', '.js', '.mjs', '.json', '.svg'].includes(ext);
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    const cacheHeader = isStaticAsset
+      ? 'public, max-age=86400'
+      : pathname.startsWith('/data/')
+        ? 'public, max-age=300'
+        : 'no-cache';
+
+    if (isCompressible && acceptEnc.includes('gzip') && stat.size > 512) {
+      res.writeHead(200, {
+        'Content-Type': mime,
+        'Content-Encoding': 'gzip',
+        'Vary': 'Accept-Encoding',
+        'Cache-Control': cacheHeader
+      });
+      fs.createReadStream(filePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    } else {
+      res.writeHead(200, {
+        'Content-Type': mime,
+        'Content-Length': stat.size,
+        'Cache-Control': cacheHeader
+      });
+      fs.createReadStream(filePath).pipe(res);
+    }
   });
 }
 
@@ -1059,16 +1140,15 @@ const server = http.createServer(async (req, res) => {
             if (curIdx !== -1 && room.players[curIdx]) {
               room.players[curIdx].connected = false;
               broadcastRoom(room, 'state');
-              if (room.phase === 'lobby') {
-                clearDisconnectTimer(room, playerId);
-                const t = setTimeout(() => {
-                  if (room.phase === 'lobby' && !room.streams.has(playerId)) {
-                    removePlayerFromLobby(room, playerId);
-                  }
-                }, 6000);
-                t.unref?.();
-                room.disconnectTimers.set(playerId, t);
-              }
+              clearDisconnectTimer(room, playerId);
+              const graceMs = room.phase === 'lobby' ? 6000 : 4000;
+              const t = setTimeout(() => {
+                if (!room.streams.has(playerId)) {
+                  removePlayerFromLobby(room, playerId);
+                }
+              }, graceMs);
+              t.unref?.();
+              room.disconnectTimers.set(playerId, t);
             }
           }
         });

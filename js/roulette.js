@@ -118,7 +118,7 @@ export class RouletteSpinner {
     }
 
     const frag = document.createDocumentFragment();
-    const cardEls = strip.map((ch) => {
+    const cardEls = strip.map((ch, idx) => {
       const card = document.createElement('div');
       card.className = 'roulette-item';
       card.style.borderColor = `${ch.animeAccent || '#f4d000'}66`;
@@ -127,7 +127,9 @@ export class RouletteSpinner {
       img.src = charImgSrc(ch);
       img.alt = ch.nameRu;
       img.decoding = 'async';
-      img.loading = 'eager';
+      // Prioritize initial visible strip and winner neighborhood so mobile spins don't stutter decoding 38 images at once
+      const priority = idx <= 8 || (idx >= targetIndex - 3 && idx <= targetIndex + 3);
+      img.loading = priority ? 'eager' : 'lazy';
       attachImgFallback(img, ch);
 
       const overlay = document.createElement('div');

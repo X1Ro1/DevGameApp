@@ -6,7 +6,16 @@ import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
 import { NetworkClient } from './network.js';
-import { formatWinrate, getDisplayNickname, getProfile, recordMatch, resetProfileStats, setNickname } from './profile.js';
+import {
+  MAX_NICK_CHANGES,
+  formatWinrate,
+  getDisplayNickname,
+  getProfile,
+  getProfileRevision,
+  getRemainingNickChanges,
+  recordMatch,
+  setNickname
+} from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
 
 const ACTION_ANIME_IDS = new Set([
@@ -32,6 +41,10 @@ const state = {
   lastUrgentSec: -1,
   lastTimerSecText: '',
   lastTimerCaptionText: '',
+  lastDashOffset: -1,
+  lastDeadlinePingAt: 0,
+  lastProfileRev: -1,
+  boardRenderKeys: { p1: '', p2: '', ally: '', enemySum: '' },
 
   // Online game state
   onlineRoom: null,
@@ -67,20 +80,25 @@ const bgParticles = (() => {
   let lastTime = 0;
   let dots = [];
 
+  let resizeTimer = null;
   const resize = () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
   };
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 160);
+  }, { passive: true });
 
-  dots = Array.from({ length: 24 }, () => ({
+  const dotCount = window.innerWidth < 720 ? 12 : 20;
+  dots = Array.from({ length: dotCount }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: 1.0 + Math.random() * 2.0,
+    r: 1.0 + Math.random() * 1.8,
     vx: -0.18 + Math.random() * 0.36,
     vy: -0.3 - Math.random() * 0.42,
-    alpha: 0.14 + Math.random() * 0.22,
+    alpha: 0.14 + Math.random() * 0.2,
     color: ['#f4d000', '#f3f1ea', '#ff4c1f'][Math.floor(Math.random() * 3)]
   }));
 
@@ -91,7 +109,13 @@ const bgParticles = (() => {
       ctx.clearRect(0, 0, w, h);
       return;
     }
-    const dt = Math.min(2.4, Math.max(0.25, (now - lastTime) / 16.6667));
+    // Cap ambient particles to ~30fps to cut mobile CPU/GPU load in half
+    const elapsed = now - lastTime;
+    if (elapsed < 32) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    const dt = Math.min(2.6, Math.max(0.5, elapsed / 16.6667));
     lastTime = now;
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < dots.length; i++) {
@@ -179,10 +203,20 @@ function showScreen(name) {
 }
 
 function getPlayerName() {
-  const input = document.getElementById('player-name-input');
-  const clean = setNickname(input ? input.value : getProfile().nickname);
-  syncProfileUi();
-  return clean || 'Игрок';
+  return getDisplayNickname('Игрок');
+}
+
+function makeSlotsKey(slots, extra = '') {
+  const parts = [extra];
+  const src = slots || {};
+  for (const cat of CATEGORIES) {
+    parts.push(src[cat.key]?.id || '');
+  }
+  return parts.join('|');
+}
+
+function resetBoardRenderKeys() {
+  state.boardRenderKeys = { p1: '', p2: '', ally: '', enemySum: '' };
 }
 
 function getActivePool() {
@@ -229,8 +263,12 @@ function startDraftTimerLoop(tickFn) {
 function updateTimerVisual(remainingSec, totalSec, captionText) {
   const clamped = Math.max(0, remainingSec);
   const ratio = totalSec > 0 ? Math.min(1, clamped / totalSec) : 0;
-  const circle = document.getElementById('timer-progress-circle');
-  circle.style.strokeDashoffset = (TIMER_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+  const dashOffset = TIMER_CIRCUMFERENCE * (1 - ratio);
+  if (Math.abs(dashOffset - state.lastDashOffset) >= 0.45) {
+    state.lastDashOffset = dashOffset;
+    const circle = document.getElementById('timer-progress-circle');
+    if (circle) circle.style.strokeDashoffset = dashOffset.toFixed(1);
+  }
 
   const displaySec = Math.ceil(clamped);
   const secText = String(displaySec);
@@ -972,6 +1010,7 @@ function handleOnlineState(room) {
   const isHost = Boolean(me?.isHost || (me && room.hostId && room.players.some((p) => p?.isYou && p.isHost)));
 
   if (room.phase === 'lobby') {
+    resetBoardRenderKeys();
     stopDraftTimer();
     battleView.destroy();
     hideRoundReveal();
@@ -1187,45 +1226,68 @@ function handleOnlineState(room) {
     const p2GridEl = document.getElementById('p2-slots-grid');
 
     if (isSum) {
-      renderSlotsGrid('p1-slots-grid', me?.slots || createEmptySlots(), canPick, (catKey) => {
-        sound.pickLock();
-        net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
-      });
+      const p1Key = makeSlotsKey(me?.slots, `sum_${canPick ? 1 : 0}_${room.round}`);
+      if (state.boardRenderKeys.p1 !== p1Key) {
+        state.boardRenderKeys.p1 = p1Key;
+        renderSlotsGrid('p1-slots-grid', me?.slots || createEmptySlots(), canPick, (catKey) => {
+          sound.pickLock();
+          net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
+        });
+      }
       if (allyMiniEl) {
         const allyBoard = (myTeam?.memberBoards || []).find((b) => !b.isYou);
         allyMiniEl.classList.remove('hidden');
-        renderMiniSumBoard(allyMiniEl, `СОЮЗНИК: ${allyBoard?.name || ''}`, allyBoard?.slots, {
-          statusText: allyBoard?.pickedCurrent ? 'ГОТОВ' : 'ВЫБИРАЕТ'
-        });
+        const allyStatus = allyBoard?.pickedCurrent ? 'ГОТОВ' : 'ВЫБИРАЕТ';
+        const allyKey = makeSlotsKey(allyBoard?.slots, `${allyBoard?.name || ''}_${allyStatus}`);
+        if (state.boardRenderKeys.ally !== allyKey) {
+          state.boardRenderKeys.ally = allyKey;
+          renderMiniSumBoard(allyMiniEl, `СОЮЗНИК: ${allyBoard?.name || ''}`, allyBoard?.slots, {
+            statusText: allyStatus
+          });
+        }
       }
       p2GridEl?.classList.add('hidden');
       if (enemySumEl) {
         enemySumEl.classList.remove('hidden');
-        enemySumEl.innerHTML = '';
-        for (const eb of (oppTeam?.memberBoards || [])) {
-          const card = document.createElement('div');
-          card.className = 'enemy-sum-card';
-          renderMiniSumBoard(card, eb.name, eb.slots, {
-            statusText: eb.fogPending ? 'ТУМАН ВОЙНЫ' : (eb.pickedCurrent ? 'ГОТОВ' : 'ДУМАЕТ')
-          });
-          enemySumEl.appendChild(card);
+        const eBoards = oppTeam?.memberBoards || [];
+        const eSumKey = eBoards.map((eb) => makeSlotsKey(eb.slots, `${eb.name}_${eb.fogPending ? 1 : 0}_${eb.pickedCurrent ? 1 : 0}`)).join('||');
+        if (state.boardRenderKeys.enemySum !== eSumKey) {
+          state.boardRenderKeys.enemySum = eSumKey;
+          enemySumEl.innerHTML = '';
+          for (const eb of eBoards) {
+            const card = document.createElement('div');
+            card.className = 'enemy-sum-card';
+            renderMiniSumBoard(card, eb.name, eb.slots, {
+              statusText: eb.fogPending ? 'ТУМАН ВОЙНЫ' : (eb.pickedCurrent ? 'ГОТОВ' : 'ДУМАЕТ')
+            });
+            enemySumEl.appendChild(card);
+          }
         }
       }
     } else {
       allyMiniEl?.classList.add('hidden');
       enemySumEl?.classList.add('hidden');
       p2GridEl?.classList.remove('hidden');
-      renderSlotsGrid('p1-slots-grid', myTeam?.slots || createEmptySlots(), canPick, (catKey) => {
-        sound.pickLock();
-        net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
-      }, {
-        suggestMode,
-        suggestion,
-        onSuggest: (catKey) => {
-          net.suggestCategory(catKey).catch((e) => showToast(e.message, 'error'));
-        }
-      });
-      renderSlotsGrid('p2-slots-grid', oppTeam?.slots || createEmptySlots(), false, null, { enemyBoard: true });
+      const p1Extra = `${room.mode}_${canPick ? 1 : 0}_${suggestMode ? 1 : 0}_${suggestion?.category || ''}_${suggestion?.fromSeat || ''}`;
+      const p1Key = makeSlotsKey(myTeam?.slots, p1Extra);
+      if (state.boardRenderKeys.p1 !== p1Key) {
+        state.boardRenderKeys.p1 = p1Key;
+        renderSlotsGrid('p1-slots-grid', myTeam?.slots || createEmptySlots(), canPick, (catKey) => {
+          sound.pickLock();
+          net.pickCategory(catKey).catch((e) => showToast(e.message, 'error'));
+        }, {
+          suggestMode,
+          suggestion,
+          onSuggest: (catKey) => {
+            net.suggestCategory(catKey).catch((e) => showToast(e.message, 'error'));
+          }
+        });
+      }
+      const p2Key = makeSlotsKey(oppTeam?.slots, `${room.round}`);
+      if (state.boardRenderKeys.p2 !== p2Key) {
+        state.boardRenderKeys.p2 = p2Key;
+        renderSlotsGrid('p2-slots-grid', oppTeam?.slots || createEmptySlots(), false, null, { enemyBoard: true });
+      }
     }
 
     const activeChar = isSum ? (me?.currentChar || null) : (myTeam?.currentChar || me?.currentChar || null);
@@ -1289,6 +1351,11 @@ function handleOnlineState(room) {
             const turn = r.mode === '2v2_sum' ? true : Boolean(myP?.isActiveDrafter);
             const cap = picked ? 'ЖДЁМ ОСТАЛЬНЫХ...' : (turn ? 'ОСТАЛОСЬ ВРЕМЕНИ' : 'ХОД СОЮЗНИКА');
             updateTimerVisual(rem, r.roundSeconds, cap);
+            // Deadline watchdog: prevents stalling at 0 if a browser throttled timers
+            if (rem <= -1.2 && now - state.lastDeadlinePingAt > 2000) {
+              state.lastDeadlinePingAt = now;
+              net.checkDeadline();
+            }
           }
           return true;
         });
@@ -1423,6 +1490,7 @@ function resetToHome(skipLeave = false) {
   state.onlineLastSpinKey = '';
   state.onlineBattleKey = '';
   state.lastSuggestionTs = 0;
+  resetBoardRenderKeys();
 
   const rematchBtn = document.getElementById('btn-rematch');
   rematchBtn.innerHTML = `${iconSvg('refresh')}<span>РЕВАНШ</span>`;
@@ -1506,21 +1574,44 @@ function initVersionControl() {
   btn.addEventListener('click', () => modal.classList.remove('hidden'));
 }
 
-function syncProfileUi() {
+function syncProfileUi(force = false) {
+  const rev = getProfileRevision();
   const p = getProfile();
+  const remaining = getRemainingNickChanges();
+  const locked = Boolean(p.nickname) && remaining <= 0;
+
+  const homeInput = document.getElementById('player-name-input');
+  const homeSaveBtn = document.getElementById('btn-save-home-nick');
+  const modalInput = document.getElementById('profile-nick-input');
+  const modalSaveBtn = document.getElementById('btn-save-profile-nick');
+  const hintEl = document.getElementById('profile-nick-hint');
+
+  if (homeInput) {
+    if (document.activeElement !== homeInput && homeInput.value !== p.nickname) homeInput.value = p.nickname;
+    homeInput.disabled = locked;
+    homeInput.title = locked ? `Лимит смены ника исчерпан (${MAX_NICK_CHANGES} из ${MAX_NICK_CHANGES})` : 'От 3 до 12 букв/цифр без спецсимволов';
+  }
+  if (homeSaveBtn) homeSaveBtn.disabled = locked;
+  if (modalInput) {
+    if (document.activeElement !== modalInput && modalInput.value !== p.nickname) modalInput.value = p.nickname;
+    modalInput.disabled = locked;
+  }
+  if (modalSaveBtn) modalSaveBtn.disabled = locked;
+  if (hintEl) {
+    hintEl.textContent = locked
+      ? `Лимит смены никнейма исчерпан (${MAX_NICK_CHANGES} из ${MAX_NICK_CHANGES}).`
+      : `От 3 до 12 символов без спецсимволов и эмоджи. Осталось смен: ${remaining} из ${MAX_NICK_CHANGES}`;
+    hintEl.classList.toggle('limit-reached', locked);
+  }
+
+  if (!force && state.lastProfileRev === rev) return;
+  state.lastProfileRev = rev;
+
   const label = document.getElementById('topbar-profile-label');
   if (label) {
     const totalOnline = p.onlineWins + p.onlineLosses;
     const baseName = p.nickname || 'Профиль';
     label.textContent = totalOnline > 0 ? `${baseName} ${p.onlineWins}W/${p.onlineLosses}L` : baseName;
-  }
-  const homeInput = document.getElementById('player-name-input');
-  if (homeInput && document.activeElement !== homeInput && homeInput.value !== p.nickname) {
-    homeInput.value = p.nickname;
-  }
-  const modalInput = document.getElementById('profile-nick-input');
-  if (modalInput && document.activeElement !== modalInput && modalInput.value !== p.nickname) {
-    modalInput.value = p.nickname;
   }
   const statsWrap = document.getElementById('profile-stats-grid');
   if (statsWrap) {
@@ -1588,34 +1679,38 @@ function initProfileModal() {
   const modal = document.getElementById('modal-profile');
   const openBtn = document.getElementById('btn-open-profile');
   const homeInput = document.getElementById('player-name-input');
+  const homeSaveBtn = document.getElementById('btn-save-home-nick');
   const modalInput = document.getElementById('profile-nick-input');
   const saveBtn = document.getElementById('btn-save-profile-nick');
-  const resetBtn = document.getElementById('btn-reset-profile');
 
-  syncProfileUi();
+  syncProfileUi(true);
 
-  homeInput?.addEventListener('input', () => {
-    setNickname(homeInput.value);
-    syncProfileUi();
+  const commitNickname = (rawValue) => {
+    const res = setNickname(rawValue);
+    syncProfileUi(true);
+    if (!res.ok) {
+      showToast(res.error, 'error');
+      return;
+    }
+    if (!res.changed) {
+      showToast(`Никнейм уже сохранён: ${res.nickname}`, 'info');
+      return;
+    }
+    showToast(`Никнейм сохранён: ${res.nickname}. Осталось смен: ${res.remaining} из ${MAX_NICK_CHANGES}`, 'gold');
+  };
+
+  homeSaveBtn?.addEventListener('click', () => commitNickname(homeInput?.value || ''));
+  homeInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') commitNickname(homeInput.value);
   });
 
-  saveBtn?.addEventListener('click', () => {
-    const saved = setNickname(modalInput?.value || '');
-    syncProfileUi();
-    showToast(saved ? `Никнейм сохранён: ${saved}` : 'Никнейм сброшен', 'gold');
-  });
+  saveBtn?.addEventListener('click', () => commitNickname(modalInput?.value || ''));
   modalInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') saveBtn?.click();
-  });
-
-  resetBtn?.addEventListener('click', () => {
-    resetProfileStats();
-    syncProfileUi();
-    showToast('Статистика профиля очищена', 'info');
+    if (e.key === 'Enter') commitNickname(modalInput.value);
   });
 
   openBtn?.addEventListener('click', () => {
-    syncProfileUi();
+    syncProfileUi(true);
     modal?.classList.remove('hidden');
   });
 
@@ -1723,6 +1818,10 @@ async function init() {
     const sec = info?.retryAfterSec || 30;
     resetToHome(true);
     showToast(`${info?.reason || 'Хост исключил вас из лобби'}. Повторный вход через ${sec} сек.`, 'error');
+  };
+  net.onHostLeft = (msg) => {
+    resetToHome(true);
+    showToast(msg || 'Хост вышел из комнаты', 'error');
   };
 
   // Topbar controls

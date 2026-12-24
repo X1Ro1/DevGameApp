@@ -69,7 +69,8 @@
 
           <div class="name-row">
             <label for="player-name-input" class="name-label">НИК</label>
-            <input id="player-name-input" type="text" maxlength="20" placeholder="Твой позывной" value="" autocomplete="off" />
+            <input id="player-name-input" type="text" maxlength="12" placeholder="3-12 букв/цифр" value="" autocomplete="off" />
+            <button id="btn-save-home-nick" class="pill-btn compact-pill" type="button" title="Сохранить никнейм">ОК</button>
             <button id="btn-anime-filter" class="pill-btn" title="Выбрать аниме для рулетки">
               <svg data-icon="film"></svg>
               <span id="anime-filter-count">31 / 31</span>
@@ -777,14 +778,15 @@
         <button class="modal-close" data-close="modal-profile" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="profile-nick-row">
-        <input id="profile-nick-input" type="text" maxlength="20" placeholder="Твой никнейм" autocomplete="off" />
+        <input id="profile-nick-input" type="text" maxlength="12" placeholder="От 3 до 12 букв и цифр" autocomplete="off" />
         <button id="btn-save-profile-nick" class="cta-btn cta-yellow compact">Сохранить</button>
       </div>
+      <div class="profile-nick-hint" id="profile-nick-hint">От 3 до 12 символов без спецсимволов и эмоджи. Осталось смен: 3 из 3</div>
       <div class="profile-stats-grid" id="profile-stats-grid"></div>
-      <div class="profile-history-title">Последние матчи</div>
+      <div class="profile-history-title">Последние матчи (время ЯКТ)</div>
       <div class="profile-history-list" id="profile-history-list"></div>
       <div class="modal-footer">
-        <button id="btn-reset-profile" class="pill-btn compact-pill">Сбросить статистику</button>
+        <span class="profile-perm-note">Статистика не сбрасывается</span>
         <button class="cta-btn cta-orange compact" data-close="modal-profile">Готово</button>
       </div>
     </div>
@@ -792,14 +794,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.0</span>
+    <span id="version-badge-text">v1.4.1.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.0</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.1.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="version-legend" id="version-legend"></div>
