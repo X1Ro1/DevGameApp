@@ -5,6 +5,8 @@ const LEGACY_NAME_KEY = 'animeBattleName';
 export const MAX_NICK_CHANGES = 3;
 export const NICK_MIN_LEN = 3;
 export const NICK_MAX_LEN = 12;
+export const MAX_RECENT_MATCHES = 200;
+const MAX_RECORDED_KEYS = 250;
 const NICK_ALLOWED_RE = /^[A-Za-zА-Яа-яЁё0-9]+(?: [A-Za-zА-Яа-яЁё0-9]+)*$/;
 
 const YKT_FORMATTER = (() => {
@@ -91,8 +93,8 @@ function readProfile() {
       ...defaultProfile(),
       ...parsed,
       nickChangesUsed: Number.isFinite(usedRaw) && usedRaw >= 0 ? Math.min(MAX_NICK_CHANGES, Math.floor(usedRaw)) : 0,
-      recentMatches: Array.isArray(parsed.recentMatches) ? parsed.recentMatches.slice(0, 10) : [],
-      recordedKeys: Array.isArray(parsed.recordedKeys) ? parsed.recordedKeys.slice(-40) : []
+      recentMatches: Array.isArray(parsed.recentMatches) ? parsed.recentMatches.slice(0, MAX_RECENT_MATCHES) : [],
+      recordedKeys: Array.isArray(parsed.recordedKeys) ? parsed.recordedKeys.slice(-MAX_RECORDED_KEYS) : []
     };
   } catch {
     return defaultProfile();
@@ -185,8 +187,8 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
     return false;
   }
   cached.recordedKeys.push(dedupeKey);
-  if (cached.recordedKeys.length > 40) {
-    cached.recordedKeys = cached.recordedKeys.slice(-40);
+  if (cached.recordedKeys.length > MAX_RECORDED_KEYS) {
+    cached.recordedKeys = cached.recordedKeys.slice(-MAX_RECORDED_KEYS);
   }
 
   const isOnline = mode === 'online';
@@ -215,14 +217,14 @@ export function recordMatch({ key, mode, opponent, won, score, rating }) {
   const now = new Date();
   cached.recentMatches.unshift({
     mode: isOnline ? 'Онлайн' : isTeam ? '2 на 2' : 'Бот',
-    opponent: String(opponent || 'Соперник').slice(0, 20),
+    opponent: String(opponent || 'Соперник').slice(0, 34),
     won: Boolean(won),
     score: String(score || ''),
     rating: Number(rating || 0),
     date: formatMatchDateYakutsk(now),
     ts: now.getTime()
   });
-  cached.recentMatches = cached.recentMatches.slice(0, 10);
+  cached.recentMatches = cached.recentMatches.slice(0, MAX_RECENT_MATCHES);
   persist();
   return true;
 }

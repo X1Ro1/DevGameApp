@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=1.4.2.3" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.4.3.0" />
 </head>
 <body>
   <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
@@ -470,6 +470,7 @@
 
           <div class="versus-center">
             <div class="vs-mode-badge hidden" id="vs-mode-badge">2 НА 2 СУММА • HP x2</div>
+            <div class="vs-modifier-badge hidden" id="vs-modifier-badge"></div>
             <div class="vs-giant">VS</div>
             <div class="radar-wrap glass-panel">
               <canvas id="radar-canvas" width="280" height="280"></canvas>
@@ -844,7 +845,7 @@
       </div>
       <div class="profile-nick-hint" id="profile-nick-hint">От 3 до 12 символов без спецсимволов и эмоджи. Осталось смен: 3 из 3</div>
       <div class="profile-stats-grid" id="profile-stats-grid"></div>
-      <div class="profile-history-title">Последние матчи (время ЯКТ)</div>
+      <div class="profile-history-title" id="profile-history-title">История матчей (время ЯКТ)</div>
       <div class="profile-history-list" id="profile-history-list"></div>
       <div class="modal-footer">
         <span class="profile-perm-note">Статистика не сбрасывается</span>
@@ -855,14 +856,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.2.3</span>
+    <span id="version-badge-text">v1.4.3.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.2.3</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.3.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -873,7 +874,7 @@
   </div>
 
   <script src="./js/vendor/peerjs.min.js"></script>
-  <script type="module" src="./js/app.js?v=1.4.2.3"></script>
+  <script type="module" src="./js/app.js?v=1.4.3.0"></script>
 
   <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
   <script type="text/javascript">

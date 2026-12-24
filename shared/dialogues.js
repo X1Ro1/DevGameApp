@@ -201,6 +201,34 @@ const CHAR_LINES = {
   portgas_d_ace: ['Спасибо, что любили меня.', 'Не проигрывай, Луффи.'],
   akainu_sakazuki: ['Абсолютное правосудие не знает компромиссов.'],
   charlotte_katakuri: ['Я уже видел этот удар на секунду вперёд.'],
+
+  // Konosuba
+  kazuma_satou: ['Я за настоящее гендерное равенство!', 'Кража!'],
+  aqua_ksb: ['Казума-а-а! Сделай что-нибудь!', 'Я богиня, а не фокусница!'],
+  megumin: ['Взры-ы-ыв!', 'Тьма чернее самой темноты...'],
+  darkness_ksb: ['Ну же, бей сильнее! Я не отступлю!'],
+  eris_ksb: ['Пусть удача всегда ведёт тебя.', 'Я присмотрю за тобой.'],
+  chris_ksb: ['Ловкость рук и никакой магии!'],
+
+  // Seven Deadly Sins
+  meliodas: ['Сате-сате-сате!', 'Полное отражение!'],
+  escanor: ['Кто это так решил?', 'Я стою на вершине всех рас.'],
+  ban_sds: ['Нельзя украсть то, чего у тебя нет.'],
+  merlin_sds: ['Бесконечность всегда на моей стороне.'],
+  king_sds: ['Истинная форма духовного копья!'],
+
+  // Dandadan / MahouAko / Bocchi / Munou na Nana
+  momo_ayase: ['Я не поверю в пришельцев, пока сама не пну!'],
+  ken_takakura_ddd: ['Отдайте мою скорость, бабка!', 'Мне сейчас совсем не до шуток.'],
+  turbo_granny: ['Попробуй обгони сто километров в час!'],
+  utena_hiiragi: ['А теперь покажите мне настоящую битву!'],
+  kiwi_araga: ['С дороги, я здесь номер один!'],
+  hitori_gotoh: ['Пожалуйста, пусть всё закончится побыстрее...'],
+  nijika_ijichi: ['Не сдаёмся, играем до конца!'],
+  ryo_yamada: ['Мой бас решит всё.'],
+  ikuyo_kita: ['Кита-аура на полную!'],
+  nana_hiiragi: ['Я уже прочитала твой следующий шаг.'],
+  kyouya_onodera: ['Бессмертие это не дар, а время на расчёт.'],
 };
 
 const RIVAL_PAIRS = [
@@ -216,6 +244,10 @@ const RIVAL_PAIRS = [
   ['frieren', 'aura_the_guillotine', 'Аура, убей себя.', 'Невозможно... сколько у тебя маны?'],
   ['monkey_d_luffy', 'kaido', 'Я стану Королём Пиратов!', 'Люди говорят: один на один ставь на Кайдо.'],
   ['roronoa_zoro', 'dracule_mihawk', 'Я больше никогда не проиграю!', 'Слабое лезвие не стоит моего внимания.'],
+  ['kazuma_satou', 'aqua_ksb', 'Просто не мешай мне, Аква!', 'Эй! Я вообще-то богиня!'],
+  ['meliodas', 'escanor', 'Давно не разминались, Эсканор.', 'Кто это решил, что я уступлю?'],
+  ['momo_ayase', 'turbo_granny', 'Верни его силу, старуха!', 'Поймай сначала, девчонка!'],
+  ['nana_hiiragi', 'kyouya_onodera', 'Похоже, ты слишком многое заметил.', 'И я доведу это дело до конца.'],
 ];
 
 const CAT_OPENERS = {
@@ -234,6 +266,8 @@ const REPLY_DODGE = ['Мимо.', 'Даже не задел.', 'Слишком �
 const REPLY_PARRY = ['Я это читал.', 'Моя очередь.', 'Плохой угол.'];
 const REPLY_WILL = ['Я ещё не закончил.', 'Не смей меня хоронить.', 'Рано радоваться.'];
 const REPLY_KO = ['Бой окончен.', 'Точка.', 'Вот и всё.'];
+const REPLY_CLASH = ['На равных!', 'Неплохой напор!', 'Держишь удар!'];
+const REPLY_SYNERGY = ['Вместе мы сильнее!', 'Резонанс пошёл!', 'Прикрываю спину!'];
 const SAME_ANIME_LINES = ['Давно не виделись.', 'Не подведу тебя.', 'Никаких поблажек.'];
 
 function pick(list, rng) {
@@ -241,7 +275,7 @@ function pick(list, rng) {
 }
 
 export function buildRoundDialogue(roundCtx, rng) {
-  const { roundNum, category, c1, c2, winner, crit1, crit2, dodge1, dodge2, parry1, parry2, willSide, isKo } = roundCtx;
+  const { roundNum, category, c1, c2, winner, crit1, crit2, dodge1, dodge2, parry1, parry2, willSide, isKo, isClash, synergySide } = roundCtx;
   const lines = [];
   if (!c1 || !c2) return lines;
 
@@ -294,6 +328,12 @@ export function buildRoundDialogue(roundCtx, rng) {
   } else if (willSide) {
     const wc = willSide === 1 ? c1 : c2;
     lines.push({ side: willSide, speaker: wc.nameRu, text: pick(REPLY_WILL, rng), beat: 'reply' });
+  } else if (synergySide) {
+    const sc = synergySide === 1 ? c1 : c2;
+    lines.push({ side: synergySide, speaker: sc.nameRu, text: pick(REPLY_SYNERGY, rng), beat: 'reply' });
+  } else if (isClash) {
+    const cs = winner === 2 ? 2 : 1;
+    lines.push({ side: cs, speaker: (cs === 1 ? c1 : c2).nameRu, text: pick(REPLY_CLASH, rng), beat: 'reply' });
   } else if (parry1 || parry2) {
     const ps = parry1 ? 1 : 2;
     lines.push({ side: ps, speaker: (ps === 1 ? c1 : c2).nameRu, text: pick(REPLY_PARRY, rng), beat: 'reply' });

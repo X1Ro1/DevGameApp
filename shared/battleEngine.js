@@ -200,12 +200,42 @@ function buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, d1, d2, cr
   return lines;
 }
 
-function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScale = null, damageMult = 1) {
+export const ARENA_MODIFIERS = [
+  { id: 'standard', label: 'СТАНДАРТ', desc: 'Классические условия арены', color: '#f4d000' },
+  { id: 'turbo', label: 'ГРОЗА СКОРОСТИ', desc: 'Скорость и Ловкость бьют сильнее (+12%)', color: '#f4d000' },
+  { id: 'clash', label: 'СМЕРТЕЛЬНАЯ ДУЭЛЬ', desc: 'Выше шанс крита (+10%) у обеих сторон', color: '#ff4c1f' },
+  { id: 'arcane', label: 'РЕЗОНАНС ТЕХНИК', desc: 'Усиление способностей и пассивок (+12%)', color: '#f3f1ea' },
+  { id: 'iron', label: 'ЖЕЛЕЗНАЯ ВЫДЕРЖКА', desc: 'Увеличенный запас HP (+8%) на весь бой', color: '#e68c2e' },
+  { id: 'fortune', label: 'ПОЛЕ УДАЧИ', desc: 'Больше джекпотов, критов и сюрпризов', color: '#5ce1b8' }
+];
+
+function rollArenaModifier(rng) {
+  const r = rng();
+  if (r < 0.20) return ARENA_MODIFIERS[0];
+  const idx = 1 + Math.floor(rng() * (ARENA_MODIFIERS.length - 1));
+  return ARENA_MODIFIERS[idx] || ARENA_MODIFIERS[0];
+}
+
+function moodForCategory(catKey, isKo) {
+  if (isKo) return 'ko';
+  if (catKey === 'overtime') return 'overtime';
+  if (catKey === 'spd') return 'spd';
+  if (catKey === 'str') return 'str';
+  if (catKey === 'agi') return 'agi';
+  if (catKey === 'iq') return 'iq';
+  if (catKey === 'abl') return 'abl';
+  if (catKey === 'sta') return 'sta';
+  if (catKey === 'lck') return 'lck';
+  if (catKey === 'wil') return 'wil';
+  return 'default';
+}
+
+function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScale = null, damageMult = 1, maxHpMult = 1) {
   const scaleRaw = rawForScale || raw;
   const char = slots.abl || { nameRu: name, ability: { name: 'Удар', type: 'burst', desc: '' } };
   const ab = char.ability || { name: 'Удар', type: 'burst', desc: '' };
   const fx = getAbilityFx(char);
-  const maxHp = calcMaxHp(scaleRaw, syn.bonusPct) * hpMultiplier;
+  const maxHp = Math.round(calcMaxHp(scaleRaw, syn.bonusPct) * maxHpMult) * hpMultiplier;
   const barrier = clamp(fx.shieldStart || (ab.type === 'shield' ? 0.12 : 0), 0, 0.30);
   const startShield = fx.shieldHp >= 140 ? Math.round(fx.shieldHp * 0.45) : 0;
   return {
@@ -233,6 +263,7 @@ function makeCombatant(side, name, slots, raw, syn, hpMultiplier = 1, rawForScal
     buff: 0,
     deathSaveUsed: false,
     luckySaveUsed: false,
+    synergyBurstUsed: false,
     roundsWon: 0,
     streak: 0,
     bestStreak: 0
@@ -335,9 +366,11 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
 
   const syn1 = isSum2v2 ? calcSumSynergy(p1Slots, p1PartnerSlots) : calcSynergy(p1Slots);
   const syn2 = isSum2v2 ? calcSumSynergy(p2Slots, p2PartnerSlots) : calcSynergy(p2Slots);
+  const arenaMod = rollArenaModifier(rng);
+  const modHpMult = arenaMod.id === 'iron' ? 1.08 : 1;
 
-  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1, hpMult, raw1, p1Input.damageMult);
-  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2, hpMult, raw2, p2Input.damageMult);
+  const f1 = makeCombatant(1, p1Name, p1Slots, raw1, syn1, hpMult, raw1, p1Input.damageMult, modHpMult);
+  const f2 = makeCombatant(2, p2Name, p2Slots, raw2, syn2, hpMult, raw2, p2Input.damageMult, modHpMult);
   const power1Single = calcPowerRating(raw1A, syn1.bonusPct);
   const power2Single = calcPowerRating(raw2A, syn2.bonusPct);
   const power1 = isSum2v2 ? (power1Single + calcPowerRating(raw1B, syn1.bonusPct)) : power1Single;
@@ -395,21 +428,26 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
 
     const lckBonus1 = Math.max(0, (raw1.lck ?? 55) - 55);
     const lckBonus2 = Math.max(0, (raw2.lck ?? 55) - 55);
+    const modCritAdd = arenaMod.id === 'clash' ? 0.10 : arenaMod.id === 'fortune' ? 0.06 : 0;
     const iqCritChance1 = clamp(
-      0.08 + raw1.iq * 0.0018 + lckBonus1 * 0.0032 + (!silenced1 ? f1.fx.critAdd : 0) + (comeback1 ? 0.08 : 0),
+      0.08 + modCritAdd + raw1.iq * 0.0018 + lckBonus1 * 0.0032 + (!silenced1 ? f1.fx.critAdd : 0) + (comeback1 ? 0.08 : 0),
       0.06,
-      0.62
+      0.66
     );
     const iqCritChance2 = clamp(
-      0.08 + raw2.iq * 0.0018 + lckBonus2 * 0.0032 + (!silenced2 ? f2.fx.critAdd : 0) + (comeback2 ? 0.08 : 0),
+      0.08 + modCritAdd + raw2.iq * 0.0018 + lckBonus2 * 0.0032 + (!silenced2 ? f2.fx.critAdd : 0) + (comeback2 ? 0.08 : 0),
       0.06,
-      0.62
+      0.66
     );
 
     const diff = eff1 - eff2;
     let winner = 0;
     if (diff > 2) winner = 1;
     else if (diff < -2) winner = 2;
+    const isClash = Math.abs(diff) <= 5;
+    if (isClash) {
+      subEvents.push({ kind: 'clash', side: winner === 2 ? 2 : 1, targetSide: winner === 2 ? 1 : 2, value: Math.abs(diff), label: 'СТОЛКНОВЕНИЕ!' });
+    }
 
     const prevStreak1 = f1.streak;
     const prevStreak2 = f2.streak;
@@ -459,11 +497,15 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     const baseScale = catKey === 'abl' ? 210 : catKey === 'wil' ? 214 : catKey === 'str' ? 192 : catKey === 'lck' ? 170 : 165;
     const advantageBonus = Math.min(Math.abs(diff) * 4.1, 225);
     const momentumMult = winStreak >= 2 ? 1 + Math.min(0.12, (winStreak - 1) * 0.05) : 1;
+    const modCatDmgMult =
+      arenaMod.id === 'turbo' && (catKey === 'spd' || catKey === 'agi') ? 1.12
+        : arenaMod.id === 'arcane' && catKey === 'abl' ? 1.12
+          : 1;
 
     if (winner === 1) {
       f1.roundsWon++;
       crit1 = rng() < iqCritChance1;
-      dmgTo2 = (baseScale + advantageBonus + raw1[catKey] * 1.05) * momentumMult * (1 - weak1);
+      dmgTo2 = (baseScale + advantageBonus + raw1[catKey] * 1.05) * momentumMult * modCatDmgMult * (1 - weak1);
       dmgTo1 = (38 + raw2[catKey] * 0.54) * (1 - weak2);
       if (streakBreak) {
         dmgTo2 += 36;
@@ -473,7 +515,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
     } else if (winner === 2) {
       f2.roundsWon++;
       crit2 = rng() < iqCritChance2;
-      dmgTo1 = (baseScale + advantageBonus + raw2[catKey] * 1.05) * momentumMult * (1 - weak2);
+      dmgTo1 = (baseScale + advantageBonus + raw2[catKey] * 1.05) * momentumMult * modCatDmgMult * (1 - weak2);
       dmgTo2 = (38 + raw1[catKey] * 0.54) * (1 - weak1);
       if (streakBreak) {
         dmgTo1 += 36;
@@ -481,19 +523,45 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       }
       if (crit2) dmgTo1 *= (raw2.lck ?? 55) >= 82 ? 1.32 : 1.24;
     } else {
-      dmgTo1 = (94 + raw2[catKey] * 0.80) * (1 - weak2);
-      dmgTo2 = (94 + raw1[catKey] * 0.80) * (1 - weak1);
+      dmgTo1 = (98 + raw2[catKey] * 0.84) * modCatDmgMult * (1 - weak2);
+      dmgTo2 = (98 + raw1[catKey] * 0.84) * modCatDmgMult * (1 - weak1);
     }
+
+    // One-time Universe Synergy Overdrive burst mid-match!
+    let synergySide = 0;
+    const trySynergyBurst = (self, foe) => {
+      if (self.synergyBurstUsed || self.syn.bonusPct < 3 || i < 2 || i > 6) return;
+      if (winner !== self.side && self.hp > self.maxHp * 0.58) return;
+      if (synergySide) return;
+      self.synergyBurstUsed = true;
+      synergySide = self.side;
+      const isOne = self.side === 1;
+      const groupName = self.syn.groups?.[0]?.name || 'Вселенная';
+      const bonus = roundNum(34 + self.syn.bonusPct * 4);
+      const rally = roundNum(32 + self.syn.bonusPct * 3);
+      if (isOne) { dmgTo2 += bonus; heal1 += rally; }
+      else { dmgTo1 += bonus; heal2 += rally; }
+      triggers.push({
+        side: self.side,
+        name: 'Резонанс',
+        type: 'synergy',
+        text: `РЕЗОНАНС (${groupName}): +${bonus} урона и +${rally} HP!`
+      });
+      subEvents.push({ kind: 'synergy', side: self.side, targetSide: isOne ? 2 : 1, value: bonus, label: `РЕЗОНАНС +${bonus}` });
+    };
+    trySynergyBurst(f1, f2);
+    trySynergyBurst(f2, f1);
 
     // Luck round (LCK): JACKPOT bonuses for high Luck, comic JINX stumbles for cursed Luck!
     if (catKey === 'lck') {
       const checkLuckEvent = (self, foe) => {
         const isOne = self.side === 1;
         const lck = self.raw.lck ?? 55;
-        const jackpotChance = lck >= 95 ? 1.0 : lck >= 82 ? clamp(0.38 + (lck - 80) * 0.03, 0.38, 0.85) : 0;
+        const modJackpot = arenaMod.id === 'fortune' ? 0.14 : 0;
+        const jackpotChance = lck >= 95 ? 1.0 : lck >= 80 ? clamp(0.38 + modJackpot + (lck - 80) * 0.03, 0.38, 0.92) : (arenaMod.id === 'fortune' && lck >= 70 ? 0.25 : 0);
         if (winner === self.side && jackpotChance > 0 && rng() < jackpotChance) {
-          const bonus = 88 + Math.round((lck - 75) * 2.2);
-          const reward = 90;
+          const bonus = 88 + Math.round((lck - 75) * 2.2) + (arenaMod.id === 'fortune' ? 24 : 0);
+          const reward = arenaMod.id === 'fortune' ? 110 : 90;
           if (isOne) { dmgTo2 += bonus; heal1 += reward; }
           else { dmgTo1 += bonus; heal2 += reward; }
           triggers.push({
@@ -503,16 +571,17 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
             text: `ДЖЕКПОТ! ${self.char.nameRu} срывает куш: +${bonus} урона и +${reward} HP!`
           });
           subEvents.push({ kind: 'luck', side: self.side, targetSide: isOne ? 2 : 1, value: bonus, label: `ДЖЕКПОТ +${bonus}` });
-        } else if (lck <= 34 && rng() < 0.58) {
-          if (isOne) dmgTo1 += 42;
-          else dmgTo2 += 42;
+        } else if (lck <= 34 && rng() < (arenaMod.id === 'fortune' ? 0.72 : 0.58)) {
+          const jinxDmg = arenaMod.id === 'fortune' ? 54 : 42;
+          if (isOne) dmgTo1 += jinxDmg;
+          else dmgTo2 += jinxDmg;
           triggers.push({
             side: self.side,
             name: 'Невезение',
             type: 'lck',
-            text: `НЕВЕЗЕНИЕ! ${self.char.nameRu} оступается на ровном месте (+42 урона)!`
+            text: `НЕВЕЗЕНИЕ! ${self.char.nameRu} оступается на ровном месте (+${jinxDmg} урона)!`
           });
-          subEvents.push({ kind: 'jinx', side: self.side, targetSide: self.side, value: 42, label: 'НЕВЕЗЕНИЕ -42' });
+          subEvents.push({ kind: 'jinx', side: self.side, targetSide: self.side, value: jinxDmg, label: `НЕВЕЗЕНИЕ -${jinxDmg}` });
         }
       };
       checkLuckEvent(f1, f2);
@@ -534,7 +603,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
           : catKey === 'lck'
             ? luckyMiss
             : 0.04 + (def.raw.agi - 68) * 0.003;
-      const dodgeChance = clamp(baseDodge + (catKey === 'spd' ? 0 : dodgeBonus * 0.45) + (catKey === 'lck' ? 0 : luckyMiss * 0.6), 0.02, 0.46);
+      const modDodgeAdd = arenaMod.id === 'turbo' ? 0.06 : 0;
+      const dodgeChance = clamp(baseDodge + modDodgeAdd + (catKey === 'spd' ? 0 : dodgeBonus * 0.45) + (catKey === 'lck' ? 0 : luckyMiss * 0.6), 0.02, 0.50);
       if (rng() < dodgeChance) {
         const isParry = rng() < 0.42;
         if (def.side === 1) {
@@ -577,7 +647,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
         const fx = self.fx;
         const isOne = self.side === 1;
         const foeSide = isOne ? 2 : 1;
-        const scaleFactor = selfSilenced ? 0.35 : 1.0;
+        const scaleFactor = (selfSilenced ? 0.35 : 1.0) * (arenaMod.id === 'arcane' ? 1.12 : 1.0);
 
         if (selfSilenced) {
           triggers.push({
@@ -971,10 +1041,13 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       parry1,
       parry2,
       willSide,
-      isKo: isKoRound
+      isKo: isKoRound,
+      isClash,
+      synergySide
     }, rng);
 
     const commentary = buildRoundCommentary(catKey, winner, p1Name, p2Name, c1, c2, dmgTo1, dmgTo2, crit1, crit2, { streakBreak, winStreak });
+    if (isClash) commentary.unshift('СТОЛКНОВЕНИЕ! Разница минимальна, искры на всю арену!');
     for (const tr of triggers) {
       commentary.push(tr.text);
     }
@@ -1034,6 +1107,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       streak2: f2.streak,
       comeback1,
       comeback2,
+      clash: isClash,
+      synergySide,
       multiHit,
       triggers,
       subEvents,
@@ -1041,6 +1116,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       hp1After: f1.hp,
       hp2After: f2.hp,
       commentary,
+      arenaMood: moodForCategory(catKey, isKoRound),
       vfx: isKoRound ? 'ko' : vfxForCategory(catKey, winner === 1 ? f1.ab.type : f2.ab.type)
     });
 
@@ -1155,6 +1231,8 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
       hp1After: f1.hp,
       hp2After: f2.hp,
       commentary: lines,
+      arenaMood: 'ko',
+      clash: true,
       vfx: 'ko'
     });
   }
@@ -1179,6 +1257,7 @@ export function simulateBattle(p1Input, p2Input, options = {}) {
   return {
     seed,
     mode: isSum2v2 ? '2v2_sum' : '1v1',
+    modifier: arenaMod,
     hpMultiplier: hpMult,
     winner,
     finishReason,
@@ -1238,14 +1317,14 @@ export const BOT_DIFFICULTY_LABELS = {
 export const OTAKU_DAMAGE_MULT = 1.15;
 
 const DEFAULT_STAT_BASELINES = {
-  str: { mean: 61.1, p75: 82 },
-  spd: { mean: 66.3, p75: 84 },
+  str: { mean: 60.9, p75: 81 },
+  spd: { mean: 66.7, p75: 84 },
   agi: { mean: 67.7, p75: 84 },
-  abl: { mean: 73.7, p75: 90 },
-  iq:  { mean: 80.3, p75: 88 },
-  sta: { mean: 73.6, p75: 86 },
-  lck: { mean: 59.1, p75: 68 },
-  wil: { mean: 82.7, p75: 92 }
+  abl: { mean: 74.5, p75: 90 },
+  iq:  { mean: 79.3, p75: 88 },
+  sta: { mean: 73.2, p75: 86 },
+  lck: { mean: 59.0, p75: 68 },
+  wil: { mean: 82.5, p75: 91 }
 };
 
 function computePoolBaselines(pool) {

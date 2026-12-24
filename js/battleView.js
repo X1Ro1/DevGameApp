@@ -209,7 +209,9 @@ class ArenaAnimator {
       beam: null,
       hitstop: 0,
       t: 0,
-      emberTimer: 0
+      emberTimer: 0,
+      moodColor: '#f4d000',
+      moodAlpha: 0
     };
 
     // Pre-build reusable soft glow sprites (zero shadowBlur & zero per-frame gradient alloc!)
@@ -352,6 +354,7 @@ class ArenaAnimator {
     s.stamp = null;
     s.speedlines = 0;
     s.hitstop = 0;
+    s.moodAlpha = 0;
     for (const f of [s.left, s.right]) {
       f.x = f.homeX;
       f.y = f.homeY;
@@ -528,24 +531,31 @@ class ArenaAnimator {
     const winSide = round.winner;
     const isKo = round.vfx === 'ko';
     const isWil = round.vfx === 'resolve';
-    const isBig = isKo || isWil || round.crit1 || round.crit2 || round.category === 'abl';
+    const isClash = Boolean(round.clash);
+    const isSyn = Boolean(round.synergySide);
+    const isBig = isKo || isWil || isSyn || round.crit1 || round.crit2 || round.category === 'abl';
     const color = winSide === 1 ? '#f4d000' : winSide === 2 ? '#ff4c1f' : '#f3f1ea';
 
+    s.moodColor = round.categoryColor || color;
+    s.moodAlpha = isKo ? 0.24 : isBig ? 0.16 : 0.09;
+
     this.activeMotion = null;
-    this.addShake(isKo ? 24 : isBig ? 15 : 9, winSide === 2 ? -1 : 1, 0.34);
-    s.flash = isKo ? 0.42 : isBig ? 0.2 : 0.12;
+    this.addShake(isKo ? 26 : isBig ? 16 : isClash ? 12 : 9, winSide === 2 ? -1 : 1, 0.36);
+    s.flash = isKo ? 0.45 : isBig ? 0.22 : isClash ? 0.16 : 0.12;
     s.flashColor = isKo ? '#f4d000' : '#f3f1ea';
-    if (isBig) {
-      s.impactFrame = isKo ? 4.2 : 2.3;
-      s.impactColor = winSide === 2 ? '#ff4c1f' : '#f4d000';
-      s.camZoom = isKo ? 1.1 : 1.075;
+    if (isBig || isClash) {
+      s.impactFrame = isKo ? 4.4 : isBig ? 2.4 : 1.7;
+      s.impactColor = isSyn ? '#a8e024' : (winSide === 2 ? '#ff4c1f' : '#f4d000');
+      s.camZoom = isKo ? 1.11 : isBig ? 1.08 : 1.055;
     }
     s.camTargetZoom = 1.0;
-    s.speedlines = isBig ? 1 : 0.5;
-    s.hitstop = isKo ? 7 : isBig ? 4 : 1.8;
+    s.speedlines = isBig || isClash ? 1 : 0.55;
+    s.hitstop = isKo ? 7.5 : isBig ? 4.2 : isClash ? 2.8 : 1.8;
 
     if (isKo) this.showStamp('K.O.!!', '#ff4c1f');
+    else if (isSyn) this.showStamp('RESONANCE!', '#a8e024');
     else if (round.crit1 || round.crit2) this.showStamp('CRIT HIT', '#f4d000');
+    else if (isClash) this.showStamp('CLASH!', '#f3f1ea');
     else if (isWil) this.showStamp('RESOLVE', '#f4d000');
     else if (round.category === 'abl') this.showStamp('EX SKILL', color);
     else if (round.parry1 || round.parry2) this.showStamp('PARRY', '#a8e024');
@@ -578,8 +588,21 @@ class ArenaAnimator {
     if (isKo || isWil) {
       this.rings.push({ x: midX, y: midY, r: 10, maxR: 540, color: '#f4d000', life: 0.95 });
     }
-    this.spawnBurst(midX, midY, color, isKo ? 68 : 34, isKo ? 14 : 9);
-    this.spawnBurst(midX, midY, '#f3f1ea', isKo ? 30 : 12, 11);
+    this.spawnBurst(midX, midY, color, isKo ? 72 : isClash ? 44 : 34, isKo ? 14.5 : 9.5);
+    this.spawnBurst(midX, midY, '#f3f1ea', isKo ? 32 : isClash ? 20 : 12, 11.5);
+    if (isClash) {
+      this.rings.push({ x: midX, y: midY, r: 12, maxR: 290, color: '#f3f1ea', life: 0.95 });
+      this.spawnSlashes(midX, midY, '#f4d000', 4);
+    }
+    if (isSyn) {
+      const sx = round.synergySide === 1 ? s.left.x : s.right.x;
+      this.rings.push({ x: sx, y: midY, r: 18, maxR: 260, color: '#a8e024', life: 1 });
+      this.spawnBurst(sx, midY, '#a8e024', 24, 9);
+    }
+    if (round.vfx === 'impact' || isKo || round.category === 'str') {
+      // Heavy anime ground shock debris spray
+      this.spawnBurst(midX, 318, '#d9d5c5', isKo ? 26 : 14, 7.2, 0.35);
+    }
 
     if (round.vfx === 'lightning') {
       this.spawnLightning(winSide === 2 ? 900 : 300, midY, winSide === 2 ? 300 : 900, midY, '#f4d000');
@@ -685,6 +708,17 @@ class ArenaAnimator {
       this.rings.push({ x: atk.x, y: atk.y, r: 22, maxR: 175, color: '#f3f1ea', life: 0.95 });
       this.spawnBurst(atk.x, atk.y, '#f3f1ea', 16, 6);
       this.spawnPopup(atk.x, 96, sub.label, '#f3f1ea', 24);
+    } else if (sub.kind === 'synergy') {
+      this.rings.push({ x: atk.x, y: atk.y, r: 18, maxR: 240, color: '#a8e024', life: 1 });
+      this.spawnBurst(atk.x, atk.y, '#a8e024', 26, 8.8);
+      this.spawnPopup(atk.x, 86, sub.label, '#a8e024', 28);
+      this.showStamp('OVERDRIVE', '#a8e024');
+      sound.followUp();
+    } else if (sub.kind === 'clash') {
+      this.rings.push({ x: this.W / 2, y: 205, r: 16, maxR: 230, color: '#f3f1ea', life: 0.9 });
+      this.spawnBurst(this.W / 2, 205, '#f4d000', 18, 8);
+      this.spawnPopup(this.W / 2, 92, 'РАЗМЕН!', '#f3f1ea', 26);
+      sound.clash(false);
     } else if (sub.kind === 'will') {
       atk.rage = 1;
       this.rings.push({ x: atk.x, y: atk.y, r: 24, maxR: 280, color: '#f4d000', life: 1 });
@@ -793,6 +827,7 @@ class ArenaAnimator {
 
     s.flash *= Math.pow(0.84, dt);
     s.speedlines *= Math.pow(0.93, dt);
+    s.moodAlpha *= Math.pow(0.975, dt);
 
     if (s.beam) {
       s.beam.life -= 0.032 * dt;
@@ -1026,6 +1061,14 @@ class ArenaAnimator {
       ctx.fillStyle = s.impactFrame > 1.6 ? s.impactColor : '#09090b';
       ctx.globalAlpha = 0.28;
       ctx.fillRect(-60, -60, this.W + 120, this.H + 120);
+      ctx.globalAlpha = 1;
+    }
+
+    // Subtle round mood radial glow (pre-rendered sprite, zero shadowBlur!)
+    if (s.moodAlpha > 0.01) {
+      const mSprite = this.getGlowSprite(s.moodColor || '#f4d000');
+      ctx.globalAlpha = Math.min(0.42, s.moodAlpha * 1.9);
+      ctx.drawImage(mSprite, this.W / 2 - 420, -120, 840, 660);
       ctx.globalAlpha = 1;
     }
 
@@ -1456,6 +1499,18 @@ export class BattleViewController {
     fillSide('vs-p2', battle.p2);
     const modeBadge = document.getElementById('vs-mode-badge');
     if (modeBadge) modeBadge.classList.toggle('hidden', battle.mode !== '2v2_sum');
+    const modBadge = document.getElementById('vs-modifier-badge');
+    if (modBadge) {
+      const mod = battle.modifier;
+      if (mod && mod.id && mod.id !== 'standard') {
+        modBadge.classList.remove('hidden');
+        modBadge.style.borderColor = mod.color || '#f4d000';
+        modBadge.style.color = mod.color || '#f4d000';
+        modBadge.textContent = `${mod.label} • ${mod.desc}`;
+      } else {
+        modBadge.classList.add('hidden');
+      }
+    }
     drawHexRadar(
       document.getElementById('radar-canvas'),
       battle.p1.radarStats || battle.p1.rawStats,
@@ -1669,6 +1724,10 @@ export class BattleViewController {
             : `РАУНД ${rd.roundNum} / 8`;
       document.getElementById('fight-cat-badge').innerHTML =
         `${iconSvg(rd.categoryIcon, 'ico-sm')}<span>${rd.categoryLabel.toUpperCase()}</span>`;
+      const arenaWrap = document.querySelector('.arena-canvas-wrap');
+      if (arenaWrap) {
+        arenaWrap.dataset.mood = rd.arenaMood || rd.category || 'default';
+      }
 
       this.animator.setChars(rd.p1Char, rd.p2Char, rd.p1PartnerChar || null, rd.p2PartnerChar || null);
 
@@ -1836,9 +1895,9 @@ export class BattleViewController {
         this.spawnTriggerPills(pillEvents.slice(0, 4));
       }
 
-      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will / immortal / silence / dot / luck!)
+      // 4) Real delayed follow-up beat (multi-hit / parry / counter / blitz / summon / will / immortal / silence / dot / luck / synergy / clash!)
       const followUps = (rd.subEvents || []).filter((e) =>
-        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will', 'immortal', 'silence', 'dot', 'luck', 'jinx'].includes(e.kind)
+        ['blitz', 'counter', 'parry', 'summon', 'burst', 'hax', 'will', 'immortal', 'silence', 'dot', 'luck', 'jinx', 'synergy', 'clash'].includes(e.kind)
       );
       if (followUps.length > 0 && rd.vfx !== 'ko') {
         if (!(await this.sleep(360))) return;

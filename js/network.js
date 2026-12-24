@@ -2,7 +2,7 @@ import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simu
 
 const PEER_PREFIX = 'animebattle-v1-';
 const PUB_DIR_PREFIX = 'animebattle-v1-pub-';
-const PUB_DIR_SLOTS = 16;
+const PUB_DIR_SLOTS = 20;
 const BC_CHANNEL_NAME = 'ab_public_rooms_v1';
 const KICK_BAN_MS = 30 * 1000;
 const SPIN_DURATION_MS = 2700;
@@ -15,7 +15,12 @@ const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
   { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' }
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  {
+    urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'],
+    username: 'peerjs',
+    credential: 'peerjsp'
+  }
 ];
 
 function makeRoomCode() {
@@ -159,6 +164,9 @@ export class NetworkClient {
     this.listingPeer = null;
     this.listingSlot = null;
     this.listingClaiming = false;
+    this.listingRetryTimer = null;
+    this.listingKeepaliveTimer = null;
+    this.listingFailCount = 0;
     this.scanPeer = null;
     this.scanToken = 0;
     this.bc = null;
@@ -412,10 +420,47 @@ export class NetworkClient {
   p2pStopListing() {
     this.listingClaiming = false;
     this.listingSlot = null;
+    this.listingFailCount = 0;
+    if (this.listingRetryTimer) {
+      clearTimeout(this.listingRetryTimer);
+      this.listingRetryTimer = null;
+    }
+    if (this.listingKeepaliveTimer) {
+      clearInterval(this.listingKeepaliveTimer);
+      this.listingKeepaliveTimer = null;
+    }
     if (this.listingPeer) {
       try { this.listingPeer.destroy(); } catch {}
       this.listingPeer = null;
     }
+  }
+
+  p2pEnsureListingKeepalive() {
+    if (this.listingKeepaliveTimer) return;
+    this.listingKeepaliveTimer = setInterval(() => {
+      const room = this.p2pRoom;
+      if (!room || !room.isPublic || room.phase !== 'lobby') {
+        this.p2pStopListing();
+        return;
+      }
+      this.p2pBroadcastDirUpdate('update');
+      if (!this.listingPeer || this.listingPeer.destroyed) {
+        if (!this.listingClaiming) this.p2pClaimListingSlot(0);
+      } else if (this.listingPeer.disconnected) {
+        try { this.listingPeer.reconnect(); } catch {}
+      }
+    }, 18000);
+  }
+
+  p2pScheduleListingRetry(delayMs = 1800) {
+    if (this.listingRetryTimer) return;
+    this.listingRetryTimer = setTimeout(() => {
+      this.listingRetryTimer = null;
+      const room = this.p2pRoom;
+      if (room && room.isPublic && room.phase === 'lobby' && !this.listingPeer && !this.listingClaiming) {
+        this.p2pClaimListingSlot(0);
+      }
+    }, delayMs);
   }
 
   p2pBroadcastDirUpdate(action) {
@@ -442,6 +487,7 @@ export class NetworkClient {
       return;
     }
     this.p2pBroadcastDirUpdate('update');
+    this.p2pEnsureListingKeepalive();
     if (this.listingPeer && !this.listingPeer.destroyed) {
       if (this.listingPeer.disconnected) {
         try { this.listingPeer.reconnect(); } catch {}
@@ -454,8 +500,14 @@ export class NetworkClient {
 
   p2pClaimListingSlot(slotIdx) {
     const room = this.p2pRoom;
-    if (!room || !room.isPublic || room.phase !== 'lobby' || slotIdx >= PUB_DIR_SLOTS) {
+    if (!room || !room.isPublic || room.phase !== 'lobby') {
       this.listingClaiming = false;
+      return;
+    }
+    if (slotIdx >= PUB_DIR_SLOTS) {
+      this.listingClaiming = false;
+      this.listingFailCount = Math.min(6, (this.listingFailCount || 0) + 1);
+      this.p2pScheduleListingRetry(Math.min(10000, 2200 * this.listingFailCount));
       return;
     }
     this.listingClaiming = true;
@@ -468,8 +520,24 @@ export class NetworkClient {
     const lp = new Peer(id, { config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 2 } });
     this.listingPeer = lp;
     let opened = false;
+    let openTimer = setTimeout(() => {
+      if (opened || this.listingPeer !== lp) return;
+      try { lp.destroy(); } catch {}
+      this.listingPeer = null;
+      this.listingClaiming = false;
+      this.listingFailCount = Math.min(6, (this.listingFailCount || 0) + 1);
+      this.p2pScheduleListingRetry(Math.min(8000, 1500 * this.listingFailCount));
+    }, 9000);
+
+    const clearOpenTimer = () => {
+      if (openTimer) {
+        clearTimeout(openTimer);
+        openTimer = null;
+      }
+    };
 
     lp.on('open', () => {
+      clearOpenTimer();
       if (this.listingPeer !== lp || !this.p2pRoom || !this.p2pRoom.isPublic || this.p2pRoom.phase !== 'lobby') {
         try { lp.destroy(); } catch {}
         if (this.listingPeer === lp) this.listingPeer = null;
@@ -479,6 +547,7 @@ export class NetworkClient {
       opened = true;
       this.listingSlot = slotIdx;
       this.listingClaiming = false;
+      this.listingFailCount = 0;
     });
 
     lp.on('disconnected', () => {
@@ -492,8 +561,22 @@ export class NetworkClient {
       }
     });
 
+    lp.on('close', () => {
+      clearOpenTimer();
+      if (this.listingPeer !== lp) return;
+      this.listingPeer = null;
+      this.listingSlot = null;
+      this.listingClaiming = false;
+      if (this.p2pRoom && this.p2pRoom.isPublic && this.p2pRoom.phase === 'lobby') {
+        this.p2pScheduleListingRetry(1800);
+      }
+    });
+
     lp.on('connection', (conn) => {
       let sentCloseTimer = null;
+      const clearCloseTimer = () => {
+        if (sentCloseTimer) { clearTimeout(sentCloseTimer); sentCloseTimer = null; }
+      };
       const sendCard = () => {
         const live = this.p2pRoom;
         let card = null;
@@ -502,26 +585,25 @@ export class NetworkClient {
           if (!built.full) card = built;
         }
         try { conn.send({ type: 'room_card', card }); } catch {}
-        // Give mobile NAT/LTE enough time to receive the card before closing; close early when ack arrives
         if (!sentCloseTimer) {
-          sentCloseTimer = setTimeout(() => { try { conn.close(); } catch {} }, 3500);
+          sentCloseTimer = setTimeout(() => { try { conn.close(); } catch {} }, 4000);
         }
       };
       conn.on('open', sendCard);
       conn.on('data', (msg) => {
         if (msg?.type === 'get_card') sendCard();
         else if (msg?.type === 'ack') {
-          if (sentCloseTimer) { clearTimeout(sentCloseTimer); sentCloseTimer = null; }
+          clearCloseTimer();
           try { conn.close(); } catch {}
         }
       });
-      conn.on('close', () => {
-        if (sentCloseTimer) { clearTimeout(sentCloseTimer); sentCloseTimer = null; }
-      });
+      conn.on('close', clearCloseTimer);
+      conn.on('error', clearCloseTimer);
     });
 
     lp.on('error', (err) => {
       if (this.listingPeer !== lp) return;
+      clearOpenTimer();
       if (!opened && err?.type === 'unavailable-id') {
         try { lp.destroy(); } catch {}
         this.listingPeer = null;
@@ -530,15 +612,14 @@ export class NetworkClient {
         try { lp.destroy(); } catch {}
         this.listingPeer = null;
         this.listingClaiming = false;
-      } else if (err?.type === 'network' || err?.type === 'socket-error' || err?.type === 'socket-closed') {
+        this.listingFailCount = Math.min(6, (this.listingFailCount || 0) + 1);
+        this.p2pScheduleListingRetry(Math.min(9000, 1600 * this.listingFailCount));
+      } else if (err?.type === 'network' || err?.type === 'socket-error' || err?.type === 'socket-closed' || err?.type === 'server-error') {
         try { lp.destroy(); } catch {}
         this.listingPeer = null;
+        this.listingSlot = null;
         this.listingClaiming = false;
-        setTimeout(() => {
-          if (this.p2pRoom && this.p2pRoom.isPublic && this.p2pRoom.phase === 'lobby') {
-            this.p2pSyncListing();
-          }
-        }, 1500);
+        this.p2pScheduleListingRetry(1600);
       }
     });
   }
@@ -595,10 +676,13 @@ export class NetworkClient {
       const pending = new Map(); // slotPeerId -> doneFn
       let doneCount = 0;
       let finished = false;
+      let openTimer = null;
 
       const finishAll = () => {
         if (finished) return;
         finished = true;
+        if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+        clearTimeout(overallTimer);
         for (const fn of [...pending.values()]) fn();
         pending.clear();
         cleanup();
@@ -606,7 +690,8 @@ export class NetworkClient {
         resolve(list);
       };
 
-      const overallTimer = setTimeout(finishAll, 22000);
+      const overallTimer = setTimeout(finishAll, 21000);
+      openTimer = setTimeout(finishAll, 7000);
 
       peer.on('error', (err) => {
         if (token !== this.scanToken) return;
@@ -617,10 +702,14 @@ export class NetworkClient {
             pending.get(match[0])();
             return;
           }
+          for (const [id, fn] of pending.entries()) {
+            if (msg.includes(id)) {
+              fn();
+              return;
+            }
+          }
         }
-        // Fatal signaling error — still return whatever BroadcastChannel found
         if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err?.type)) {
-          clearTimeout(overallTimer);
           finishAll();
         }
       });
@@ -641,9 +730,8 @@ export class NetworkClient {
           resSlot();
         };
         pending.set(targetId, done);
-        const t = setTimeout(done, 4500);
+        const t = setTimeout(done, 2800);
         try {
-          // JSON serialization is lighter & more reliable across mobile browsers
           conn = peer.connect(targetId, { reliable: true, serialization: 'json' });
           conn.on('open', () => {
             try { conn.send({ type: 'get_card' }); } catch {}
@@ -663,9 +751,10 @@ export class NetworkClient {
       });
 
       peer.on('open', async () => {
+        if (openTimer) { clearTimeout(openTimer); openTimer = null; }
         if (token !== this.scanToken || finished) return;
-        // Smaller batch size prevents mobile Safari/Chrome from choking on parallel ICE handshakes
-        const batchSize = 3;
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 720;
+        const batchSize = isMobile ? 4 : 5;
         for (let i = 0; i < PUB_DIR_SLOTS; i += batchSize) {
           if (token !== this.scanToken || finished) break;
           const batch = [];
@@ -674,7 +763,6 @@ export class NetworkClient {
           }
           await Promise.all(batch);
         }
-        clearTimeout(overallTimer);
         finishAll();
       });
     });

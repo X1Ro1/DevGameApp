@@ -1869,6 +1869,12 @@ function syncProfileUi(force = false) {
       </div>
     `;
   }
+  const histTitle = document.getElementById('profile-history-title');
+  if (histTitle) {
+    histTitle.textContent = p.recentMatches.length
+      ? `История матчей (${p.recentMatches.length}, время ЯКТ)`
+      : 'История матчей (время ЯКТ)';
+  }
   const histWrap = document.getElementById('profile-history-list');
   if (histWrap) {
     histWrap.innerHTML = '';
@@ -2275,15 +2281,35 @@ async function init() {
     }
   };
 
+  let scanInFlight = false;
+  const updateScanStatusText = (progressText = '') => {
+    const statusEl = document.getElementById('online-scan-status');
+    if (!statusEl) return;
+    const totalFound = state.onlineFoundRooms.size;
+    const filteredCount = state.onlineFilterMode === 'all'
+      ? totalFound
+      : [...state.onlineFoundRooms.values()].filter((r) => r.mode === state.onlineFilterMode).length;
+    if (progressText) {
+      statusEl.textContent = state.onlineFilterMode === 'all'
+        ? `${progressText} (найдено: ${totalFound})`
+        : `${progressText} (показано: ${filteredCount} из ${totalFound})`;
+    } else {
+      statusEl.textContent = state.onlineFilterMode === 'all'
+        ? `Найдено: ${totalFound}`
+        : `Показано: ${filteredCount} из ${totalFound}`;
+    }
+  };
+
   let scanReqSeq = 0;
   const scanPublicRooms = async () => {
     const seq = ++scanReqSeq;
+    scanInFlight = true;
     const statusEl = document.getElementById('online-scan-status');
     const noteEl = document.getElementById('online-discovery-note');
     const refreshBtn = document.getElementById('btn-refresh-rooms');
     if (noteEl) {
       noteEl.textContent = net.isP2P()
-        ? 'Поиск работает напрямую через P2P в браузере. Видны только открытые лобби до старта матча.'
+        ? 'Поиск работает напрямую через P2P (STUN/TURN). Видны открытые лобби 1 на 1 и 2 на 2 до старта матча.'
         : 'Видны только публичные комнаты в ожидании. После старта матча комната скрывается.';
     }
     state.onlineFoundRooms.clear();
@@ -2293,26 +2319,28 @@ async function init() {
 
     try {
       const list = await net.listPublicRooms({
-        mode: state.onlineFilterMode,
+        mode: 'all',
         onRoom: (card) => {
           if (seq !== scanReqSeq) return;
           state.onlineFoundRooms.set(card.code, card);
           renderOnlineRoomsList(true);
-          if (statusEl) statusEl.textContent = `Найдено: ${state.onlineFoundRooms.size}`;
+          updateScanStatusText(net.isP2P() ? 'Идёт поиск' : '');
         },
         onProgress: (done, total) => {
           if (seq !== scanReqSeq) return;
-          if (statusEl && net.isP2P() && total > 0) {
-            statusEl.textContent = `Поиск ${done}/${total} (найдено: ${state.onlineFoundRooms.size})`;
+          if (net.isP2P() && total > 0) {
+            updateScanStatusText(`Поиск ${done}/${total}`);
           }
         }
       });
       if (seq !== scanReqSeq) return;
       for (const c of list) state.onlineFoundRooms.set(c.code, c);
+      scanInFlight = false;
       renderOnlineRoomsList(false);
-      if (statusEl) statusEl.textContent = `Найдено: ${state.onlineFoundRooms.size}`;
+      updateScanStatusText('');
     } catch (err) {
       if (seq !== scanReqSeq) return;
+      scanInFlight = false;
       renderOnlineRoomsList(false);
       if (statusEl) statusEl.textContent = 'Ошибка поиска';
       showToast(err.message, 'error');
@@ -2418,7 +2446,8 @@ async function init() {
       document.querySelectorAll('#online-mode-filters .diff-pill').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.onlineFilterMode = btn.dataset.mode || 'all';
-      scanPublicRooms();
+      renderOnlineRoomsList(scanInFlight);
+      updateScanStatusText(scanInFlight && net.isP2P() ? 'Идёт поиск' : '');
     });
   });
 

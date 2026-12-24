@@ -2779,7 +2779,37 @@ button.slot-card.suggestable:hover {
   overflow: hidden;
   border: 3px solid #09090b;
   box-shadow: 6px 6px 0 #09090b;
-  background: rgba(14, 14, 16, 0.32);
+  background: rgba(14, 14, 16, 0.34);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.arena-canvas-wrap[data-mood="spd"] { background: rgba(34, 28, 8, 0.44); }
+.arena-canvas-wrap[data-mood="str"] { background: rgba(38, 14, 10, 0.46); }
+.arena-canvas-wrap[data-mood="agi"] { background: rgba(16, 30, 12, 0.44); }
+.arena-canvas-wrap[data-mood="iq"] { background: rgba(16, 20, 28, 0.48); }
+.arena-canvas-wrap[data-mood="abl"] { background: rgba(24, 22, 28, 0.50); }
+.arena-canvas-wrap[data-mood="sta"] { background: rgba(34, 20, 10, 0.45); }
+.arena-canvas-wrap[data-mood="lck"] { background: rgba(10, 30, 26, 0.44); }
+.arena-canvas-wrap[data-mood="wil"],
+.arena-canvas-wrap[data-mood="overtime"] { background: rgba(38, 30, 8, 0.50); }
+.arena-canvas-wrap[data-mood="ko"] { background: rgba(46, 12, 10, 0.56); border-color: #ff4c1f; }
+
+.vs-modifier-badge {
+  display: inline-block;
+  margin-top: 6px;
+  margin-bottom: 4px;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(9, 9, 11, 0.88);
+  border: 2px solid var(--yellow);
+  box-shadow: 3px 3px 0 #09090b;
+  color: var(--yellow);
+  text-align: center;
+  max-width: 280px;
 }
 
 #arena-canvas {
@@ -3568,6 +3598,8 @@ button.slot-card.suggestable:hover {
 .trigger-pill.dot { background: #381b10; color: #ffb293; border-color: var(--orange); }
 .trigger-pill.luck { background: #102a24; color: #7ff0cb; border-color: #5ce1b8; }
 .trigger-pill.jinx { background: #2e1714; color: #ff9e85; border-color: #ff4c1f; }
+.trigger-pill.synergy { background: #1e2d10; color: #b9f34a; border-color: var(--lime); }
+.trigger-pill.clash { background: #26262c; color: #f3f1ea; border-color: var(--yellow); }
 
 /* ==================== PROFILE MODAL ==================== */
 .profile-btn {
@@ -3638,8 +3670,9 @@ button.slot-card.suggestable:hover {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 210px;
+  max-height: min(300px, 42dvh);
   overflow-y: auto;
+  padding-right: 3px;
 }
 
 .profile-nick-hint {
