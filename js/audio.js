@@ -112,7 +112,7 @@ class SoundEngine {
     return p;
   }
 
-  play(key, { volume = 0.55, rate = 1, maxDur = null, startOffset = 0 } = {}) {
+  play(key, { volume = 0.55, rate = 1, maxDur = null, startOffset = 0, lowpassHz = 0, softAttack = false } = {}) {
     if (this.muted || this.volume <= 0) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -124,15 +124,31 @@ class SoundEngine {
         src.buffer = buf;
         if (rate !== 1) src.playbackRate.value = rate;
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        const t0 = ctx.currentTime;
+        if (softAttack) {
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(volume, t0 + 0.008);
+        } else {
+          gain.gain.setValueAtTime(volume, t0);
+        }
         if (maxDur && buf.duration > maxDur) {
-          const endAt = ctx.currentTime + maxDur;
-          gain.gain.setValueAtTime(volume, Math.max(ctx.currentTime, endAt - 0.06));
+          const endAt = t0 + maxDur;
+          const fadeStart = Math.max(t0 + (softAttack ? 0.012 : 0), endAt - 0.07);
+          gain.gain.setValueAtTime(volume, fadeStart);
           gain.gain.linearRampToValueAtTime(0.0001, endAt);
         }
-        src.connect(gain);
+        if (lowpassHz > 0 && ctx.createBiquadFilter) {
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(lowpassHz, t0);
+          lp.Q.setValueAtTime(0.65, t0);
+          src.connect(lp);
+          lp.connect(gain);
+        } else {
+          src.connect(gain);
+        }
         gain.connect(this.masterGain || ctx.destination);
-        src.start(ctx.currentTime, startOffset, maxDur || undefined);
+        src.start(t0, startOffset, maxDur || undefined);
       } catch {}
     };
 
@@ -159,50 +175,50 @@ class SoundEngine {
 
   tick(speedRatio = 1) {
     const nowMs = performance.now();
-    if (nowMs - this.lastTickAt < 44) return;
+    if (nowMs - this.lastTickAt < 62) return;
     this.lastTickAt = nowMs;
-    const rate = 0.96 + Math.min(1, speedRatio) * 0.28;
-    this.play('tick', { volume: 0.22, rate, maxDur: 0.14 });
+    const rate = 0.86 + Math.min(1, speedRatio) * 0.16;
+    this.play('tick', { volume: 0.11, rate, maxDur: 0.09, lowpassHz: 2200, softAttack: true });
   }
 
   land() {
-    this.play('land', { volume: 0.42, maxDur: 1.1 });
+    this.play('land', { volume: 0.28, rate: 0.96, maxDur: 0.95, lowpassHz: 3200, softAttack: true });
   }
 
   pickLock() {
-    this.play('pick', { volume: 0.45, maxDur: 0.55 });
+    this.play('pick', { volume: 0.26, rate: 0.92, maxDur: 0.42, lowpassHz: 2900, softAttack: true });
   }
 
   timerUrgent() {
-    this.play('urgent', { volume: 0.28, rate: 1.12, maxDur: 0.2 });
+    this.play('urgent', { volume: 0.14, rate: 0.88, maxDur: 0.16, lowpassHz: 1850, softAttack: true });
   }
 
   clash(isCrit = false) {
     if (isCrit) {
-      this.play('crit', { volume: 0.58, maxDur: 1.15 });
+      this.play('crit', { volume: 0.36, rate: 0.96, maxDur: 1.0, lowpassHz: 3600, softAttack: true });
     } else {
-      this.play('clash', { volume: 0.48, maxDur: 0.85 });
+      this.play('clash', { volume: 0.3, rate: 0.95, maxDur: 0.75, lowpassHz: 3300, softAttack: true });
     }
   }
 
   followUp() {
-    this.play('followup', { volume: 0.45, rate: 1.08, maxDur: 0.65 });
+    this.play('followup', { volume: 0.26, rate: 0.96, maxDur: 0.55, lowpassHz: 3100, softAttack: true });
   }
 
   dodge() {
-    this.play('dodge', { volume: 0.42, rate: 1.15, maxDur: 0.55 });
+    this.play('dodge', { volume: 0.23, rate: 0.96, maxDur: 0.45, lowpassHz: 3000, softAttack: true });
   }
 
   heal() {
-    this.play('heal', { volume: 0.36, maxDur: 1.0 });
+    this.play('heal', { volume: 0.24, maxDur: 0.9, lowpassHz: 3800, softAttack: true });
   }
 
   abilityCutIn() {
-    this.play('cutin', { volume: 0.55, maxDur: 1.25 });
+    this.play('cutin', { volume: 0.33, rate: 0.96, maxDur: 1.1, lowpassHz: 3300, softAttack: true });
   }
 
   koBoom() {
-    this.play('ko', { volume: 0.7, maxDur: 2.0 });
+    this.play('ko', { volume: 0.46, rate: 0.95, maxDur: 1.85, lowpassHz: 3500, softAttack: true });
   }
 
   victory() {

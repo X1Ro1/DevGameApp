@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Anime Battle. Дуэль и 2 на 2</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg" />
+  <link rel="apple-touch-icon" href="./images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
@@ -22,7 +24,6 @@
     <button class="brand-pill" id="btn-brand-home" title="На главную" aria-label="На главную">
       <span class="brand-logo-slot" data-logo-mark></span>
       <span class="brand-sub">DUEL</span>
-      <span class="brand-ver">// 08</span>
     </button>
     <div class="topbar-actions">
       <button class="icon-btn profile-btn" id="btn-open-profile" title="Профиль и статистика">
@@ -58,12 +59,14 @@
       <div class="home-shell">
         <div class="home-menu-col">
           <div class="hero-kicker">
-            <span class="kicker-tag">AB // ARENA</span>
-            <span id="hero-meta-text">37 АНИМЕ / 467 ГЕРОЕВ / 8 РАУНДОВ</span>
+            <span id="hero-meta-text">ANIMEBATTLE ARENA • © 2026 DOTN Studio. Все права защищены.</span>
           </div>
 
           <h1 class="hero-title">
-            <span class="title-line-1">ANIME</span>
+            <span class="hero-title-row">
+              <span class="title-line-1">ANIME</span>
+              <span class="hero-bird-mark" data-logo-mark aria-hidden="true"></span>
+            </span>
             <span class="title-sticker">BATTLE</span>
           </h1>
 
@@ -119,7 +122,6 @@
                   <input id="join-code-input" type="text" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off" />
                   <button id="btn-join-room" class="pill-btn pill-orange">Войти</button>
                 </div>
-                <div class="online-mode-hint">Найти открытое лобби сообщества или создать комнату 1 на 1 и 2 на 2.</div>
               </div>
             </div>
           </nav>
@@ -127,8 +129,7 @@
 
         <aside class="home-showcase-col" aria-label="Постеры бойцов">
           <div class="showcase-panels" id="home-showcase-panels"></div>
-          <div class="showcase-footer">
-            <span class="showcase-code">RND // 08 CATEGORIES</span>
+          <div class="showcase-footer showcase-footer-end">
             <button id="btn-shuffle-showcase" class="pill-btn compact-pill" title="Сменить героев на постере">
               <svg data-icon="refresh"></svg><span>Ещё герои</span>
             </button>
@@ -795,14 +796,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.1.1</span>
+    <span id="version-badge-text">v1.4.1.2</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.1.1</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.1.2</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>

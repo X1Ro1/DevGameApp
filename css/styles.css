@@ -801,6 +801,25 @@ select:focus {
   padding: 4px 12px;
 }
 
+.hero-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-bird-mark {
+  display: inline-flex;
+  width: clamp(38px, 4.4vw, 56px);
+  height: clamp(38px, 4.4vw, 56px);
+  flex-shrink: 0;
+  filter: drop-shadow(3px 3px 0 #09090b);
+}
+
+.showcase-footer.showcase-footer-end {
+  justify-content: flex-end;
+}
+
+/* Lightweight GPU-only home poster transitions (transform + opacity only) */
 .poster-strip {
   position: relative;
   overflow: hidden;
@@ -808,7 +827,59 @@ select:focus {
   box-shadow: 6px 6px 0 #09090b;
   background: #18181d;
   transform: skewX(-6deg);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.poster-strip.poster-out {
+  opacity: 0;
+  transform: skewX(-6deg) translate3d(0, 18px, 0) scale(0.95);
+}
+
+.poster-strip.poster-in {
+  animation: posterCardIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.poster-strip:nth-child(2).poster-in {
+  animation-name: posterCardInCenter;
+}
+
+@keyframes posterCardIn {
+  from {
+    opacity: 0;
+    transform: skewX(-6deg) translate3d(0, -16px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(-6deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes posterCardInCenter {
+  from {
+    opacity: 0;
+    transform: skewX(-6deg) translate3d(0, -32px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(-6deg) translate3d(0, -16px, 0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .poster-strip:nth-child(2).poster-in {
+    animation-name: posterCardInCenterMobile;
+  }
+}
+
+@keyframes posterCardInCenterMobile {
+  from {
+    opacity: 0;
+    transform: skewX(-4deg) translate3d(0, -18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(-4deg) translate3d(0, -6px, 0) scale(1);
+  }
 }
 
 .poster-strip:nth-child(2) {
@@ -4381,7 +4452,11 @@ button.slot-card.suggestable:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button.slot-card.selectable::after {
+  button.slot-card.selectable::after,
+  .poster-strip.poster-in {
     animation: none !important;
+  }
+  .poster-strip {
+    transition: none !important;
   }
 }

@@ -518,17 +518,20 @@ const SHOWCASE_TRIOS = [
   ['monkey_d_luffy', 'satoru_gojo', 'levi_ackerman'],
   ['naruto_uzumaki', 'ichigo_kurosaki', 'frieren'],
   ['sung_jinwoo', 'tanjiro_kamado', 'saitama'],
+  ['meliodas', 'escanor', 'megumin'],
+  ['momo_ayase', 'ken_takakura_ddd', 'hitori_gotoh'],
   ['roronoa_zoro', 'killua_zoldyck', 'yor_forger'],
+  ['kazuma_satou', 'nana_hiiragi', 'utena_hiiragi'],
   ['itachi_uchiha', 'eren_yeager', 'shanks'],
   ['ryomen_sukuna', 'sasuke_uchiha', 'thorfinn']
 ];
 let showcaseIdx = Math.floor(Math.random() * SHOWCASE_TRIOS.length);
+let showcaseTimer = null;
+let showcaseSwapTimer = null;
 
-function renderHomeShowcase() {
-  const wrap = document.getElementById('home-showcase-panels');
-  if (!wrap || !state.characters.length) return;
+function getShowcasePicks(idx) {
   const byId = new Map(state.characters.map((c) => [c.id, c]));
-  const ids = SHOWCASE_TRIOS[showcaseIdx % SHOWCASE_TRIOS.length];
+  const ids = SHOWCASE_TRIOS[idx % SHOWCASE_TRIOS.length];
   let picks = ids.map((id) => byId.get(id)).filter(Boolean);
   if (picks.length < 3) {
     const usedAnime = new Set();
@@ -541,10 +544,24 @@ function renderHomeShowcase() {
       if (picks.length >= 3) break;
     }
   }
-  wrap.innerHTML = '';
-  for (const ch of picks) {
+  return picks;
+}
+
+function preloadShowcaseTrio(idx) {
+  if (!state.characters.length) return;
+  for (const ch of getShowcasePicks(idx)) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = charImgSrc(ch);
+  }
+}
+
+function buildShowcaseCards(wrap, picks, animateIn = false) {
+  const frag = document.createDocumentFragment();
+  picks.forEach((ch, i) => {
     const card = document.createElement('div');
-    card.className = 'poster-strip';
+    card.className = `poster-strip${animateIn ? ' poster-in' : ''}`;
+    if (animateIn) card.style.animationDelay = `${i * 70}ms`;
     const img = document.createElement('img');
     img.src = charImgSrc(ch);
     img.alt = ch.nameRu;
@@ -560,8 +577,47 @@ function renderHomeShowcase() {
     nm.textContent = ch.nameRu;
     meta.append(an, nm);
     card.append(img, meta);
-    wrap.appendChild(card);
+    frag.appendChild(card);
+  });
+  wrap.innerHTML = '';
+  wrap.appendChild(frag);
+}
+
+function renderHomeShowcase(animate = false) {
+  const wrap = document.getElementById('home-showcase-panels');
+  if (!wrap || !state.characters.length) return;
+  const picks = getShowcasePicks(showcaseIdx);
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!animate || reduceMotion || !wrap.children.length) {
+    buildShowcaseCards(wrap, picks, !reduceMotion && animate);
+    preloadShowcaseTrio((showcaseIdx + 1) % SHOWCASE_TRIOS.length);
+    return;
   }
+
+  clearTimeout(showcaseSwapTimer);
+  const existing = [...wrap.querySelectorAll('.poster-strip')];
+  existing.forEach((el, i) => {
+    el.style.transitionDelay = `${i * 55}ms`;
+    el.classList.remove('poster-in');
+    el.classList.add('poster-out');
+  });
+  showcaseSwapTimer = setTimeout(() => {
+    buildShowcaseCards(wrap, picks, true);
+    preloadShowcaseTrio((showcaseIdx + 1) % SHOWCASE_TRIOS.length);
+  }, 340);
+}
+
+function scheduleShowcaseCycle() {
+  clearTimeout(showcaseTimer);
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+  showcaseTimer = setTimeout(() => {
+    if (!document.hidden && state.screen === 'home' && state.characters.length) {
+      showcaseIdx = (showcaseIdx + 1) % SHOWCASE_TRIOS.length;
+      renderHomeShowcase(true);
+    }
+    scheduleShowcaseCycle();
+  }, 5500);
 }
 
 function rollBotPair(usedSet) {
@@ -1789,13 +1845,12 @@ async function init() {
   state.selectedAnimeIds = new Set(data.anime.map((a) => a.id));
   net.configure(data.mode, { anime: data.anime, characters: data.characters });
 
-  document.getElementById('hero-meta-text').textContent =
-    `${data.anime.length} АНИМЕ / ${data.characters.length} ГЕРОЕВ / 8 РАУНДОВ`;
-
-  renderHomeShowcase();
+  renderHomeShowcase(false);
+  scheduleShowcaseCycle();
   document.getElementById('btn-shuffle-showcase')?.addEventListener('click', () => {
     showcaseIdx = (showcaseIdx + 1) % SHOWCASE_TRIOS.length;
-    renderHomeShowcase();
+    renderHomeShowcase(true);
+    scheduleShowcaseCycle();
   });
 
   buildAnimeFilterModal();
