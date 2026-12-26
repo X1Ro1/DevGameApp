@@ -1861,6 +1861,7 @@ export class NetworkClient {
     const isAttacker = seatIdx === 1;
     if (action === 'draft_pick') {
       if (sg.phase !== 'draft' || !isDefender) return;
+      if (payload.round !== undefined && Number(payload.round) !== sg.round) return;
       const idx = Math.max(0, Math.min(sg.triple.length - 1, Number(payload.index) || 0));
       sg.triple.forEach((ch, i) => {
         if (i === idx) sg.defenders.push(makeSiegeUnit(ch, 'defender'));

@@ -593,6 +593,14 @@ export class SiegeViewController {
     this.currentBeatSnapshot = null;
     this.lastSpinKey = '';
     this.lastBoutKey = '';
+    this.lastSeriesId = '';
+    this.lastResultKey = '';
+    this.lastDraftChoicesKey = '';
+    this.serverNowOffset = 0;
+    this.isPickingDraft = false;
+    this.isPickingUnit = false;
+    this.spinFallbackTimer = null;
+    this.botTimers = [];
 
     let resizeTimer = null;
     window.addEventListener('resize', () => {
@@ -634,15 +642,69 @@ export class SiegeViewController {
     });
   }
 
-  destroy() {
-    this.aborted = true;
-    this.boutRunId += 1;
-    this.currentBeatSnapshot = null;
+  clearTimers() {
+    if (this.spinFallbackTimer) {
+      clearTimeout(this.spinFallbackTimer);
+      this.spinFallbackTimer = null;
+    }
+    if (Array.isArray(this.botTimers)) {
+      for (const t of this.botTimers) clearTimeout(t);
+      this.botTimers = [];
+    }
+  }
+
+  resetVisuals() {
     for (const sp of this.spinners) sp.stop();
     this.animator.stop();
     this.skillBanner?.classList.add('hidden');
     this.boutOverlay?.classList.add('hidden');
     this.resultOverlay?.classList.add('hidden');
+    this.draftPhase?.classList.add('hidden');
+    this.arenaPhase?.classList.add('hidden');
+    for (const id of [
+      'siege-triple-cards',
+      'siege-draft-def-list',
+      'siege-draft-atk-list',
+      'siege-def-ring',
+      'siege-atk-ring',
+      'siege-bout-log',
+      'siege-bout-atk-skills',
+      'siege-bout-def-skills',
+      'siege-track-0',
+      'siege-track-1',
+      'siege-track-2'
+    ]) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '';
+    }
+    const defCnt = document.getElementById('siege-draft-def-count');
+    const atkCnt = document.getElementById('siege-draft-atk-count');
+    if (defCnt) defCnt.textContent = '0 / 5';
+    if (atkCnt) atkCnt.textContent = '0 / 10';
+    const prompt = document.getElementById('siege-draft-prompt');
+    if (prompt) prompt.textContent = 'Рулетка крутится...';
+    const rematchBtn = document.getElementById('btn-siege-rematch');
+    if (rematchBtn) {
+      rematchBtn.disabled = false;
+      rematchBtn.innerHTML = `${iconSvg('refresh')}<span>РЕВАНШ</span>`;
+    }
+  }
+
+  destroy() {
+    this.aborted = true;
+    this.boutRunId += 1;
+    this.clearTimers();
+    this.currentBeatSnapshot = null;
+    this.game = null;
+    this.lastSpinKey = '';
+    this.lastBoutKey = '';
+    this.lastSeriesId = '';
+    this.lastResultKey = '';
+    this.lastDraftChoicesKey = '';
+    this.isPickingDraft = false;
+    this.isPickingUnit = false;
+    this.speed = 1;
+    this.resetVisuals();
   }
 
   showSkillBanner(actorName, skillName, color) {
@@ -704,6 +766,7 @@ export class SiegeViewController {
       winner: null,
       seriesId: `siege_${Date.now()}_${Math.floor(Math.random() * 9999)}`
     };
+    this.lastSeriesId = this.game.seriesId;
     this.syncSpeedBtn();
     this.nextBotDraftRound();
   }
@@ -732,11 +795,12 @@ export class SiegeViewController {
     this.renderTripleChoices(g.myRole === 'defender');
 
     if (g.myRole !== 'defender') {
-      setTimeout(() => {
+      const bt = setTimeout(() => {
         if (this.aborted || this.game !== g || g.phase !== 'draft') return;
         const botPick = pickSiegeBotTripleIndex(g.triple, g.difficulty);
         this.commitDraftPick(botPick);
       }, 950);
+      this.botTimers.push(bt);
     }
   }
 
@@ -832,13 +896,27 @@ export class SiegeViewController {
       const act = document.createElement('button');
       act.type = 'button';
       act.className = 'cta-btn cta-yellow compact siege-pick-btn';
-      act.textContent = canPick ? 'В ЗАЩИТУ' : 'ОЖИДАНИЕ...';
-      act.disabled = !canPick;
-      if (canPick) {
+      const activePick = canPick && !this.isPickingDraft;
+      act.textContent = canPick ? (this.isPickingDraft ? 'ОТПРАВКА...' : 'В ЗАЩИТУ') : 'ОЖИДАНИЕ...';
+      act.disabled = !activePick;
+      if (activePick) {
         card.addEventListener('click', () => {
+          if (this.isPickingDraft || this.aborted || this.game?.phase !== 'draft') return;
+          this.isPickingDraft = true;
+          cards.querySelectorAll('.siege-pick-card').forEach((c) => {
+            c.classList.remove('clickable');
+            c.classList.add('waiting');
+          });
+          cards.querySelectorAll('.siege-pick-btn').forEach((b) => {
+            b.disabled = true;
+            b.textContent = 'ВЫБРАНО';
+          });
           sound.pickLock();
-          if (g.isOnline) this.onOnlineAction?.('draft_pick', { index: idx });
-          else this.commitDraftPick(idx);
+          if (g.isOnline) this.onOnlineAction?.('draft_pick', { index: idx, round: g.round });
+          else {
+            this.isPickingDraft = false;
+            this.commitDraftPick(idx);
+          }
         });
       }
       card.append(img, meta, act);
@@ -913,7 +991,7 @@ export class SiegeViewController {
       const card = document.createElement('button');
       card.type = 'button';
       const isSelected = u.id === activeId;
-      const canClick = selectable && u.alive && u.hp > 0;
+      const canClick = selectable && u.alive && u.hp > 0 && !this.isPickingUnit;
       card.className = `siege-unit-card ${role} ${u.alive ? '' : 'dead'} ${isSelected ? 'selected' : ''} ${canClick ? 'selectable' : ''}`;
       card.disabled = !canClick;
 
@@ -959,9 +1037,15 @@ export class SiegeViewController {
       card.append(wrap, nm, bar, hpTxt);
       if (canClick) {
         card.addEventListener('click', () => {
+          if (this.isPickingUnit || this.aborted || this.game?.phase !== 'select') return;
           sound.pickLock();
-          if (this.game.isOnline) this.onOnlineAction?.('select_unit', { role, unitId: u.id });
-          else this.commitSelection(role, u.id);
+          if (this.game.isOnline) {
+            this.isPickingUnit = true;
+            container.querySelectorAll('.siege-unit-card').forEach((b) => { b.disabled = true; });
+            this.onOnlineAction?.('select_unit', { role, unitId: u.id });
+          } else {
+            this.commitSelection(role, u.id);
+          }
         });
       }
       container.appendChild(card);
@@ -972,18 +1056,20 @@ export class SiegeViewController {
     const g = this.game;
     if (!g || g.isOnline || g.phase !== 'select' || this.aborted) return;
     if (!g.activeAttackerId && g.myRole === 'defender') {
-      setTimeout(() => {
+      const bt = setTimeout(() => {
         if (this.aborted || this.game !== g || g.phase !== 'select' || g.activeAttackerId) return;
         const pickId = pickSiegeBotUnitId(g.attackers, null, g.difficulty);
         if (pickId) this.commitSelection('attacker', pickId);
       }, 650);
+      this.botTimers.push(bt);
     } else if (g.activeAttackerId && !g.activeDefenderId && g.myRole === 'attacker') {
       const atkU = g.attackers.find((u) => u.id === g.activeAttackerId);
-      setTimeout(() => {
+      const bt = setTimeout(() => {
         if (this.aborted || this.game !== g || g.phase !== 'select' || g.activeDefenderId) return;
         const pickId = pickSiegeBotUnitId(g.defenders, atkU?.char || null, g.difficulty);
         if (pickId) this.commitSelection('defender', pickId);
       }, 720);
+      this.botTimers.push(bt);
     }
   }
 
@@ -1197,13 +1283,41 @@ export class SiegeViewController {
   syncOnlineState(room) {
     const sg = room?.siege;
     if (!sg) return;
+    // Re-enable controller when entering online Siege after lobby/exit called destroy()
+    this.aborted = false;
+    if (typeof room.serverNow === 'number') {
+      this.serverNowOffset = room.serverNow - Date.now();
+    }
+    const serverNow = () => Date.now() + this.serverNowOffset;
+
     const me = room.players?.find((p) => p?.isYou);
     const myRole = me?.slotIdx === 0 ? 'defender' : 'attacker';
     const defPlayer = room.players?.[0];
     const atkPlayer = room.players?.[1];
-    this.pool = sg.pool || this.pool;
+    if (Array.isArray(sg.pool) && sg.pool.length) this.pool = sg.pool;
 
-    const prevPhase = this.game?.phase;
+    const nextSeriesId = `online_siege_${room.code}_${sg.matchSeq || 1}`;
+    const isNewMatch = nextSeriesId !== this.lastSeriesId;
+    if (isNewMatch) {
+      this.boutRunId += 1;
+      this.clearTimers();
+      this.currentBeatSnapshot = null;
+      this.lastSpinKey = '';
+      this.lastBoutKey = '';
+      this.lastResultKey = '';
+      this.lastDraftChoicesKey = '';
+      this.isPickingDraft = false;
+      this.isPickingUnit = false;
+      this.speed = 1;
+      this.resetVisuals();
+      this.syncSpeedBtn();
+      this.lastSeriesId = nextSeriesId;
+    }
+
+    const prevPhase = isNewMatch ? null : this.game?.phase;
+    const prevRound = isNewMatch ? 0 : (this.game?.round || 0);
+    const prevAtkId = isNewMatch ? null : (this.game?.activeAttackerId || null);
+    const prevDefId = isNewMatch ? null : (this.game?.activeDefenderId || null);
     this.game = {
       isOnline: true,
       code: room.code,
@@ -1222,39 +1336,66 @@ export class SiegeViewController {
       activeDefenderId: sg.activeDefenderId || null,
       recallUsed: Boolean(sg.recallUsed),
       winner: sg.winner || null,
-      seriesId: `online_siege_${room.code}_${sg.matchSeq || 1}`
+      seriesId: nextSeriesId
     };
 
     if (sg.phase === 'draft') {
+      if (sg.round !== prevRound) this.isPickingDraft = false;
       this.renderDraftShell();
-      const spinKey = `${room.code}_r${sg.round}_${sg.spinEndsAt}`;
+      const spinKey = `${nextSeriesId}_r${sg.round}_${sg.spinEndsAt}`;
+      const revealChoices = () => {
+        if (this.aborted || !this.game || this.game.seriesId !== nextSeriesId || this.game.phase !== 'draft') return;
+        if (this.lastSpinKey !== spinKey) return;
+        if (this.lastDraftChoicesKey === spinKey) return;
+        this.lastDraftChoicesKey = spinKey;
+        this.renderTripleChoices(this.game.myRole === 'defender');
+      };
+
       if (spinKey !== this.lastSpinKey && sg.triple?.length === 3) {
         this.lastSpinKey = spinKey;
-        const leftMs = Math.max(1200, Math.min(4800, (sg.spinEndsAt || 0) - (room.serverNow || Date.now())));
+        this.lastDraftChoicesKey = '';
+        this.isPickingDraft = false;
+        this.clearTimers();
+        const cards = document.getElementById('siege-triple-cards');
+        if (cards) cards.innerHTML = '';
+        const prompt = document.getElementById('siege-draft-prompt');
+        if (prompt) prompt.textContent = 'Рулетка крутится...';
+
+        const leftMs = Math.max(1000, Math.min(4800, (sg.spinEndsAt || 0) - serverNow()));
+        const safePool = this.pool && this.pool.length >= 3 ? this.pool : sg.triple;
         Promise.all([
-          this.spinners[0].spin(this.pool, sg.triple[0], Math.max(900, leftMs - 1400)),
-          this.spinners[1].spin(this.pool, sg.triple[1], Math.max(1050, leftMs - 700)),
-          this.spinners[2].spin(this.pool, sg.triple[2], leftMs)
-        ]).then(() => {
-          if (!this.aborted && this.game?.phase === 'draft') {
-            this.renderTripleChoices(this.game.myRole === 'defender');
-          }
-        });
-      } else if (Date.now() >= (sg.spinEndsAt || 0)) {
-        this.renderTripleChoices(myRole === 'defender');
+          this.spinners[0].spin(safePool, sg.triple[0], Math.max(700, leftMs - 1400)),
+          this.spinners[1].spin(safePool, sg.triple[1], Math.max(850, leftMs - 700)),
+          this.spinners[2].spin(safePool, sg.triple[2], leftMs)
+        ]).then(revealChoices).catch(revealChoices);
+
+        // Safety fallback in case mobile browser suspends rAF during spin
+        this.spinFallbackTimer = setTimeout(() => {
+          this.spinFallbackTimer = null;
+          revealChoices();
+        }, leftMs + 250);
+      } else if (serverNow() >= (sg.spinEndsAt || 0) && this.lastDraftChoicesKey !== spinKey) {
+        revealChoices();
       }
     } else if (sg.phase === 'select') {
+      if (prevPhase === 'bout' || prevPhase === 'draft' || prevAtkId !== this.game.activeAttackerId || prevDefId !== this.game.activeDefenderId) {
+        this.isPickingUnit = false;
+      }
       if (prevPhase === 'bout') {
         this.boutRunId += 1;
+        this.currentBeatSnapshot = null;
+        this.lastBoutKey = '';
         this.hideSkillBanner();
         this.animator.stop();
       }
       this.enterArenaPhase();
     } else if (sg.phase === 'bout' && sg.bout) {
+      this.isPickingUnit = false;
       this.draftPhase?.classList.add('hidden');
       this.arenaPhase?.classList.remove('hidden');
+      this.resultOverlay?.classList.add('hidden');
       this.renderFormation();
-      const bKey = `${room.code}_${sg.bout.seed}_${sg.bout.attackerId}_${sg.bout.defenderId}`;
+      const bKey = `${nextSeriesId}_${sg.bout.seed}_${sg.bout.attackerId}_${sg.bout.defenderId}`;
       if (bKey !== this.lastBoutKey) {
         this.lastBoutKey = bKey;
         const atkU = sg.attackers.find((u) => u.id === sg.bout.attackerId);
@@ -1263,13 +1404,30 @@ export class SiegeViewController {
       }
     } else if (sg.phase === 'finished') {
       this.boutRunId += 1;
+      this.clearTimers();
+      this.currentBeatSnapshot = null;
       this.hideSkillBanner();
       this.animator.stop();
       this.boutOverlay?.classList.add('hidden');
       this.draftPhase?.classList.add('hidden');
       this.arenaPhase?.classList.remove('hidden');
       this.renderFormation();
-      this.showResult();
+      if (this.lastResultKey !== nextSeriesId) {
+        this.lastResultKey = nextSeriesId;
+        this.showResult();
+      } else {
+        this.resultOverlay?.classList.remove('hidden');
+      }
+      const rematchBtn = document.getElementById('btn-siege-rematch');
+      if (rematchBtn) {
+        const votes = Array.isArray(room.rematchVotes) ? room.rematchVotes : [];
+        const myVote = typeof me?.slotIdx === 'number' ? Boolean(votes[me.slotIdx]) : false;
+        const count = votes.filter(Boolean).length;
+        rematchBtn.disabled = myVote;
+        rematchBtn.innerHTML = myVote
+          ? `${iconSvg('refresh')}<span>ОЖИДАНИЕ (${count}/2)...</span>`
+          : `${iconSvg('refresh')}<span>${count > 0 ? `РЕВАНШ (${count}/2)` : 'РЕВАНШ'}</span>`;
+      }
     }
   }
 
