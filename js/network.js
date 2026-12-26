@@ -4,6 +4,7 @@ import {
   SIEGE_MAX_RECALLS,
   SIEGE_PICK_SECONDS,
   SIEGE_ROUNDS,
+  applySiegePostBoutFatigue,
   calcSiegeTeamBuffs,
   getSiegeRoundFirstPicker,
   makeSiegeUnit,
@@ -12,7 +13,7 @@ import {
   pickSiegeBotUnitId,
   rollSiegeTriple,
   simulateSiegeBout
-} from '../shared/siegeEngine.js?v=1.5.0.5';
+} from '../shared/siegeEngine.js?v=1.5.0.7';
 import { ChunkReassembler, MQTT_TOPIC_PREFIX, MqttBrokerPool, makeChunkPackets } from './mqttRelay.js?v=1.5.0.5';
 
 const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
@@ -1600,7 +1601,8 @@ export class NetworkClient {
         maxHp: u.maxHp,
         hp: u.hp,
         alive: Boolean(u.alive),
-        kills: u.kills || 0
+        kills: u.kills || 0,
+        fatigueLevel: u.fatigueLevel || 0
       } : u);
       siegeView = {
         matchSeq: room.siege.matchSeq,
@@ -2245,6 +2247,7 @@ export class NetworkClient {
       const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
       if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
       if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+      applySiegePostBoutFatigue(sg, sg.activeAttackerId, sg.activeDefenderId);
       sg.recallsLeft = left - 1;
       sg.recallUsed = sg.recallsLeft <= 0;
       sg.bout = null;
@@ -2268,6 +2271,7 @@ export class NetworkClient {
       const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
       if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
       if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+      applySiegePostBoutFatigue(sg, sg.activeAttackerId, sg.activeDefenderId);
       sg.defSwapsLeft = swapsLeft - 1;
       sg.swappedOutId = sg.activeDefenderId;
       sg.bout = null;
@@ -2302,6 +2306,7 @@ export class NetworkClient {
         if (atkU) atkU.kills += 1;
         sg.activeDefenderId = null;
       }
+      applySiegePostBoutFatigue(sg, sg.bout.attackerId, sg.bout.defenderId);
       sg.swappedOutId = null;
       sg.bout = null;
       const defAlive = sg.defenders.some((u) => u.alive);

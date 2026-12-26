@@ -8,17 +8,19 @@ import {
   SIEGE_MAX_RECALLS,
   SIEGE_PICK_SECONDS,
   SIEGE_ROUNDS,
+  applySiegePostBoutFatigue,
   calcSiegePower,
   calcSiegeTeamBuffs,
   formatSiegeTeamBuffs,
   getSiegeRoundFirstPicker,
+  getSiegeStaminaPct,
   makeSiegeUnit,
   pickSiegeBotAttackerTripleIndex,
   pickSiegeBotTripleIndex,
   pickSiegeBotUnitId,
   rollSiegeTriple,
   simulateSiegeBout
-} from '../shared/siegeEngine.js?v=1.5.0.5';
+} from '../shared/siegeEngine.js?v=1.5.0.7';
 
 function makeAvatarImgSrc(avatarUrl, name) {
   if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('data:image/')) {
@@ -1311,7 +1313,13 @@ export class SiegeViewController {
       hpTxt.className = 'siege-u-hptxt';
       hpTxt.textContent = u.alive ? `${Math.round(u.hp)} / ${u.maxHp}` : 'KO';
 
-      card.append(wrap, nm, bar, hpTxt);
+      const stamPct = getSiegeStaminaPct(u.fatigueLevel);
+      const stam = document.createElement('div');
+      const stamCls = stamPct >= 90 ? 'high' : (stamPct >= 50 ? 'mid' : (stamPct >= 10 ? 'low' : 'zero'));
+      stam.className = `siege-u-stam ${stamCls}`;
+      stam.textContent = u.alive ? `Вын. ${stamPct}%` : '';
+
+      card.append(wrap, nm, bar, hpTxt, stam);
       if (canClick) {
         card.addEventListener('click', () => {
           if (this.isPickingUnit || this.aborted || this.game?.phase !== 'select') return;
@@ -1406,8 +1414,10 @@ export class SiegeViewController {
 
     this.boutOverlay?.classList.remove('hidden');
     this.hideSkillBanner();
-    document.getElementById('siege-bout-atk-name').textContent = atkU.char.nameRu;
-    document.getElementById('siege-bout-def-name').textContent = defU.char.nameRu;
+    const atkStam = getSiegeStaminaPct(atkU.fatigueLevel);
+    const defStam = getSiegeStaminaPct(defU.fatigueLevel);
+    document.getElementById('siege-bout-atk-name').textContent = `${atkU.char.nameRu} (${atkStam}%)`;
+    document.getElementById('siege-bout-def-name').textContent = `${defU.char.nameRu} (${defStam}%)`;
 
     const atkFill = document.getElementById('siege-bout-atk-fill');
     const atkTrail = document.getElementById('siege-bout-atk-trail');
@@ -1541,6 +1551,7 @@ export class SiegeViewController {
     const defU = g.defenders.find((u) => u.id === g.activeDefenderId);
     if (atkU) atkU.hp = Math.max(1, Math.round(snap.atkHp));
     if (defU) defU.hp = Math.max(1, Math.round(snap.defHp));
+    applySiegePostBoutFatigue(g, g.activeAttackerId, g.activeDefenderId);
     g.recallsLeft = recallsLeft - 1;
     g.recallUsed = g.recallsLeft <= 0;
     g.activeAttackerId = null;
@@ -1577,6 +1588,7 @@ export class SiegeViewController {
     const defU = g.defenders.find((u) => u.id === g.activeDefenderId);
     if (atkU) atkU.hp = Math.max(1, Math.round(snap.atkHp));
     if (defU) defU.hp = Math.max(1, Math.round(snap.defHp));
+    applySiegePostBoutFatigue(g, g.activeAttackerId, g.activeDefenderId);
     g.defSwapsLeft = swapsLeft - 1;
     g.swappedOutId = g.activeDefenderId;
     g.activeDefenderId = null;
@@ -1604,6 +1616,7 @@ export class SiegeViewController {
       atkU.kills += 1;
       g.activeDefenderId = null;
     }
+    applySiegePostBoutFatigue(g, atkU.id, defU.id);
     g.swappedOutId = null;
     this.currentBeatSnapshot = null;
 

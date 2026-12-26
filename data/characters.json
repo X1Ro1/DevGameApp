@@ -639,13 +639,13 @@
     "image": "/images/chars/kenpachi_zaraki.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b909-slhoFBon7oiH.jpg",
     "stats": {
-      "str": 95,
-      "spd": 86,
-      "agi": 74,
-      "abl": 88,
+      "str": 97,
+      "spd": 89,
+      "agi": 76,
+      "abl": 91,
       "iq": 48,
-      "sta": 95,
-      "wil": 94,
+      "sta": 96,
+      "wil": 96,
       "lck": 54
     },
     "ability": {
@@ -654,13 +654,13 @@
       "desc": "Чем тяжелее раны, тем свирепее реяцу и удары",
       "tag": "Разгон + Второе дыхание + Крит",
       "fx": {
-        "rampPerRound": 0.06,
+        "rampPerRound": 0.08,
         "deathSave": {
           "pct": 0.2,
           "buff": 0.18,
           "shield": 0
         },
-        "bonusDmg": 108,
+        "bonusDmg": 124,
         "scaleStat": "str",
         "passiveCat": "str"
       }
@@ -1008,12 +1008,12 @@
     "image": "/images/chars/yhwach.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b68537-iUYuTUyHRJpf.png",
     "stats": {
-      "str": 92,
-      "spd": 92,
+      "str": 90,
+      "spd": 90,
       "agi": 86,
-      "abl": 99,
+      "abl": 97,
       "iq": 90,
-      "sta": 94,
+      "sta": 92,
       "wil": 94,
       "lck": 78
     },
@@ -3357,12 +3357,12 @@
     "stats": {
       "str": 100,
       "spd": 99,
-      "agi": 92,
-      "abl": 96,
+      "agi": 96,
+      "abl": 100,
       "iq": 50,
       "sta": 100,
-      "wil": 94,
-      "lck": 86
+      "wil": 99,
+      "lck": 92
     },
     "ability": {
       "name": "Серьёзная серия: Серьёзный удар",
@@ -3370,8 +3370,8 @@
       "desc": "Один ленивый кулак расщепляет атмосферу надвое",
       "tag": "Серьёзный удар: Игнор щита",
       "fx": {
-        "bonusDmg": 175,
-        "trueDmg": 95,
+        "bonusDmg": 195,
+        "trueDmg": 110,
         "scaleStat": "str",
         "shieldStart": 0.18,
         "critForce": true,
@@ -3787,14 +3787,14 @@
     "image": "/images/chars/metal_bat.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89156-kGKJyhWnCTHy.png",
     "stats": {
-      "str": 78,
-      "spd": 68,
-      "agi": 64,
-      "abl": 68,
+      "str": 83,
+      "spd": 72,
+      "agi": 68,
+      "abl": 73,
       "iq": 48,
-      "sta": 86,
-      "wil": 92,
-      "lck": 72
+      "sta": 88,
+      "wil": 94,
+      "lck": 74
     },
     "ability": {
       "name": "Боевой Дух",
@@ -3808,7 +3808,7 @@
           "buff": 0.2,
           "shield": 60
         },
-        "bonusDmg": 84,
+        "bonusDmg": 96,
         "scaleStat": "wil",
         "passiveCat": "wil"
       }
@@ -4483,12 +4483,12 @@
     "image": "/images/chars/reinhard_rezero.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b88577-nrwzPBVwqAfO.png",
     "stats": {
-      "str": 94,
-      "spd": 94,
-      "agi": 93,
-      "abl": 99,
+      "str": 92,
+      "spd": 92,
+      "agi": 91,
+      "abl": 97,
       "iq": 76,
-      "sta": 95,
+      "sta": 92,
       "wil": 92,
       "lck": 97
     },
@@ -4504,7 +4504,7 @@
           "buff": 0.16,
           "shield": 140
         },
-        "dodgeAdd": 0.28,
+        "dodgeAdd": 0.24,
         "trueDmg": 72,
         "bonusDmg": 96,
         "scaleStat": "abl",
@@ -4918,12 +4918,12 @@
     "image": "/images/chars/orsted.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b187382-NBP6I5OKXHH9.png",
     "stats": {
-      "str": 94,
-      "spd": 93,
+      "str": 92,
+      "spd": 91,
       "agi": 91,
-      "abl": 97,
+      "abl": 95,
       "iq": 90,
-      "sta": 95,
+      "sta": 93,
       "wil": 94,
       "lck": 66
     },
@@ -8453,12 +8453,12 @@
     "image": "/images/chars/sung_jinwoo.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png",
     "stats": {
-      "str": 94,
-      "spd": 95,
-      "agi": 94,
+      "str": 92,
+      "spd": 93,
+      "agi": 92,
       "abl": 96,
       "iq": 80,
-      "sta": 94,
+      "sta": 92,
       "wil": 95,
       "lck": 80
     },
@@ -9312,12 +9312,12 @@
     "image": "/images/chars/rimuru_tempest.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b123962-eL9yGV0NLMF7.png",
     "stats": {
-      "str": 90,
-      "spd": 92,
+      "str": 88,
+      "spd": 90,
       "agi": 88,
-      "abl": 100,
+      "abl": 98,
       "iq": 96,
-      "sta": 97,
+      "sta": 94,
       "wil": 92,
       "lck": 89
     },
@@ -9327,13 +9327,13 @@
       "desc": "Поглощает атаку врага и мгновенно выстраивает контру",
       "tag": "Поглощение + Копия + Щит 180",
       "fx": {
-        "lifestealPct": 0.38,
+        "lifestealPct": 0.34,
         "copyPct": 0.12,
         "shieldHp": 180,
         "shieldStart": 0.12,
         "bonusDmg": 98,
         "scaleStat": "abl",
-        "healFlat": 110,
+        "healFlat": 95,
         "passiveCat": "iq"
       }
     }
@@ -9424,12 +9424,12 @@
     "image": "/images/chars/diablo_slime.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131033-0LguIALHCBEH.jpg",
     "stats": {
-      "str": 88,
-      "spd": 92,
-      "agi": 92,
+      "str": 86,
+      "spd": 90,
+      "agi": 90,
       "abl": 96,
       "iq": 93,
-      "sta": 91,
+      "sta": 89,
       "wil": 95,
       "lck": 78
     },
@@ -9712,12 +9712,12 @@
     "image": "/images/chars/guy_crimson.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b131048-uC7YdMAMSyzg.jpg",
     "stats": {
-      "str": 92,
-      "spd": 95,
-      "agi": 93,
+      "str": 90,
+      "spd": 93,
+      "agi": 91,
       "abl": 98,
       "iq": 90,
-      "sta": 94,
+      "sta": 92,
       "wil": 96,
       "lck": 68
     },

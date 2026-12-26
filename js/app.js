@@ -5,7 +5,7 @@ import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
-import { NetworkClient } from './network.js?v=1.5.0.5';
+import { NetworkClient } from './network.js?v=1.5.0.7';
 import {
   MAX_NICK_CHANGES,
   formatWinrate,
@@ -20,7 +20,7 @@ import {
   setNickname
 } from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc, makeFallbackAvatar } from './roulette.js';
-import { SiegeViewController } from './siegeView.js?v=1.5.0.6';
+import { SiegeViewController } from './siegeView.js?v=1.5.0.7';
 
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',

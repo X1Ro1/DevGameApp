@@ -78,9 +78,9 @@ const SIGNATURE_SKILLS = {
     { name: 'Сэнкей', kind: 'burst', power: 1.48, cd: 3, tag: 'Финал', desc: 'Замкнутый круг клинков без выхода' }
   ],
   kenpachi_zaraki: [
-    { name: 'Безумный взмах', kind: 'attack', power: 1.18, cd: 1, tag: 'Сила', desc: 'Тяжелый рубящий удар без защиты' },
-    { name: 'Снятие повязки', kind: 'buff', power: 1.22, cd: 2, tag: 'Ярость', desc: 'Освобождает реацу и усиливает атаки' },
-    { name: 'Нодзараши', kind: 'burst', power: 1.56, cd: 3, tag: 'Раскол', desc: 'Огромный топор крушит любую броню' }
+    { name: 'Безумный взмах', kind: 'attack', power: 1.24, cd: 1, tag: 'Сила', desc: 'Тяжелый рубящий удар без защиты' },
+    { name: 'Снятие повязки', kind: 'buff', power: 1.25, cd: 2, tag: 'Урон x2', noHeal: true, dmgDouble: true, desc: 'Снимает повязку: урон x2 без лечения' },
+    { name: 'Нодзараши', kind: 'burst', power: 1.64, cd: 3, tag: 'Раскол', desc: 'Огромный топор крушит любую броню' }
   ],
   yhwach: [
     { name: 'Хайлиг Пфайль', kind: 'multi', power: 1.12, cd: 1, tag: 'Залп', desc: 'Серия священных стрел' },
@@ -132,9 +132,14 @@ const SIGNATURE_SKILLS = {
 
   // One Punch Man
   saitama: [
-    { name: 'Обычный удар', kind: 'attack', power: 1.18, cd: 1, tag: 'Удар', desc: 'Небрежный взмах с абсурдной отдачей' },
-    { name: 'Последовательные удары', kind: 'multi', power: 1.32, cd: 2, tag: 'Серия', desc: 'Шквал кулаков на полной скорости' },
-    { name: 'Серьезный удар', kind: 'trueDmg', power: 1.62, cd: 3, tag: 'Серьезно', desc: 'Ударная волна сносит все на пути' }
+    { name: 'Обычный удар', kind: 'attack', power: 1.38, cd: 1, tag: 'Удар', desc: 'Небрежный взмах с абсурдной отдачей' },
+    { name: 'Последовательные удары', kind: 'multi', power: 1.54, cd: 2, tag: 'Серия', desc: 'Шквал кулаков на полной скорости' },
+    { name: 'Серьезный удар', kind: 'trueDmg', power: 1.88, cd: 3, tag: 'Серьезно', desc: 'Ударная волна сносит все на пути' }
+  ],
+  metal_bat: [
+    { name: 'Свинг битой', kind: 'attack', power: 1.14, cd: 1, tag: 'Дух', desc: 'Тяжелый удар стальной битой' },
+    { name: 'Боевой дух', kind: 'buff', power: 1.22, cd: 2, tag: 'x1.05/удар', noHeal: true, desc: 'Каждый пропущенный удар усиливает урон в 1.05 раза' },
+    { name: 'Дикое комбо', kind: 'multi', power: 1.52, cd: 3, tag: 'Разнос', desc: 'Шквал ударов на пределе ярости' }
   ],
   garou: [
     { name: 'Поток воды и камня', kind: 'counter', power: 1.12, cd: 1, tag: 'Контра', desc: 'Перенаправляет силу врага обратно' },

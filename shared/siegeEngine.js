@@ -1,7 +1,7 @@
 // Siege 5v10 mode engine (pure deterministic ES module for browser, P2P host, and server.js).
 
 import { createRng, pickBotSlot } from './battleEngine.js';
-import { getCustomSkills } from './customSkills.js';
+import { getCustomSkills } from './customSkills.js?v=1.5.0.7';
 
 export const SIEGE_ROUNDS = 5;
 export const SIEGE_DEFENDER_HP_MULT = 1.2;
@@ -9,6 +9,52 @@ export const SIEGE_SPIN_MAX_MS = 5200; // Strictly under 6 seconds for all 3 cha
 export const SIEGE_PICK_SECONDS = 20;
 export const SIEGE_MAX_RECALLS = 2;
 export const SIEGE_MAX_DEF_SWAPS = 1;
+
+// Fatigue drop per consecutive bout fought: 0%, 10%, 30%, 50%, 70%, 90%, 100% (almost zero stats floor).
+export const SIEGE_FATIGUE_DROPS = [0, 0.10, 0.30, 0.50, 0.70, 0.90, 1.00];
+
+export function getSiegeFatigueLevel(unit) {
+  return Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(unit?.fatigueLevel) || 0)));
+}
+
+export function getSiegeStaminaPct(fatigueLevel = 0) {
+  const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(fatigueLevel) || 0)));
+  return Math.max(0, Math.round((1 - SIEGE_FATIGUE_DROPS[lvl]) * 100));
+}
+
+export function getSiegeFatigueStatMult(fatigueLevel = 0) {
+  const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(fatigueLevel) || 0)));
+  const drop = SIEGE_FATIGUE_DROPS[lvl];
+  // Floor at 0.05 so at 100% fatigue stats are virtually zero without causing 0-damage stalemates.
+  return drop >= 1 ? 0.05 : Number((1 - drop).toFixed(2));
+}
+
+// Units that just fought lose stamina (+1 fatigue level); living bench units rest (-1 fatigue level).
+export function applySiegePostBoutFatigue(sg, foughtAtkId, foughtDefId) {
+  if (!sg) return;
+  const maxLvl = SIEGE_FATIGUE_DROPS.length - 1;
+  const updateList = (list, foughtId) => {
+    for (const u of list || []) {
+      if (!u) continue;
+      if (u.id === foughtId) {
+        u.fatigueLevel = Math.min(maxLvl, getSiegeFatigueLevel(u) + 1);
+      } else if (u.alive && u.hp > 0) {
+        u.fatigueLevel = Math.max(0, getSiegeFatigueLevel(u) - 1);
+      }
+    }
+  };
+  updateList(sg.attackers, foughtAtkId);
+  updateList(sg.defenders, foughtDefId);
+}
+
+function scaleStatsByFatigue(stats, mult) {
+  const s = stats || {};
+  const out = {};
+  for (const k of ['str', 'spd', 'agi', 'abl', 'iq', 'sta', 'lck', 'wil']) {
+    out[k] = Number(s[k] ?? 40) * mult;
+  }
+  return out;
+}
 
 // Rounds 1, 3, 5: Defender picks 1 of 3 for defense (other 2 go to attack).
 // Rounds 2, 4: Attacker picks 1 of 3 for attack first, then Defender picks 1 of 2, last goes to attack.
@@ -129,6 +175,7 @@ export function makeSiegeUnit(char, role = 'attacker') {
     hp: maxHp,
     alive: true,
     kills: 0,
+    fatigueLevel: 0,
     skills: getCustomSkills(char)
   };
 }
@@ -175,7 +222,7 @@ export function pickSiegeBotUnitId(units, enemyChar = null, difficulty = 'tactic
   }
   const enemyPow = enemyChar ? calcSiegePower(enemyChar) : 50;
   const scored = alive.map((u) => {
-    const pow = calcSiegePower(u.char);
+    const pow = calcSiegePower(u.char) * getSiegeFatigueStatMult(u.fatigueLevel);
     const hpRatio = u.hp / Math.max(1, u.maxHp);
     let score = pow * 0.85 + hpRatio * 24;
     if (enemyChar) {
@@ -202,6 +249,11 @@ function chooseSkill(unit, st, beatIdx, rng) {
     .filter(({ idx }) => (st.cooldowns[idx] || 0) <= 0);
   if (!ready.length) return { sk: skills[0], idx: 0 };
 
+  // Prefer Kenpachi's eyepatch removal early when not unleashed yet
+  const eyepatch = ready.find((x) => x.sk.dmgDouble);
+  if (eyepatch && !st.eyepatchRemoved && (beatIdx <= 1 || rng() < 0.78)) {
+    return eyepatch;
+  }
   // Prefer signature finisher on big momentum / low HP / later beats
   const fin = ready.find((x) => x.idx === 2);
   if (fin && (beatIdx >= 2 || unit.hp <= unit.maxHp * 0.48 || rng() < 0.36)) {
@@ -228,8 +280,12 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
 
   const atkChar = attackerUnit.char;
   const defChar = defenderUnit.char;
-  const aS = atkChar.stats || {};
-  const dS = defChar.stats || {};
+  const atkFatigueLvl = getSiegeFatigueLevel(attackerUnit);
+  const defFatigueLvl = getSiegeFatigueLevel(defenderUnit);
+  const atkFatigueMult = getSiegeFatigueStatMult(atkFatigueLvl);
+  const defFatigueMult = getSiegeFatigueStatMult(defFatigueLvl);
+  const aS = scaleStatsByFatigue(atkChar.stats, atkFatigueMult);
+  const dS = scaleStatsByFatigue(defChar.stats, defFatigueMult);
 
   const aState = {
     hp: Math.max(1, roundInt(attackerUnit.hp)),
@@ -239,6 +295,8 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
     weaken: 0,
     dot: 0,
     dotLeft: 0,
+    eyepatchRemoved: false,
+    fightingSpiritHits: 0,
     cooldowns: [0, 0, 1]
   };
   const dState = {
@@ -249,6 +307,8 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
     weaken: 0,
     dot: 0,
     dotLeft: 0,
+    eyepatchRemoved: false,
+    fightingSpiritHits: 0,
     cooldowns: [0, 0, 1]
   };
 
@@ -285,6 +345,7 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
       const foeStats = isAtk ? dS : aS;
       const selfBuff = isAtk ? atkTeamBuffs : defTeamBuffs;
       const foeBuff = isAtk ? defTeamBuffs : atkTeamBuffs;
+      const selfFatigue = isAtk ? atkFatigueMult : defFatigueMult;
       const dmgSideMult = (isAtk ? dmgMultAtk : dmgMultDef) * (1 + (selfBuff?.dmgPct || 0)) * (1 - (foeBuff?.dmgReducePct || 0));
 
       const { sk, idx } = chooseSkill(selfUnit, selfSt, b, rng);
@@ -294,10 +355,25 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
       const defStat = (foeStats.sta ?? 40) * 0.32 + (foeStats.agi ?? 40) * 0.28 + (foeStats.wil ?? 40) * 0.16;
       const rawGap = (atkStat - defStat) * 1.15;
 
+      // Kenpachi eyepatch removal doubles outgoing damage (x2.0) with no heal.
+      const eyepatchMult = selfSt.eyepatchRemoved ? 2.0 : 1.0;
+      // Metal Bat gains x1.05 damage after every hit taken (fighting spirit).
+      const spiritMult = selfChar.id === 'metal_bat'
+        ? Math.min(2.5, Math.pow(1.05, selfSt.fightingSpiritHits || 0))
+        : 1.0;
+      const minDmg = selfFatigue <= 0.10 ? 5 : (selfFatigue < 0.5 ? 14 : 36);
+      const maxDmg = selfSt.eyepatchRemoved || selfChar.id === 'saitama' || selfChar.id === 'metal_bat' ? 620 : 420;
+
       let dmg = clamp(
-        (78 + atkStat * 1.45 + rawGap * 0.9) * (sk.power || 1) * (1 + selfSt.buff) * (1 - selfSt.weaken * 0.35) * dmgSideMult,
-        36,
-        360
+        (78 * Math.max(0.2, selfFatigue) + atkStat * 1.45 + rawGap * 0.9)
+          * (sk.power || 1)
+          * (1 + selfSt.buff)
+          * eyepatchMult
+          * spiritMult
+          * (1 - selfSt.weaken * 0.35)
+          * dmgSideMult,
+        minDmg,
+        maxDmg
       );
 
       // Slightly temper early beats on huge stomps so bouts deliver dramatic 10-20s skill exchanges instead of instant 2s KO
@@ -324,12 +400,24 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
       let counterDmg = 0;
       let note = '';
 
-      if (sk.kind === 'buff') {
+      if (sk.dmgDouble) {
+        selfSt.eyepatchRemoved = true;
+        dmg *= 0.65;
+        note = `${selfChar.nameRu} снимает повязку! Урон x2 (без лечения)!`;
+      } else if (sk.kind === 'buff') {
         selfSt.buff = Math.min(0.45, selfSt.buff + 0.14);
-        heal = roundInt(selfSt.maxHp * 0.06);
-        selfSt.hp = Math.min(selfSt.maxHp, selfSt.hp + heal);
-        dmg *= 0.55;
-        note = `${selfChar.nameRu} активирует «${sk.name}» (+14% урона, +${heal} HP)!`;
+        if (!sk.noHeal) {
+          heal = roundInt(selfSt.maxHp * 0.06);
+          selfSt.hp = Math.min(selfSt.maxHp, selfSt.hp + heal);
+          dmg *= 0.55;
+          note = `${selfChar.nameRu} активирует «${sk.name}» (+14% урона, +${heal} HP)!`;
+        } else {
+          dmg *= 0.78;
+          const spTxt = selfChar.id === 'metal_bat' && selfSt.fightingSpiritHits > 0
+            ? `, боевой дух x${Math.min(2.5, Math.pow(1.05, selfSt.fightingSpiritHits)).toFixed(2)}`
+            : '';
+          note = `${selfChar.nameRu} активирует «${sk.name}» (+14% урона${spTxt})!`;
+        }
       } else if (sk.kind === 'shield') {
         shieldGain = roundInt(110 + (selfStats.abl ?? 40) * 1.6);
         selfSt.shield = Math.min(460, selfSt.shield + shieldGain);
@@ -400,6 +488,11 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
         foeSt.hp -= dotDmg;
         foeSt.dotLeft -= 1;
         if (foeSt.dotLeft === 0) foeSt.dot = 0;
+      }
+
+      // Metal Bat fighting spirit: each hit taken boosts future damage by x1.05
+      if (foeChar.id === 'metal_bat' && (finalDmg + dotDmg) > 0) {
+        foeSt.fightingSpiritHits = (foeSt.fightingSpiritHits || 0) + 1;
       }
 
       // Decay weaken slowly

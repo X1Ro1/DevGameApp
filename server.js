@@ -12,6 +12,7 @@ import {
   SIEGE_PICK_SECONDS,
   SIEGE_ROUNDS,
   SIEGE_SPIN_MAX_MS,
+  applySiegePostBoutFatigue,
   calcSiegeTeamBuffs,
   getSiegeRoundFirstPicker,
   makeSiegeUnit,
@@ -216,6 +217,7 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
     const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
     if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
     if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+    applySiegePostBoutFatigue(sg, sg.activeAttackerId, sg.activeDefenderId);
     sg.recallsLeft = left - 1;
     sg.recallUsed = sg.recallsLeft <= 0;
     sg.bout = null;
@@ -239,6 +241,7 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
     const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
     if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
     if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+    applySiegePostBoutFatigue(sg, sg.activeAttackerId, sg.activeDefenderId);
     sg.defSwapsLeft = swapsLeft - 1;
     sg.swappedOutId = sg.activeDefenderId;
     sg.bout = null;
@@ -270,6 +273,7 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
       if (atkU) atkU.kills += 1;
       sg.activeDefenderId = null;
     }
+    applySiegePostBoutFatigue(sg, sg.bout.attackerId, sg.bout.defenderId);
     sg.swappedOutId = null;
     sg.bout = null;
     const defAlive = sg.defenders.some((u) => u.alive);
