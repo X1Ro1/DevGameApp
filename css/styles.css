@@ -5608,6 +5608,14 @@ button.slot-card.suggestable:hover {
 .siege-u-stam.mid { color: #f4d000; }
 .siege-u-stam.low { color: #ff8a1f; }
 .siege-u-stam.zero { color: #ff453a; }
+.siege-u-hp.hidden-hp .siege-u-hp-fill {
+  background: linear-gradient(90deg, #3b3b49, #525263) !important;
+  opacity: 0.7;
+}
+.siege-hp-outer.hidden-hp .hp-bar-fill,
+.siege-hp-outer.hidden-hp .hp-bar-trail {
+  background: linear-gradient(90deg, #3b3b49, #525263) !important;
+}
 
 @keyframes siegeCirclePulse {
   0%, 100% { box-shadow: 0 0 0 3px #09090b; }

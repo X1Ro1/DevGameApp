@@ -20,7 +20,7 @@ import {
   pickSiegeBotUnitId,
   rollSiegeTriple,
   simulateSiegeBout
-} from '../shared/siegeEngine.js?v=1.5.0.7';
+} from '../shared/siegeEngine.js?v=1.5.0.8';
 
 function makeAvatarImgSrc(avatarUrl, name) {
   if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('data:image/')) {
@@ -44,16 +44,20 @@ function skillVisualColor(skillName = '', skillKind = 'attack', isAtk = true) {
   return isAtk ? '#ff4c1f' : '#f4d000';
 }
 
-function setHpBar(fillEl, trailEl, shieldEl, txtEl, hp, maxHp, shield = 0) {
+function setHpBar(fillEl, trailEl, shieldEl, txtEl, hp, maxHp, shield = 0, hidden = false) {
   const safeMax = Math.max(1, maxHp || 1);
-  const ratio = Math.max(0, Math.min(1, (hp || 0) / safeMax)).toFixed(4);
+  const ratio = hidden ? '1' : Math.max(0, Math.min(1, (hp || 0) / safeMax)).toFixed(4);
   if (fillEl) fillEl.style.transform = `scaleX(${ratio})`;
   if (trailEl) trailEl.style.transform = `scaleX(${ratio})`;
-  if (shieldEl) shieldEl.style.transform = `scaleX(${Math.max(0, Math.min(1, (shield || 0) / safeMax)).toFixed(4)})`;
+  if (shieldEl) shieldEl.style.transform = hidden ? 'scaleX(0)' : `scaleX(${Math.max(0, Math.min(1, (shield || 0) / safeMax)).toFixed(4)})`;
   if (txtEl) {
-    txtEl.textContent = shield > 0
-      ? `${Math.round(hp)} (+${Math.round(shield)}) / ${maxHp}`
-      : `${Math.round(hp)} / ${maxHp}`;
+    if (hidden) {
+      txtEl.textContent = shield > 0 ? `HP ??? (+${Math.round(shield)})` : 'HP ???';
+    } else {
+      txtEl.textContent = shield > 0
+        ? `${Math.round(hp)} (+${Math.round(shield)}) / ${maxHp}`
+        : `${Math.round(hp)} / ${maxHp}`;
+    }
   }
 }
 
@@ -1302,18 +1306,19 @@ export class SiegeViewController {
       nm.className = 'siege-u-name';
       nm.textContent = u.char.nameRu.split(' ')[0];
 
+      const isEnemy = role !== (this.game?.myRole || 'defender');
       const bar = document.createElement('div');
-      bar.className = 'siege-u-hp';
+      bar.className = `siege-u-hp${isEnemy && u.alive ? ' hidden-hp' : ''}`;
       const fill = document.createElement('div');
       fill.className = 'siege-u-hp-fill';
-      fill.style.transform = `scaleX(${Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp))).toFixed(3)})`;
+      fill.style.transform = `scaleX(${(isEnemy && u.alive ? 1 : Math.max(0, Math.min(1, u.hp / Math.max(1, u.maxHp)))).toFixed(3)})`;
       bar.appendChild(fill);
 
       const hpTxt = document.createElement('div');
       hpTxt.className = 'siege-u-hptxt';
-      hpTxt.textContent = u.alive ? `${Math.round(u.hp)} / ${u.maxHp}` : 'KO';
+      hpTxt.textContent = !u.alive ? 'KO' : (isEnemy ? 'HP ???' : `${Math.round(u.hp)} / ${u.maxHp}`);
 
-      const stamPct = getSiegeStaminaPct(u.fatigueLevel);
+      const stamPct = getSiegeStaminaPct(u);
       const stam = document.createElement('div');
       const stamCls = stamPct >= 90 ? 'high' : (stamPct >= 50 ? 'mid' : (stamPct >= 10 ? 'low' : 'zero'));
       stam.className = `siege-u-stam ${stamCls}`;
@@ -1414,8 +1419,10 @@ export class SiegeViewController {
 
     this.boutOverlay?.classList.remove('hidden');
     this.hideSkillBanner();
-    const atkStam = getSiegeStaminaPct(atkU.fatigueLevel);
-    const defStam = getSiegeStaminaPct(defU.fatigueLevel);
+    const atkStam = getSiegeStaminaPct(atkU);
+    const defStam = getSiegeStaminaPct(defU);
+    const hideAtkHp = g.myRole !== 'attacker';
+    const hideDefHp = g.myRole !== 'defender';
     document.getElementById('siege-bout-atk-name').textContent = `${atkU.char.nameRu} (${atkStam}%)`;
     document.getElementById('siege-bout-def-name').textContent = `${defU.char.nameRu} (${defStam}%)`;
 
@@ -1430,8 +1437,10 @@ export class SiegeViewController {
     const defTxt = document.getElementById('siege-bout-def-hp');
     const defPanel = document.getElementById('siege-bout-def-panel');
 
-    setHpBar(atkFill, atkTrail, atkSh, atkTxt, atkU.hp, atkU.maxHp, 0);
-    setHpBar(defFill, defTrail, defSh, defTxt, defU.hp, defU.maxHp, 0);
+    atkFill?.parentElement?.classList.toggle('hidden-hp', hideAtkHp);
+    defFill?.parentElement?.classList.toggle('hidden-hp', hideDefHp);
+    setHpBar(atkFill, atkTrail, atkSh, atkTxt, atkU.hp, atkU.maxHp, 0, hideAtkHp);
+    setHpBar(defFill, defTrail, defSh, defTxt, defU.hp, defU.maxHp, 0, hideDefHp);
     this.renderSkillPills('siege-bout-atk-skills', bout.attackerSkills);
     this.renderSkillPills('siege-bout-def-skills', bout.defenderSkills);
 
@@ -1497,8 +1506,12 @@ export class SiegeViewController {
         else if (act.heal > 0) sound.heal();
         else sound.clash(false);
 
-        setHpBar(atkFill, atkTrail, atkSh, atkTxt, act.atkHpAfter, atkU.maxHp, act.atkShieldAfter);
-        setHpBar(defFill, defTrail, defSh, defTxt, act.defHpAfter, defU.maxHp, act.defShieldAfter);
+        const maskAtk = hideAtkHp && act.atkHpAfter > 0;
+        const maskDef = hideDefHp && act.defHpAfter > 0;
+        atkFill?.parentElement?.classList.toggle('hidden-hp', maskAtk);
+        defFill?.parentElement?.classList.toggle('hidden-hp', maskDef);
+        setHpBar(atkFill, atkTrail, atkSh, atkTxt, act.atkHpAfter, atkU.maxHp, act.atkShieldAfter, maskAtk);
+        setHpBar(defFill, defTrail, defSh, defTxt, act.defHpAfter, defU.maxHp, act.defShieldAfter, maskDef);
 
         if (act.dmg > 0) {
           const hitPanel = isAtk ? defPanel : atkPanel;

@@ -13,7 +13,7 @@ import {
   pickSiegeBotUnitId,
   rollSiegeTriple,
   simulateSiegeBout
-} from '../shared/siegeEngine.js?v=1.5.0.7';
+} from '../shared/siegeEngine.js?v=1.5.0.8';
 import { ChunkReassembler, MQTT_TOPIC_PREFIX, MqttBrokerPool, makeChunkPackets } from './mqttRelay.js?v=1.5.0.5';
 
 const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
@@ -1602,6 +1602,7 @@ export class NetworkClient {
         hp: u.hp,
         alive: Boolean(u.alive),
         kills: u.kills || 0,
+        staminaPct: typeof u.staminaPct === 'number' ? u.staminaPct : 100,
         fatigueLevel: u.fatigueLevel || 0
       } : u);
       siegeView = {

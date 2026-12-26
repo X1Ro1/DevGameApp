@@ -453,7 +453,7 @@
     "image": "/images/chars/sakura_haruno.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b145-IorfpI8arxeX.png",
     "stats": {
-      "str": 82,
+      "str": 67,
       "spd": 66,
       "agi": 68,
       "abl": 74,
@@ -716,12 +716,12 @@
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png",
     "stats": {
       "str": 78,
-      "spd": 88,
+      "spd": 90,
       "agi": 88,
       "abl": 88,
       "iq": 82,
       "sta": 78,
-      "wil": 84,
+      "wil": 90,
       "lck": 60
     },
     "ability": {
@@ -795,7 +795,7 @@
       "spd": 82,
       "agi": 86,
       "abl": 88,
-      "iq": 96,
+      "iq": 98,
       "sta": 76,
       "wil": 88,
       "lck": 76
@@ -973,7 +973,7 @@
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b1088-6oO10CmxZ1lP.jpg",
     "stats": {
       "str": 78,
-      "spd": 84,
+      "spd": 88,
       "agi": 86,
       "abl": 92,
       "iq": 86,
@@ -1011,7 +1011,7 @@
       "str": 90,
       "spd": 90,
       "agi": 86,
-      "abl": 97,
+      "abl": 100,
       "iq": 90,
       "sta": 92,
       "wil": 94,
@@ -1725,7 +1725,7 @@
       "iq": 94,
       "sta": 14,
       "wil": 48,
-      "lck": 40
+      "lck": 67
     },
     "ability": {
       "name": "Кубик-головоломка",
@@ -1761,7 +1761,7 @@
       "spd": 14,
       "agi": 22,
       "abl": 12,
-      "iq": 84,
+      "iq": 88,
       "sta": 24,
       "wil": 58,
       "lck": 34
@@ -3356,13 +3356,13 @@
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b73935-ON5d0mAcrItd.jpg",
     "stats": {
       "str": 100,
-      "spd": 99,
+      "spd": 100,
       "agi": 96,
-      "abl": 100,
+      "abl": 70,
       "iq": 50,
       "sta": 100,
       "wil": 99,
-      "lck": 92
+      "lck": 30
     },
     "ability": {
       "name": "Серьёзная серия: Серьёзный удар",
@@ -3462,10 +3462,10 @@
     "image": "/images/chars/tatsumaki.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b81929-WPVp2LQoWgkc.png",
     "stats": {
-      "str": 28,
+      "str": 60,
       "spd": 82,
       "agi": 84,
-      "abl": 94,
+      "abl": 90,
       "iq": 76,
       "sta": 74,
       "wil": 82,
@@ -4486,11 +4486,11 @@
       "str": 92,
       "spd": 92,
       "agi": 91,
-      "abl": 97,
+      "abl": 100,
       "iq": 76,
       "sta": 92,
       "wil": 92,
-      "lck": 97
+      "lck": 100
     },
     "ability": {
       "name": "Божественные благословения",
@@ -5657,7 +5657,7 @@
       "spd": 12,
       "agi": 26,
       "abl": 18,
-      "iq": 64,
+      "iq": 50,
       "sta": 22,
       "wil": 78,
       "lck": 16
@@ -6750,7 +6750,7 @@
       "spd": 10,
       "agi": 13,
       "abl": 5,
-      "iq": 44,
+      "iq": 38,
       "sta": 24,
       "wil": 54,
       "lck": 60
@@ -7041,7 +7041,7 @@
     "animeRu": "Монолог Фармацевта",
     "animeShort": "Фармацевт",
     "animeAccent": "#10b981",
-    "nameRu": "Лоулань (Сисуй)",
+    "nameRu": "Лоулань (Шисуй)",
     "nameEn": "Loulan",
     "image": "/images/chars/loulan.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b244995-dv4lX99O8aCZ.jpg",
@@ -8121,7 +8121,7 @@
     "image": "/images/chars/demiurge.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b89125-pnLki4r5UyV5.png",
     "stats": {
-      "str": 66,
+      "str": 81,
       "spd": 70,
       "agi": 72,
       "abl": 84,
@@ -9316,7 +9316,7 @@
       "spd": 90,
       "agi": 88,
       "abl": 98,
-      "iq": 96,
+      "iq": 78,
       "sta": 94,
       "wil": 92,
       "lck": 89
@@ -9639,11 +9639,11 @@
     "image": "/images/chars/ranga_slime.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b128035-7r8BX1tt8BKg.png",
     "stats": {
-      "str": 76,
+      "str": 70,
       "spd": 82,
       "agi": 78,
       "abl": 78,
-      "iq": 60,
+      "iq": 50,
       "sta": 80,
       "wil": 80,
       "lck": 64
@@ -10569,11 +10569,11 @@
     "image": "/images/chars/shinigami_se.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/8457.jpg",
     "stats": {
-      "str": 74,
+      "str": 80,
       "spd": 70,
       "agi": 66,
       "abl": 90,
-      "iq": 82,
+      "iq": 90,
       "sta": 80,
       "wil": 92,
       "lck": 56
@@ -10937,14 +10937,14 @@
     "image": "/images/chars/flamme.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b219733-FgXseEhMdDE9.png",
     "stats": {
-      "str": 18,
+      "str": 40,
       "spd": 44,
       "agi": 48,
       "abl": 82,
       "iq": 92,
       "sta": 62,
       "wil": 88,
-      "lck": 50
+      "lck": 65
     },
     "ability": {
       "name": "Основательница магии людей",
@@ -11639,6 +11639,84 @@
     }
   },
   {
+    "id": "shizuku_murasaki",
+    "animeId": "hxh",
+    "animeRu": "Хантер х Хантер",
+    "animeShort": "HxH",
+    "animeAccent": "#14b8a6",
+    "nameRu": "Шидзуку Мурасаки",
+    "nameEn": "Shizuku Murasaki",
+    "image": "/images/chars/shizuku_murasaki.jpg",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/5833.jpg",
+    "stats": {
+      "str": 46,
+      "spd": 58,
+      "agi": 62,
+      "abl": 68,
+      "iq": 42,
+      "sta": 52,
+      "wil": 66,
+      "lck": 50
+    },
+    "ability": {
+      "name": "Блинки (Деме-тян)",
+      "type": "drain",
+      "desc": "Пылесос Нэн втягивает кровь и всё неживое без остатка",
+      "tag": "Вампиризм 24% + Вытяжка",
+      "fx": {
+        "scaleStat": "abl",
+        "passiveCat": "abl",
+        "lifestealPct": 0.24,
+        "dot": {
+          "dmg": 21,
+          "rounds": 2,
+          "label": "Вытяжка"
+        },
+        "bonusDmg": 54,
+        "dodgeAdd": 0.08
+      }
+    }
+  },
+  {
+    "id": "tonpa",
+    "animeId": "hxh",
+    "animeRu": "Хантер х Хантер",
+    "animeShort": "HxH",
+    "animeAccent": "#14b8a6",
+    "nameRu": "Тонпа",
+    "nameEn": "Tonpa",
+    "image": "/images/chars/tonpa.jpg",
+    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b22522-a0LOc6iIj2LU.jpg",
+    "stats": {
+      "str": 14,
+      "spd": 18,
+      "agi": 26,
+      "abl": 22,
+      "iq": 64,
+      "sta": 42,
+      "wil": 54,
+      "lck": 46
+    },
+    "ability": {
+      "name": "Банка со слабительным",
+      "type": "mind",
+      "desc": "Угощает новичков отравленным соком и сбивает настрой перед стартом",
+      "tag": "Сок 18x2 + Слабость -16%",
+      "fx": {
+        "scaleStat": "iq",
+        "passiveCat": "iq",
+        "dot": {
+          "dmg": 18,
+          "rounds": 2,
+          "label": "Сок"
+        },
+        "weakenPct": 0.16,
+        "weakenRounds": 2,
+        "bonusDmg": 34
+      }
+    }
+  },
+  {
     "id": "izumi_miyamura",
     "animeId": "horimiya",
     "animeRu": "Хоримия",
@@ -12289,7 +12367,7 @@
     "image": "/images/chars/floki_vs.jpg",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b82537-8WGHoXQcaKNI.jpg",
     "stats": {
-      "str": 16,
+      "str": 27,
       "spd": 15,
       "agi": 22,
       "abl": 14,
@@ -13209,7 +13287,7 @@
       "spd": 90,
       "agi": 90,
       "abl": 93,
-      "iq": 58,
+      "iq": 20,
       "sta": 94,
       "lck": 92,
       "wil": 98
@@ -13687,7 +13765,7 @@
     "nameEn": "Marshall D. Teach",
     "stats": {
       "str": 86,
-      "spd": 74,
+      "spd": 70,
       "agi": 68,
       "abl": 91,
       "iq": 84,
@@ -14996,10 +15074,10 @@
     "animeRu": "Одинокий рокер",
     "animeShort": "Рокер",
     "animeAccent": "#f472b6",
-    "nameRu": "Футари Гото",
+    "nameRu": "Хитори Гото",
     "nameEn": "Futari Gotoh",
-    "image": "/images/chars/futari_gotoh.webp",
-    "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/b289059-AbMjfO2YoThz.png",
+    "image": "/images/chars/futari_gotoh.jpg",
+    "remoteImage": "https://cdn.myanimelist.net/images/characters/4/509913.jpg",
     "stats": {
       "str": 5,
       "spd": 9,
@@ -15007,7 +15085,7 @@
       "abl": 5,
       "iq": 58,
       "sta": 16,
-      "wil": 54,
+      "wil": 20,
       "lck": 68
     },
     "ability": {
@@ -15939,7 +16017,7 @@
       "agi": 86,
       "abl": 88,
       "iq": 66,
-      "sta": 98,
+      "sta": 100,
       "wil": 92,
       "lck": 66
     },
@@ -16323,13 +16401,13 @@
     "image": "/images/chars/hendrickson_sds.webp",
     "remoteImage": "https://s4.anilist.co/file/anilistcdn/character/large/86679-18WrlrOgWcq8.png",
     "stats": {
-      "str": 72,
-      "spd": 68,
-      "agi": 66,
-      "abl": 78,
-      "iq": 72,
-      "sta": 76,
-      "wil": 72,
+      "str": 64,
+      "spd": 62,
+      "agi": 60,
+      "abl": 70,
+      "iq": 66,
+      "sta": 68,
+      "wil": 64,
       "lck": 36
     },
     "ability": {
@@ -16339,12 +16417,12 @@
       "tag": "Яд + Вампиризм",
       "fx": {
         "dot": {
-          "dmg": 27,
+          "dmg": 19,
           "rounds": 2,
           "label": "Кислота"
         },
-        "lifestealPct": 0.26,
-        "bonusDmg": 56,
+        "lifestealPct": 0.18,
+        "bonusDmg": 44,
         "passiveCat": "abl"
       }
     }

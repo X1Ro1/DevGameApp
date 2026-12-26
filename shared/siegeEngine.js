@@ -1,7 +1,7 @@
 // Siege 5v10 mode engine (pure deterministic ES module for browser, P2P host, and server.js).
 
 import { createRng, pickBotSlot } from './battleEngine.js';
-import { getCustomSkills } from './customSkills.js?v=1.5.0.7';
+import { getCustomSkills } from './customSkills.js?v=1.5.0.8';
 
 export const SIEGE_ROUNDS = 5;
 export const SIEGE_DEFENDER_HP_MULT = 1.2;
@@ -12,35 +12,51 @@ export const SIEGE_MAX_DEF_SWAPS = 1;
 
 // Fatigue drop per consecutive bout fought: 0%, 10%, 30%, 50%, 70%, 90%, 100% (almost zero stats floor).
 export const SIEGE_FATIGUE_DROPS = [0, 0.10, 0.30, 0.50, 0.70, 0.90, 1.00];
+export const SIEGE_BENCH_RECOVERY_PCT = 10;
 
-export function getSiegeFatigueLevel(unit) {
-  return Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(unit?.fatigueLevel) || 0)));
-}
-
-export function getSiegeStaminaPct(fatigueLevel = 0) {
-  const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(fatigueLevel) || 0)));
+export function getSiegeStaminaPct(unitOrFatigue = 0) {
+  if (unitOrFatigue && typeof unitOrFatigue === 'object') {
+    if (typeof unitOrFatigue.staminaPct === 'number' && Number.isFinite(unitOrFatigue.staminaPct)) {
+      return Math.max(0, Math.min(100, Math.round(unitOrFatigue.staminaPct)));
+    }
+    const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(unitOrFatigue.fatigueLevel) || 0)));
+    return Math.max(0, Math.round((1 - SIEGE_FATIGUE_DROPS[lvl]) * 100));
+  }
+  const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(unitOrFatigue) || 0)));
   return Math.max(0, Math.round((1 - SIEGE_FATIGUE_DROPS[lvl]) * 100));
 }
 
-export function getSiegeFatigueStatMult(fatigueLevel = 0) {
-  const lvl = Math.max(0, Math.min(SIEGE_FATIGUE_DROPS.length - 1, Math.round(Number(fatigueLevel) || 0)));
-  const drop = SIEGE_FATIGUE_DROPS[lvl];
-  // Floor at 0.05 so at 100% fatigue stats are virtually zero without causing 0-damage stalemates.
-  return drop >= 1 ? 0.05 : Number((1 - drop).toFixed(2));
+export function getSiegeFatigueLevel(unit) {
+  const stam = getSiegeStaminaPct(unit);
+  if (stam >= 95) return 0;
+  if (stam >= 80) return 1;
+  if (stam >= 60) return 2;
+  if (stam >= 40) return 3;
+  if (stam >= 20) return 4;
+  if (stam > 0) return 5;
+  return 6;
 }
 
-// Units that just fought lose stamina (+1 fatigue level); living bench units rest (-1 fatigue level).
+export function getSiegeFatigueStatMult(unitOrFatigue = 0) {
+  const stam = getSiegeStaminaPct(unitOrFatigue);
+  // Floor at 0.05 so at 0% stamina (100% fatigue) stats are virtually zero without 0-damage loops.
+  return stam <= 0 ? 0.05 : Number((stam / 100).toFixed(2));
+}
+
+// Fighting step follows 100 -> 90 (-10%), 70 (-30%), 50 (-50%), 30 (-70%), 10 (-90%), 0 (-100%).
+// Living bench units recover exactly +10% stamina per bout rested.
 export function applySiegePostBoutFatigue(sg, foughtAtkId, foughtDefId) {
   if (!sg) return;
-  const maxLvl = SIEGE_FATIGUE_DROPS.length - 1;
   const updateList = (list, foughtId) => {
     for (const u of list || []) {
       if (!u) continue;
+      const cur = getSiegeStaminaPct(u);
       if (u.id === foughtId) {
-        u.fatigueLevel = Math.min(maxLvl, getSiegeFatigueLevel(u) + 1);
+        u.staminaPct = cur >= 95 ? 90 : Math.max(0, cur - 20);
       } else if (u.alive && u.hp > 0) {
-        u.fatigueLevel = Math.max(0, getSiegeFatigueLevel(u) - 1);
+        u.staminaPct = Math.min(100, cur + SIEGE_BENCH_RECOVERY_PCT);
       }
+      u.fatigueLevel = getSiegeFatigueLevel(u);
     }
   };
   updateList(sg.attackers, foughtAtkId);
@@ -175,6 +191,7 @@ export function makeSiegeUnit(char, role = 'attacker') {
     hp: maxHp,
     alive: true,
     kills: 0,
+    staminaPct: 100,
     fatigueLevel: 0,
     skills: getCustomSkills(char)
   };
@@ -222,7 +239,7 @@ export function pickSiegeBotUnitId(units, enemyChar = null, difficulty = 'tactic
   }
   const enemyPow = enemyChar ? calcSiegePower(enemyChar) : 50;
   const scored = alive.map((u) => {
-    const pow = calcSiegePower(u.char) * getSiegeFatigueStatMult(u.fatigueLevel);
+    const pow = calcSiegePower(u.char) * getSiegeFatigueStatMult(u);
     const hpRatio = u.hp / Math.max(1, u.maxHp);
     let score = pow * 0.85 + hpRatio * 24;
     if (enemyChar) {
@@ -280,10 +297,8 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
 
   const atkChar = attackerUnit.char;
   const defChar = defenderUnit.char;
-  const atkFatigueLvl = getSiegeFatigueLevel(attackerUnit);
-  const defFatigueLvl = getSiegeFatigueLevel(defenderUnit);
-  const atkFatigueMult = getSiegeFatigueStatMult(atkFatigueLvl);
-  const defFatigueMult = getSiegeFatigueStatMult(defFatigueLvl);
+  const atkFatigueMult = getSiegeFatigueStatMult(attackerUnit);
+  const defFatigueMult = getSiegeFatigueStatMult(defenderUnit);
   const aS = scaleStatsByFatigue(atkChar.stats, atkFatigueMult);
   const dS = scaleStatsByFatigue(defChar.stats, defFatigueMult);
 
