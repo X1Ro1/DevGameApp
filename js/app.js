@@ -9,14 +9,18 @@ import { NetworkClient } from './network.js';
 import {
   MAX_NICK_CHANGES,
   formatWinrate,
+  getAvatar,
   getDisplayNickname,
   getProfile,
   getProfileRevision,
   getRemainingNickChanges,
+  processAvatarFile,
   recordMatch,
+  setAvatar,
   setNickname
 } from './profile.js';
-import { RouletteSpinner, attachImgFallback, charImgSrc } from './roulette.js';
+import { RouletteSpinner, attachImgFallback, charImgSrc, makeFallbackAvatar } from './roulette.js';
+import { SiegeViewController } from './siegeView.js';
 
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',
@@ -73,6 +77,7 @@ const roulette = new RouletteSpinner(
   document.getElementById('roulette-viewport')
 );
 const battleView = new BattleViewController();
+const siegeView = new SiegeViewController();
 
 // ---------- Ambient snow from header (reuses single canvas, ~30fps, ONLY on home/lobby) ----------
 const bgParticles = (() => {
@@ -234,7 +239,7 @@ function showScreen(name) {
   state.screen = name;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   document.getElementById(`screen-${name}`).classList.add('active');
-  const inMatch = name === 'draft' || name === 'battle';
+  const inMatch = name === 'draft' || name === 'battle' || name === 'siege';
   const catalogBtn = document.getElementById('btn-open-catalog');
   if (catalogBtn) catalogBtn.classList.toggle('hidden', inMatch);
   if (inMatch) {
@@ -259,6 +264,13 @@ function makeSlotsKey(slots, extra = '') {
 
 function resetBoardRenderKeys() {
   state.boardRenderKeys = { p1: '', p2: '', ally: '', enemySum: '' };
+}
+
+function getPoolByAnimeIds(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return state.characters;
+  const allowed = new Set(ids);
+  const filtered = state.characters.filter((c) => allowed.has(c.animeId));
+  return filtered.length >= 3 ? filtered : state.characters;
 }
 
 function getActivePool() {
@@ -1233,6 +1245,7 @@ function handleOnlineState(room) {
   const serverNow = () => Date.now() + state.onlineClockOffset;
   const is2v2 = room.mode === '2v2';
   const isSum = room.mode === '2v2_sum';
+  const isSiege = room.mode === 'siege';
   const isAnyTeam = is2v2 || isSum;
   const me = room.players.find((p) => p?.isYou) || room.players.find(Boolean);
   const myTeamIdx = typeof me?.team === 'number' ? me.team : 0;
@@ -1242,10 +1255,22 @@ function handleOnlineState(room) {
   const opp = room.players.find((p) => p && !p.isYou && p.team === oppTeamIdx) || null;
   const isHost = Boolean(me?.isHost || (me && room.hostId && room.players.some((p) => p?.isYou && p.isHost)));
 
+  if (room.mode === 'siege' && room.phase !== 'lobby' && room.siege) {
+    resetBoardRenderKeys();
+    stopDraftTimer();
+    battleView.destroy();
+    hideRoundReveal();
+    siegeView.pool = getPoolByAnimeIds(room.selectedAnimeIds);
+    showScreen('siege');
+    siegeView.syncOnlineState(room);
+    return;
+  }
+
   if (room.phase === 'lobby') {
     resetBoardRenderKeys();
     stopDraftTimer();
     battleView.destroy();
+    siegeView.destroy();
     hideRoundReveal();
     showScreen('lobby');
 
@@ -1263,11 +1288,13 @@ function handleOnlineState(room) {
     }
     const tagLabel = document.getElementById('lobby-tag-label');
     if (tagLabel) {
-      tagLabel.textContent = isSum
-        ? 'NET // 2 НА 2 СУММА • HP x2'
-        : is2v2
-          ? 'NET // 2 НА 2 ОБЩИЙ'
-          : 'NET // ДУЭЛЬ 1 НА 1';
+      tagLabel.textContent = room.mode === 'siege'
+        ? 'NET // ЗАЩИТА'
+        : isSum
+          ? 'NET // 2 НА 2 СУММА • HP x2'
+          : is2v2
+            ? 'NET // 2 НА 2 ОБЩИЙ'
+            : 'NET // ДУЭЛЬ 1 НА 1';
     }
     updateInviteUrl(room.code);
 
@@ -1298,7 +1325,7 @@ function handleOnlineState(room) {
         slotEl?.classList.toggle('is-host', Boolean(player?.isHost));
         crownEl?.classList.toggle('hidden', !player?.isHost);
         if (badgeEl) {
-          const base = slotIdx === 0 ? 'P1' : 'P2';
+          const base = isSiege ? (slotIdx === 0 ? 'ЗАЩИТА' : 'АТАКА') : (slotIdx === 0 ? 'P1' : 'P2');
           badgeEl.textContent = player
             ? `${base}${player.isHost ? ' / ХОСТ' : ''}${player.isYou ? ' / ВЫ' : ''}`
             : base;
@@ -1718,6 +1745,7 @@ function resetToHome(skipLeave = false) {
   stopDraftTimer();
   cancelBotCountdown();
   battleView.destroy();
+  siegeView.destroy();
   hideBotPrep();
   hideRoundReveal();
   hideSpotlight();
@@ -1841,6 +1869,22 @@ function syncProfileUi(force = false) {
     const baseName = p.nickname || 'Профиль';
     label.textContent = totalOnline > 0 ? `${baseName} ${p.onlineWins}W/${p.onlineLosses}L` : baseName;
   }
+  const avSrc = p.avatar || '';
+  const topAv = document.getElementById('topbar-avatar-img');
+  const topIco = document.getElementById('topbar-avatar-icon');
+  if (topAv && topIco) {
+    topAv.classList.toggle('hidden', !avSrc);
+    topIco.classList.toggle('hidden', Boolean(avSrc));
+    if (avSrc) topAv.src = avSrc;
+  }
+  const prevAv = document.getElementById('profile-avatar-preview');
+  const clearAvBtn = document.getElementById('btn-clear-avatar');
+  if (prevAv) {
+    prevAv.src = avSrc || makeFallbackAvatar(p.nickname || 'P1', '#f4d000');
+  }
+  if (clearAvBtn) {
+    clearAvBtn.classList.toggle('hidden', !avSrc);
+  }
   const statsWrap = document.getElementById('profile-stats-grid');
   if (statsWrap) {
     const onTotal = p.onlineWins + p.onlineLosses;
@@ -1863,9 +1907,9 @@ function syncProfileUi(force = false) {
         <span class="prof-stat-sub">${botTotal ? `Винрейт ${formatWinrate(p.botWins, p.botLosses)}` : 'Пока нет боёв'}</span>
       </div>
       <div class="prof-stat-card team">
-        <span class="prof-stat-label">Команда 2 на 2</span>
-        <span class="prof-stat-val">${p.teamWins || 0} / ${p.teamLosses || 0}</span>
-        <span class="prof-stat-sub">${teamTotal ? `Винрейт ${formatWinrate(p.teamWins || 0, p.teamLosses || 0)}` : `Всего игр: ${onTotal + botTotal}`}</span>
+        <span class="prof-stat-label">2 на 2 / Защита</span>
+        <span class="prof-stat-val">${p.teamWins || 0}/${p.teamLosses || 0} • ${p.siegeWins || 0}/${p.siegeLosses || 0}</span>
+        <span class="prof-stat-sub">${teamTotal + (p.siegeWins || 0) + (p.siegeLosses || 0) ? `Всего игр: ${onTotal + botTotal + teamTotal + (p.siegeWins || 0) + (p.siegeLosses || 0)}` : `Всего игр: ${onTotal + botTotal}`}</span>
       </div>
     `;
   }
@@ -1916,8 +1960,32 @@ function initProfileModal() {
   const homeSaveBtn = document.getElementById('btn-save-home-nick');
   const modalInput = document.getElementById('profile-nick-input');
   const saveBtn = document.getElementById('btn-save-profile-nick');
+  const avatarInput = document.getElementById('profile-avatar-file');
+  const uploadAvatarBtn = document.getElementById('btn-upload-avatar');
+  const clearAvatarBtn = document.getElementById('btn-clear-avatar');
 
   syncProfileUi(true);
+
+  uploadAvatarBtn?.addEventListener('click', () => avatarInput?.click());
+  avatarInput?.addEventListener('change', async () => {
+    const file = avatarInput.files?.[0];
+    avatarInput.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await processAvatarFile(file);
+      const res = setAvatar(dataUrl);
+      if (!res.ok) throw new Error(res.error);
+      syncProfileUi(true);
+      showToast('Аватар сохранён', 'gold');
+    } catch (err) {
+      showToast(err.message || 'Не удалось загрузить аватар', 'error');
+    }
+  });
+  clearAvatarBtn?.addEventListener('click', () => {
+    setAvatar('');
+    syncProfileUi(true);
+    showToast('Аватар удалён', 'info');
+  });
 
   const commitNickname = (rawValue) => {
     const res = setNickname(rawValue);
@@ -2109,11 +2177,47 @@ async function init() {
     });
   });
 
+  // Prep mode & role pills (Duel 1v1 vs Защита 5v10)
+  let prepMode = 'duel';
+  let siegeDraftRole = 'defender';
+  const syncPrepModeUi = () => {
+    const isSiegeMode = prepMode === 'siege';
+    document.querySelectorAll('#prep-mode-pills .diff-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === prepMode);
+    });
+    document.getElementById('prep-siege-role-row')?.classList.toggle('hidden', !isSiegeMode);
+    document.getElementById('prep-time-group')?.classList.toggle('hidden', isSiegeMode);
+    const chip = document.querySelector('.prep-rounds-chip');
+    if (chip) chip.textContent = isSiegeMode ? '5 РАУНДОВ' : '8 РАУНДОВ';
+    const p2Name = document.getElementById('prep-p2-name');
+    if (p2Name && isSiegeMode) {
+      p2Name.textContent = `Бот • ${siegeDraftRole === 'defender' ? 'Атака (10)' : 'Защита (5)'}`;
+    } else {
+      syncBotPrepUI();
+    }
+  };
+  document.querySelectorAll('#prep-mode-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prepMode = btn.dataset.mode === 'siege' ? 'siege' : 'duel';
+      syncPrepModeUi();
+    });
+  });
+  document.querySelectorAll('#prep-siege-role-pills .diff-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      siegeDraftRole = btn.dataset.role === 'attacker' ? 'attacker' : 'defender';
+      document.querySelectorAll('#prep-siege-role-pills .diff-pill').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      syncPrepModeUi();
+    });
+  });
+
   // Prep difficulty pills (all bot settings live in prep screen)
   document.querySelectorAll('#prep-difficulty-pills .diff-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.botDifficulty = btn.dataset.diff;
       syncBotDifficultyUI();
+      if (prepMode === 'siege') syncPrepModeUi();
     });
   });
 
@@ -2137,6 +2241,26 @@ async function init() {
     const g = state.botGame;
     if (state.mode !== 'bot' || !g || !g.inPrep) return;
     sound.ensureContext();
+    if (prepMode === 'siege') {
+      const pool = getActivePool();
+      const uniqAnime = new Set(pool.map((c) => c.animeId));
+      if (uniqAnime.size < 3) {
+        showToast('Для режима Защита выберите минимум 3 вселенные аниме', 'error');
+        return;
+      }
+      g.inPrep = false;
+      hideBotPrep();
+      state.mode = 'siege';
+      showScreen('siege');
+      siegeView.startBotSiege({
+        pool,
+        playerName: getPlayerName(),
+        playerAvatar: getAvatar(),
+        myRole: siegeDraftRole,
+        difficulty: state.botDifficulty || 'tactic'
+      });
+      return;
+    }
     g.inPrep = false;
     g.roundSeconds = state.botRoundSeconds || 20;
     hideBotPrep();
@@ -2144,7 +2268,19 @@ async function init() {
   });
 
   // Play vs Bot
-  document.getElementById('btn-play-bot').addEventListener('click', () => startBotMatch());
+  document.getElementById('btn-play-bot').addEventListener('click', () => {
+    syncPrepModeUi();
+    startBotMatch();
+  });
+
+  // ==================== SIEGE (ЗАЩИТА) HOOKS ====================
+  siegeView.onExit = () => goHome();
+  siegeView.onComplete = (entry) => {
+    if (recordMatch(entry)) syncProfileUi();
+  };
+  siegeView.onOnlineAction = (action, payload) => {
+    net.sendSiegeAction(action, payload).catch((err) => showToast(err.message, 'error'));
+  };
 
   // Join online room
   const joinByCode = async (rawCode) => {
@@ -2163,7 +2299,7 @@ async function init() {
       state.mode = 'online';
       state.onlineLastSpinKey = '';
       state.onlineBattleKey = '';
-      const res = await net.joinRoom(code, getPlayerName());
+      const res = await net.joinRoom(code, getPlayerName(), getAvatar());
       document.getElementById('modal-online')?.classList.add('hidden');
       document.getElementById('modal-create-room')?.classList.add('hidden');
       window.history.replaceState({}, '', `${window.location.pathname}?room=${res.code}`);
@@ -2181,6 +2317,7 @@ async function init() {
 
   // ==================== ONLINE COMMUNITY BROWSER ====================
   const modeMeta = (m) => {
+    if (m === 'siege') return { label: 'ЗАЩИТА', cls: 'siege' };
     if (m === '2v2_sum') return { label: '2 НА 2 СУММА', cls: 'sum' };
     if (m === '2v2') return { label: '2 НА 2 ОБЩИЙ', cls: 'team' };
     return { label: '1 НА 1', cls: 'duel' };
@@ -2353,7 +2490,8 @@ async function init() {
   const MODE_HINTS = {
     '1v1': 'Классическая дуэль на 8 раундов с туманом войны на 1 раунд.',
     '2v2': 'Общий состав на пару, ходы по очереди с советами союзнику. Пустые места займут боты.',
-    '2v2_sum': 'У каждого свой состав, в бою статы пары складываются и HP x2. Пустые места займут боты.'
+    '2v2_sum': 'У каждого свой состав, в бою статы пары складываются и HP x2. Пустые места займут боты.',
+    'siege': '5 раундов по 3 героя из разных вселенных. Защитник (P1) берет 1 себе (HP x1.5), 2 идут атакующему (P2). Дуэли 1 на 1 с уникальными приемами и 1 отзывом.'
   };
 
   const syncCreateModalUi = () => {
@@ -2412,13 +2550,14 @@ async function init() {
       const botDiff = opts.botDifficulty || state.botDifficulty;
       const res = await net.createRoom(getPlayerName(), roundSeconds, ids, roomMode, botDiff, {
         title: opts.title || '',
-        isPublic: typeof opts.isPublic === 'boolean' ? opts.isPublic : true
+        isPublic: typeof opts.isPublic === 'boolean' ? opts.isPublic : true,
+        avatar: getAvatar()
       });
       document.getElementById('modal-create-room')?.classList.add('hidden');
       document.getElementById('modal-online')?.classList.add('hidden');
       window.history.replaceState({}, '', `${window.location.pathname}?room=${res.code}`);
       handleOnlineState(res.state);
-      const label = roomMode === '2v2_sum' ? '2 на 2 сумма' : roomMode === '2v2' ? '2 на 2 общий' : '1 на 1';
+      const label = roomMode === 'siege' ? 'Защита' : roomMode === '2v2_sum' ? '2 на 2 сумма' : roomMode === '2v2' ? '2 на 2 общий' : '1 на 1';
       showToast(`Комната ${label} ${res.code} создана`, 'gold');
     } catch (err) {
       showToast(err.message, 'error');

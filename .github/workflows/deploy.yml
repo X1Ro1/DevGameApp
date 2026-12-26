@@ -34,6 +34,8 @@ jobs:
           cp shared/battleEngine.js _site/shared/battleEngine.js
           cp shared/dialogues.js _site/shared/dialogues.js
           cp shared/abilities.js _site/shared/abilities.js
+          cp shared/customSkills.js _site/shared/customSkills.js
+          cp shared/siegeEngine.js _site/shared/siegeEngine.js
           cp shared/version.js _site/shared/version.js
           cp data/anime.json _site/data/anime.json
           cp data/characters.json _site/data/characters.json

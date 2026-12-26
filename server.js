@@ -6,6 +6,140 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
+import { SIEGE_ROUNDS, SIEGE_SPIN_MAX_MS, makeSiegeUnit, rollSiegeTriple, simulateSiegeBout } from './shared/siegeEngine.js';
+
+const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+function sanitizeAvatar(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.length <= 45000 && AVATAR_DATA_RE.test(raw) ? raw : '';
+}
+
+function initSiegeRoomState(room, matchSeq = 1) {
+  const pool = getFilteredPool(room.selectedAnimeIds);
+  const usedIds = new Set();
+  const triple = rollSiegeTriple(pool, usedIds);
+  triple.forEach((c) => usedIds.add(c.id));
+  room.siege = {
+    matchSeq,
+    phase: 'draft',
+    round: 1,
+    spinEndsAt: Date.now() + 4800,
+    usedIds: [...usedIds],
+    triple,
+    defenders: [],
+    attackers: [],
+    activeAttackerId: null,
+    activeDefenderId: null,
+    recallUsed: false,
+    bout: null,
+    resolvedSeeds: [],
+    winner: null
+  };
+}
+
+function applySiegeAction(room, seatIdx, action, payload = {}) {
+  const sg = room.siege;
+  if (!sg) return { ok: false, error: 'Осада не запущена' };
+  const isDefender = seatIdx === 0;
+  const isAttacker = seatIdx === 1;
+
+  if (action === 'draft_pick') {
+    if (sg.phase !== 'draft' || !isDefender) return { ok: false, error: 'Сейчас выбирает защитник' };
+    const idx = Math.max(0, Math.min(sg.triple.length - 1, Number(payload.index) || 0));
+    sg.triple.forEach((ch, i) => {
+      if (i === idx) sg.defenders.push(makeSiegeUnit(ch, 'defender'));
+      else sg.attackers.push(makeSiegeUnit(ch, 'attacker'));
+    });
+    if (sg.round >= SIEGE_ROUNDS) {
+      sg.phase = 'select';
+      sg.triple = [];
+    } else {
+      sg.round += 1;
+      const usedSet = new Set(sg.usedIds);
+      const next = rollSiegeTriple(getFilteredPool(room.selectedAnimeIds), usedSet);
+      next.forEach((c) => usedSet.add(c.id));
+      sg.usedIds = [...usedSet];
+      sg.triple = next;
+      sg.spinEndsAt = Date.now() + 4800;
+    }
+    return { ok: true };
+  }
+
+  if (action === 'select_unit') {
+    if (sg.phase !== 'select') return { ok: false, error: 'Сейчас нельзя выбирать бойца' };
+    const unitId = String(payload.unitId || '');
+    if (!sg.activeAttackerId) {
+      if (!isAttacker) return { ok: false, error: 'Сейчас атакующий выбирает бойца' };
+      const u = sg.attackers.find((x) => x.id === unitId && x.alive && x.hp > 0);
+      if (!u) return { ok: false, error: 'Боец недоступен' };
+      sg.activeAttackerId = u.id;
+      return { ok: true };
+    }
+    if (!sg.activeDefenderId) {
+      if (!isDefender) return { ok: false, error: 'Сейчас защитник выбирает бойца' };
+      const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0);
+      if (!u) return { ok: false, error: 'Боец недоступен' };
+      sg.activeDefenderId = u.id;
+      const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+      sg.bout = simulateSiegeBout(atkU, u, { seed: crypto.randomInt(1, 2147483640) });
+      sg.phase = 'bout';
+      return { ok: true };
+    }
+    return { ok: false, error: 'Бойцы уже выбраны' };
+  }
+
+  if (action === 'recall') {
+    if (sg.phase !== 'bout' || !isAttacker || sg.recallUsed || !sg.bout) {
+      return { ok: false, error: 'Отзыв недоступен' };
+    }
+    const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+    const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
+    if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
+    if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+    sg.recallUsed = true;
+    sg.bout = null;
+    sg.activeAttackerId = null;
+    sg.activeDefenderId = null;
+    sg.phase = 'select';
+    return { ok: true };
+  }
+
+  if (action === 'bout_done') {
+    if (sg.phase !== 'bout' || !sg.bout) return { ok: true };
+    const seed = Number(payload.seed);
+    if (seed && seed !== sg.bout.seed) return { ok: true };
+    if (sg.resolvedSeeds.includes(sg.bout.seed)) return { ok: true };
+    sg.resolvedSeeds.push(sg.bout.seed);
+    const atkU = sg.attackers.find((x) => x.id === sg.bout.attackerId);
+    const defU = sg.defenders.find((x) => x.id === sg.bout.defenderId);
+    if (atkU) atkU.hp = sg.bout.attackerEndHp;
+    if (defU) defU.hp = sg.bout.defenderEndHp;
+    if (atkU && atkU.hp <= 0) {
+      atkU.alive = false;
+      if (defU) defU.kills += 1;
+      sg.activeAttackerId = null;
+      sg.activeDefenderId = null;
+    }
+    if (defU && defU.hp <= 0) {
+      defU.alive = false;
+      if (atkU) atkU.kills += 1;
+      sg.activeDefenderId = null;
+    }
+    sg.bout = null;
+    const defAlive = sg.defenders.some((u) => u.alive);
+    const atkAlive = sg.attackers.some((u) => u.alive);
+    if (!defAlive || !atkAlive) {
+      sg.winner = defAlive ? 'defender' : 'attacker';
+      sg.phase = 'finished';
+      room.phase = 'finished';
+    } else {
+      sg.phase = 'select';
+    }
+    return { ok: true };
+  }
+
+  return { ok: false, error: 'Неизвестное действие осады' };
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,6 +372,7 @@ function isTeamMode(mode) {
 }
 
 function normalizeMode(mode) {
+  if (mode === 'siege') return 'siege';
   if (mode === '2v2') return '2v2';
   if (mode === '2v2_sum') return '2v2_sum';
   return '1v1';
@@ -358,6 +493,7 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
       slotIdx: idx,
       team: tIdx,
       name: p.name,
+      avatar: p.avatar || '',
       isBot: Boolean(p.isBot),
       connected: Boolean(p.connected),
       ready: true,
@@ -413,6 +549,7 @@ function buildPublicRoomState(room, viewerPlayerId = null) {
     teams: teamsView,
     activeSeats,
     battle: room.battle,
+    siege: room.siege || null,
     lastEmoji: room.lastEmoji,
     rematchVotes: room.rematchVotes,
     roundHistory: historyView
@@ -733,6 +870,13 @@ function resetRoomForRematch(room) {
   room.rematchVotes = new Array(room.players.length).fill(false);
   room.roundHistory = [];
   room.usedCharIds.clear();
+  if (room.mode === 'siege') {
+    const seq = (room.siege?.matchSeq || 1) + 1;
+    initSiegeRoomState(room, seq);
+    room.phase = 'siege';
+    broadcastRoom(room, 'state');
+    return;
+  }
   for (const t of room.teams) {
     t.slots = createEmptySlots();
     t.slotRounds = {};
@@ -900,6 +1044,7 @@ const server = http.createServer(async (req, res) => {
         id: playerId,
         clientId,
         name: hostName,
+        avatar: sanitizeAvatar(body.avatar),
         isBot: false,
         connected: false,
         ready: true,
@@ -1006,6 +1151,7 @@ const server = http.createServer(async (req, res) => {
           id: playerId,
           clientId,
           name: sanitizeName(body.name, `Игрок ${emptyIdx + 1}`),
+          avatar: sanitizeAvatar(body.avatar),
           isBot: false,
           connected: false,
           ready: true,
@@ -1185,7 +1331,7 @@ const server = http.createServer(async (req, res) => {
         const body = await readJsonBody(req);
         if (body.playerId !== room.hostId) return sendJson(res, 403, { error: 'Только создатель комнаты может начать бой' });
         if (room.phase !== 'lobby') return sendJson(res, 400, { error: 'Матч уже идёт' });
-        if (room.mode === '1v1') {
+        if (room.mode === '1v1' || room.mode === 'siege') {
           if (!room.players[0] || !room.players[1]) return sendJson(res, 400, { error: 'Дождитесь подключения друга' });
         } else {
           const botLbl = BOT_DIFFICULTY_LABELS[room.botDifficulty] || 'Мидл';
@@ -1223,7 +1369,34 @@ const server = http.createServer(async (req, res) => {
         room.roundHistory = [];
         room.usedCharIds.clear();
         room.rematchVotes = new Array(room.players.length).fill(false);
+        if (room.mode === 'siege') {
+          initSiegeRoomState(room, 1);
+          room.phase = 'siege';
+          broadcastRoom(room, 'state');
+          return sendJson(res, 200, { ok: true });
+        }
         startNextRound(room);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (req.method === 'POST' && action === 'siege') {
+        const body = await readJsonBody(req);
+        if (room.mode !== 'siege') return sendJson(res, 400, { error: 'Комната не в режиме Осада' });
+        const idx = room.players.findIndex((p) => p && !p.isBot && p.id === body.playerId);
+        if (idx === -1) return sendJson(res, 403, { error: 'Неизвестный игрок' });
+        if (body.action === 'rematch') {
+          room.rematchVotes[idx] = true;
+          const humans = room.players.map((p, i) => (p && !p.isBot ? i : -1)).filter((i) => i >= 0);
+          if (humans.every((i) => room.rematchVotes[i])) {
+            resetRoomForRematch(room);
+          } else {
+            broadcastRoom(room, 'state');
+          }
+          return sendJson(res, 200, { ok: true });
+        }
+        const resAct = applySiegeAction(room, idx, body.action, body.payload || {});
+        if (!resAct.ok) return sendJson(res, 400, { error: resAct.error });
+        broadcastRoom(room, 'state');
         return sendJson(res, 200, { ok: true });
       }
 

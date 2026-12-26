@@ -1,4 +1,11 @@
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
+import { SIEGE_ROUNDS, makeSiegeUnit, rollSiegeTriple, simulateSiegeBout } from '../shared/siegeEngine.js';
+
+const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+function sanitizeAvatar(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.length <= 45000 && AVATAR_DATA_RE.test(raw) ? raw : '';
+}
 
 const PEER_PREFIX = 'animebattle-v1-';
 const PUB_DIR_PREFIX = 'animebattle-v1-pub-';
@@ -103,6 +110,7 @@ function isTeamMode(mode) {
 }
 
 function normalizeMode(mode) {
+  if (mode === 'siege') return 'siege';
   if (mode === '2v2') return '2v2';
   if (mode === '2v2_sum') return '2v2_sum';
   return '1v1';
@@ -297,13 +305,15 @@ export class NetworkClient {
     const mode = normalizeMode(roomMode);
     const title = String(opts?.title ?? '').trim();
     const isPublic = typeof opts?.isPublic === 'boolean' ? opts.isPublic : true;
+    const avatar = sanitizeAvatar(opts?.avatar);
     if (this.mode === 'p2p') {
-      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty, { title, isPublic });
+      return this.p2pCreateRoom(name, roundSeconds, selectedAnimeIds, mode, botDifficulty, { title, isPublic, avatar });
     }
     const data = await this.post('./api/rooms', {
       name,
       title,
       isPublic,
+      avatar,
       roundSeconds,
       selectedAnimeIds,
       mode,
@@ -349,18 +359,20 @@ export class NetworkClient {
     return data;
   }
 
-  async joinRoom(code, name) {
+  async joinRoom(code, name, avatar = '') {
     const upper = String(code || '').trim().toUpperCase();
+    const safeAv = sanitizeAvatar(avatar);
     const localCd = this.getLocalKickCooldownSec(upper);
     if (localCd > 0) {
       throw new Error(`Вы были исключены из лобби. Повторный вход через ${localCd} сек.`);
     }
     if (this.mode === 'p2p') {
-      return this.p2pJoinRoom(upper, name);
+      return this.p2pJoinRoom(upper, name, safeAv);
     }
     const existingId = this.loadSession(upper);
     const data = await this.post(`./api/rooms/${encodeURIComponent(upper)}/join`, {
       name,
+      avatar: safeAv,
       playerId: existingId || undefined,
       clientId: this.clientId
     });
@@ -866,6 +878,19 @@ export class NetworkClient {
     return this.post(`./api/rooms/${this.roomCode}/start`, { playerId: this.playerId });
   }
 
+  async sendSiegeAction(action, payload = {}) {
+    if (!this.roomCode) return;
+    if (this.mode === 'p2p') {
+      if (this.playerId === this.p2pRoom?.hostId) {
+        const idx = this.p2pRoom.players.findIndex((p) => p && p.id === this.playerId);
+        return this.p2pHostSiegeAction(idx, action, payload);
+      }
+      this.guestSend({ type: 'siege', playerId: this.playerId, action, payload });
+      return { ok: true };
+    }
+    return this.post(`./api/rooms/${this.roomCode}/siege`, { playerId: this.playerId, action, payload });
+  }
+
   async pickCategory(category) {
     if (!this.roomCode) return;
     if (this.mode === 'p2p') {
@@ -1097,6 +1122,7 @@ export class NetworkClient {
         slotIdx: idx,
         team: tIdx,
         name: p.name,
+        avatar: p.avatar || '',
         isBot: Boolean(p.isBot),
         connected: Boolean(p.connected),
         ready: true,
@@ -1152,6 +1178,7 @@ export class NetworkClient {
       teams: teamsView,
       activeSeats,
       battle: room.battle,
+      siege: room.siege || null,
       lastEmoji: room.lastEmoji,
       rematchVotes: room.rematchVotes,
       roundHistory: historyView
@@ -1477,10 +1504,133 @@ export class NetworkClient {
     this.p2pBroadcastState();
   }
 
+  p2pInitSiege(room, matchSeq = 1) {
+    const pool = this.p2pGetPool(room.selectedAnimeIds);
+    const usedSet = new Set();
+    const triple = rollSiegeTriple(pool, usedSet);
+    triple.forEach((c) => usedSet.add(c.id));
+    room.siege = {
+      matchSeq,
+      phase: 'draft',
+      round: 1,
+      spinEndsAt: Date.now() + 4800,
+      usedIds: [...usedSet],
+      triple,
+      defenders: [],
+      attackers: [],
+      activeAttackerId: null,
+      activeDefenderId: null,
+      recallUsed: false,
+      bout: null,
+      resolvedSeeds: [],
+      winner: null
+    };
+  }
+
+  p2pHostSiegeAction(seatIdx, action, payload = {}) {
+    const room = this.p2pRoom;
+    if (!room || room.mode !== 'siege') return;
+    if (action === 'rematch') {
+      return this.p2pHostRematch(seatIdx);
+    }
+    const sg = room.siege;
+    if (!sg) return;
+    const isDefender = seatIdx === 0;
+    const isAttacker = seatIdx === 1;
+    if (action === 'draft_pick') {
+      if (sg.phase !== 'draft' || !isDefender) return;
+      const idx = Math.max(0, Math.min(sg.triple.length - 1, Number(payload.index) || 0));
+      sg.triple.forEach((ch, i) => {
+        if (i === idx) sg.defenders.push(makeSiegeUnit(ch, 'defender'));
+        else sg.attackers.push(makeSiegeUnit(ch, 'attacker'));
+      });
+      if (sg.round >= SIEGE_ROUNDS) {
+        sg.phase = 'select';
+        sg.triple = [];
+      } else {
+        sg.round += 1;
+        const usedSet = new Set(sg.usedIds);
+        const next = rollSiegeTriple(this.p2pGetPool(room.selectedAnimeIds), usedSet);
+        next.forEach((c) => usedSet.add(c.id));
+        sg.usedIds = [...usedSet];
+        sg.triple = next;
+        sg.spinEndsAt = Date.now() + 4800;
+      }
+      this.p2pBroadcastState();
+      return;
+    }
+    if (action === 'select_unit') {
+      if (sg.phase !== 'select') return;
+      const unitId = String(payload.unitId || '');
+      if (!sg.activeAttackerId && isAttacker) {
+        const u = sg.attackers.find((x) => x.id === unitId && x.alive && x.hp > 0);
+        if (!u) return;
+        sg.activeAttackerId = u.id;
+        this.p2pBroadcastState();
+      } else if (sg.activeAttackerId && !sg.activeDefenderId && isDefender) {
+        const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0);
+        if (!u) return;
+        sg.activeDefenderId = u.id;
+        const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+        sg.bout = simulateSiegeBout(atkU, u, { seed: Math.floor(Math.random() * 2147483640) + 1 });
+        sg.phase = 'bout';
+        this.p2pBroadcastState();
+      }
+      return;
+    }
+    if (action === 'recall') {
+      if (sg.phase !== 'bout' || !isAttacker || sg.recallUsed || !sg.bout) return;
+      const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+      const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
+      if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
+      if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+      sg.recallUsed = true;
+      sg.bout = null;
+      sg.activeAttackerId = null;
+      sg.activeDefenderId = null;
+      sg.phase = 'select';
+      this.p2pBroadcastState();
+      return;
+    }
+    if (action === 'bout_done') {
+      if (sg.phase !== 'bout' || !sg.bout) return;
+      const seed = Number(payload.seed);
+      if (seed && seed !== sg.bout.seed) return;
+      if (sg.resolvedSeeds.includes(sg.bout.seed)) return;
+      sg.resolvedSeeds.push(sg.bout.seed);
+      const atkU = sg.attackers.find((x) => x.id === sg.bout.attackerId);
+      const defU = sg.defenders.find((x) => x.id === sg.bout.defenderId);
+      if (atkU) atkU.hp = sg.bout.attackerEndHp;
+      if (defU) defU.hp = sg.bout.defenderEndHp;
+      if (atkU && atkU.hp <= 0) {
+        atkU.alive = false;
+        if (defU) defU.kills += 1;
+        sg.activeAttackerId = null;
+        sg.activeDefenderId = null;
+      }
+      if (defU && defU.hp <= 0) {
+        defU.alive = false;
+        if (atkU) atkU.kills += 1;
+        sg.activeDefenderId = null;
+      }
+      sg.bout = null;
+      const defAlive = sg.defenders.some((u) => u.alive);
+      const atkAlive = sg.attackers.some((u) => u.alive);
+      if (!defAlive || !atkAlive) {
+        sg.winner = defAlive ? 'defender' : 'attacker';
+        sg.phase = 'finished';
+        room.phase = 'finished';
+      } else {
+        sg.phase = 'select';
+      }
+      this.p2pBroadcastState();
+    }
+  }
+
   p2pHostStartMatch() {
     const room = this.p2pRoom;
     if (!room || room.phase !== 'lobby') return;
-    if (room.mode === '1v1') {
+    if (room.mode === '1v1' || room.mode === 'siege') {
       if (!room.players[0] || !room.players[1]) throw new Error('Дождитесь подключения друга');
     } else {
       const botLbl = BOT_DIFFICULTY_LABELS[room.botDifficulty] || 'Мидл';
@@ -1518,6 +1668,12 @@ export class NetworkClient {
     room.roundHistory = [];
     room.usedCharIds.clear();
     room.rematchVotes = new Array(room.players.length).fill(false);
+    if (room.mode === 'siege') {
+      this.p2pInitSiege(room, 1);
+      room.phase = 'siege';
+      this.p2pBroadcastState();
+      return;
+    }
     this.p2pStartNextRound();
   }
 
@@ -1533,6 +1689,12 @@ export class NetworkClient {
       room.roundHistory = [];
       room.usedCharIds.clear();
       room.rematchVotes = new Array(room.players.length).fill(false);
+      if (room.mode === 'siege') {
+        this.p2pInitSiege(room, (room.siege?.matchSeq || 1) + 1);
+        room.phase = 'siege';
+        this.p2pBroadcastState();
+        return;
+      }
       for (const t of room.teams) {
         t.slots = createEmptySlots();
         t.slotRounds = {};
@@ -1606,6 +1768,7 @@ export class NetworkClient {
           id: pid,
           clientId,
           name: sanitizeName(msg.name, `Игрок ${emptyIdx + 1}`),
+          avatar: sanitizeAvatar(msg.avatar),
           isBot: false,
           connected: true,
           ready: true,
@@ -1639,6 +1802,7 @@ export class NetworkClient {
       if (msg.type === 'team') this.p2pSwitchSeat(msg.playerId, msg.targetSeat);
       else if (msg.type === 'suggest') this.p2pHostSuggest(idx, msg.category);
       else if (msg.type === 'pick') this.p2pHostPick(idx, msg.category, false);
+      else if (msg.type === 'siege') this.p2pHostSiegeAction(idx, msg.action, msg.payload || {});
       else if (msg.type === 'emoji') this.p2pBroadcastEmoji(idx, ALLOWED_EMOJIS.includes(msg.emoji) ? msg.emoji : 'fire');
       else if (msg.type === 'rematch') this.p2pHostRematch(idx);
       else if (msg.type === 'check_deadline') {
@@ -1686,6 +1850,7 @@ export class NetworkClient {
       id: playerId,
       clientId: this.clientId,
       name: hostName,
+      avatar: sanitizeAvatar(opts?.avatar),
       isBot: false,
       connected: true,
       ready: true,
@@ -1788,7 +1953,7 @@ export class NetworkClient {
     }
   }
 
-  p2pJoinRoom(code, name) {
+  p2pJoinRoom(code, name, avatar = '') {
     this.destroyPeer();
     const Peer = this.ensurePeerJs();
     const upper = String(code || '').trim().toUpperCase();
@@ -1814,6 +1979,7 @@ export class NetworkClient {
           conn.send({
             type: 'join',
             name: sanitizeName(name, 'Игрок'),
+            avatar: sanitizeAvatar(avatar),
             playerId: existingId || undefined,
             clientId: this.clientId
           });

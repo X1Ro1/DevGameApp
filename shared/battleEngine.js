@@ -1317,14 +1317,14 @@ export const BOT_DIFFICULTY_LABELS = {
 export const OTAKU_DAMAGE_MULT = 1.15;
 
 const DEFAULT_STAT_BASELINES = {
-  str: { mean: 60.9, p75: 81 },
-  spd: { mean: 66.7, p75: 84 },
-  agi: { mean: 67.7, p75: 84 },
-  abl: { mean: 74.5, p75: 90 },
-  iq:  { mean: 79.3, p75: 88 },
-  sta: { mean: 73.2, p75: 86 },
-  lck: { mean: 59.0, p75: 68 },
-  wil: { mean: 82.5, p75: 91 }
+  str: { mean: 39.5, p75: 66 },
+  spd: { mean: 43.9, p75: 70 },
+  agi: { mean: 47.8, p75: 70 },
+  abl: { mean: 53.5, p75: 80 },
+  iq:  { mean: 70.5, p75: 82 },
+  sta: { mean: 54.7, p75: 74 },
+  lck: { mean: 54.7, p75: 62 },
+  wil: { mean: 75.3, p75: 86 }
 };
 
 function computePoolBaselines(pool) {

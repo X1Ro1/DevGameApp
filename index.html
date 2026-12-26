@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=1.4.3.0" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.5.0.0" />
 </head>
 <body>
   <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
@@ -26,7 +26,8 @@
     </button>
     <div class="topbar-actions">
       <button class="icon-btn profile-btn" id="btn-open-profile" title="Профиль и статистика">
-        <svg data-icon="user"></svg><span class="btn-label" id="topbar-profile-label">Профиль</span>
+        <img id="topbar-avatar-img" class="topbar-avatar hidden" alt="" />
+        <svg id="topbar-avatar-icon" data-icon="user"></svg><span class="btn-label" id="topbar-profile-label">Профиль</span>
       </button>
       <button class="icon-btn" id="btn-open-catalog" title="Каталог персонажей">
         <svg data-icon="book"></svg><span class="btn-label">Персонажи</span>
@@ -408,6 +409,22 @@
 
           <div class="bot-prep-settings">
             <div class="prep-setting-row">
+              <span class="setting-label"><svg data-icon="shield"></svg>Режим:</span>
+              <div class="difficulty-pills" id="prep-mode-pills">
+                <button type="button" class="diff-pill active" data-mode="duel">Дуэль 1 на 1</button>
+                <button type="button" class="diff-pill" data-mode="siege">Защита</button>
+              </div>
+            </div>
+
+            <div class="prep-setting-row hidden" id="prep-siege-role-row">
+              <span class="setting-label"><svg data-icon="user"></svg>Ваша роль:</span>
+              <div class="difficulty-pills" id="prep-siege-role-pills">
+                <button type="button" class="diff-pill active" data-role="defender">Защита (5)</button>
+                <button type="button" class="diff-pill" data-role="attacker">Атака (10)</button>
+              </div>
+            </div>
+
+            <div class="prep-setting-row">
               <span class="setting-label"><svg data-icon="swords"></svg>Сложность бота:</span>
               <div class="difficulty-pills" id="prep-difficulty-pills">
                 <button type="button" class="diff-pill" data-diff="novice">Новичок</button>
@@ -417,8 +434,8 @@
               </div>
             </div>
 
-            <div class="prep-setting-row split">
-              <div class="prep-setting-group">
+            <div class="prep-setting-row split" id="prep-time-row">
+              <div class="prep-setting-group" id="prep-time-group">
                 <span class="setting-label"><svg data-icon="clock"></svg>Время на раунд:</span>
                 <div class="time-pills" id="prep-time-pills">
                   <button type="button" class="diff-pill" data-sec="15">15 сек</button>
@@ -653,6 +670,153 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== SIEGE 5v10 SCREEN ==================== -->
+    <section id="screen-siege" class="screen screen-siege">
+      <div class="home-backdrop blurred dark"></div>
+      <div class="siege-shell">
+        <div class="siege-topbar glass-panel">
+          <div class="siege-top-left">
+            <h2 id="siege-phase-title">ЗАЩИТА</h2>
+          </div>
+          <div class="siege-top-right">
+            <span class="siege-recall-badge" id="siege-recall-badge">Отзыв: 1/1</span>
+            <button type="button" id="btn-siege-exit" class="pill-btn compact-pill">
+              <svg data-icon="arrowLeft"></svg><span>Выйти</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Phase A: Triple-reel draft (<= 6s for all 3 heroes from different anime!) -->
+        <div id="siege-draft-phase" class="siege-draft-phase">
+          <div class="siege-reels-grid">
+            <div class="siege-reel-wrap">
+              <div class="siege-reel-label">ГЕРОЙ 1</div>
+              <div class="roulette-viewport siege-vp" id="siege-vp-0">
+                <div class="roulette-fade-left"></div>
+                <div class="roulette-fade-right"></div>
+                <div class="roulette-needle"><div class="needle-top"></div><div class="needle-line"></div><div class="needle-bottom"></div></div>
+                <div class="roulette-track" id="siege-track-0"></div>
+              </div>
+            </div>
+            <div class="siege-reel-wrap">
+              <div class="siege-reel-label">ГЕРОЙ 2</div>
+              <div class="roulette-viewport siege-vp" id="siege-vp-1">
+                <div class="roulette-fade-left"></div>
+                <div class="roulette-fade-right"></div>
+                <div class="roulette-needle"><div class="needle-top"></div><div class="needle-line"></div><div class="needle-bottom"></div></div>
+                <div class="roulette-track" id="siege-track-1"></div>
+              </div>
+            </div>
+            <div class="siege-reel-wrap">
+              <div class="siege-reel-label">ГЕРОЙ 3</div>
+              <div class="roulette-viewport siege-vp" id="siege-vp-2">
+                <div class="roulette-fade-left"></div>
+                <div class="roulette-fade-right"></div>
+                <div class="roulette-needle"><div class="needle-top"></div><div class="needle-line"></div><div class="needle-bottom"></div></div>
+                <div class="roulette-track" id="siege-track-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="siege-draft-prompt" id="siege-draft-prompt">Рулетка крутится...</div>
+          <div class="siege-triple-cards" id="siege-triple-cards"></div>
+
+          <div class="siege-mini-benches">
+            <div class="siege-bench glass-panel">
+              <div class="siege-bench-head">
+                <span class="def-dot"></span><strong>ЗАЩИТА (HP x1.5)</strong>
+                <span id="siege-draft-def-count">0 / 5</span>
+              </div>
+              <div class="siege-mini-list" id="siege-draft-def-list"></div>
+            </div>
+            <div class="siege-bench glass-panel">
+              <div class="siege-bench-head">
+                <span class="atk-dot"></span><strong>АТАКА</strong>
+                <span id="siege-draft-atk-count">0 / 10</span>
+              </div>
+              <div class="siege-mini-list" id="siege-draft-atk-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase B: Circular 5v10 Formation (player on top, 5 round defenders around, 10 round attackers below/around) -->
+        <div id="siege-arena-phase" class="siege-arena-phase hidden">
+          <div class="siege-arena-hint glass-panel" id="siege-arena-hint">Выберите бойца</div>
+          <div class="siege-formation-stage glass-panel">
+            <div class="siege-def-profile">
+              <img id="siege-def-avatar" alt="Аватар защитника" />
+              <div class="siege-def-nick" id="siege-def-nick">Защитник</div>
+            </div>
+            <div class="siege-ring siege-def-ring" id="siege-def-ring" aria-label="Защитники"></div>
+            <div class="siege-ring siege-atk-ring" id="siege-atk-ring" aria-label="Атакующие"></div>
+          </div>
+        </div>
+
+        <!-- Live 10-20s Custom-Skill 1v1 Bout Overlay -->
+        <div id="siege-bout-overlay" class="siege-bout-overlay hidden">
+          <div class="siege-bout-card glass-panel">
+            <div class="siege-bout-hud">
+              <div class="siege-bout-side atk" id="siege-bout-atk-panel">
+                <div class="siege-bout-name" id="siege-bout-atk-name">Атакующий</div>
+                <div class="hp-bar-outer siege-hp-outer">
+                  <div class="hp-bar-trail" id="siege-bout-atk-trail"></div>
+                  <div class="hp-bar-fill siege-atk-fill" id="siege-bout-atk-fill"></div>
+                  <div class="hp-bar-shield" id="siege-bout-atk-shield"></div>
+                </div>
+                <div class="siege-bout-hptxt" id="siege-bout-atk-hp">0 / 0</div>
+                <div class="siege-skills-row" id="siege-bout-atk-skills"></div>
+              </div>
+              <div class="siege-bout-center">
+                <div class="siege-bout-vs">VS</div>
+                <div class="siege-bout-timer" id="siege-bout-timer">0.0 / 15.0 сек</div>
+              </div>
+              <div class="siege-bout-side def" id="siege-bout-def-panel">
+                <div class="siege-bout-name" id="siege-bout-def-name">Защитник</div>
+                <div class="hp-bar-outer siege-hp-outer">
+                  <div class="hp-bar-trail" id="siege-bout-def-trail"></div>
+                  <div class="hp-bar-fill siege-def-fill" id="siege-bout-def-fill"></div>
+                  <div class="hp-bar-shield" id="siege-bout-def-shield"></div>
+                </div>
+                <div class="siege-bout-hptxt" id="siege-bout-def-hp">0 / 0</div>
+                <div class="siege-skills-row" id="siege-bout-def-skills"></div>
+              </div>
+            </div>
+
+            <div class="siege-canvas-wrap">
+              <canvas id="siege-bout-canvas" width="960" height="310"></canvas>
+              <div id="siege-skill-banner" class="siege-skill-banner hidden"></div>
+            </div>
+
+            <div class="siege-bout-log" id="siege-bout-log"></div>
+
+            <div class="siege-bout-actions">
+              <button type="button" id="btn-siege-recall" class="cta-btn cta-orange compact hidden">ОТОЗВАТЬ (1)</button>
+              <button type="button" id="btn-siege-speed" class="pill-btn compact-pill">
+                <svg data-icon="bolt"></svg><span>1× скорость</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Siege Result Overlay -->
+        <div id="siege-result-overlay" class="siege-result-overlay hidden">
+          <div class="siege-result-card glass-panel">
+            <div class="result-kicker" id="siege-res-kicker">ПОБЕДА</div>
+            <h2 id="siege-res-title">ЗАЩИТА ВЫСТОЯЛА!</h2>
+            <p id="siege-res-sub">Выжило защитников: 3 / 5</p>
+            <div class="result-actions">
+              <button type="button" id="btn-siege-rematch" class="cta-btn cta-yellow">
+                <svg data-icon="refresh"></svg><span>РЕВАНШ</span>
+              </button>
+              <button type="button" id="btn-siege-result-home" class="cta-btn cta-orange">
+                <svg data-icon="home"></svg><span>НА ГЛАВНУЮ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== MODALS ==================== -->
@@ -669,6 +833,7 @@
           <button type="button" class="diff-pill" data-mode="1v1">1 на 1</button>
           <button type="button" class="diff-pill" data-mode="2v2">2 на 2 общий</button>
           <button type="button" class="diff-pill" data-mode="2v2_sum">2 на 2 сумма</button>
+          <button type="button" class="diff-pill" data-mode="siege">Защита</button>
         </div>
         <div class="online-toolbar-right">
           <span class="modal-meta" id="online-scan-status">Нажмите обновить</span>
@@ -706,6 +871,7 @@
             <button type="button" class="diff-pill active" data-mode="1v1">1 на 1</button>
             <button type="button" class="diff-pill" data-mode="2v2">2 на 2 общий</button>
             <button type="button" class="diff-pill" data-mode="2v2_sum">2 на 2 сумма</button>
+            <button type="button" class="diff-pill" data-mode="siege">Защита</button>
           </div>
           <div class="form-hint" id="create-room-mode-hint">Классическая дуэль на 8 раундов с туманом войны на 1 раунд.</div>
         </div>
@@ -839,6 +1005,19 @@
         <h3><svg data-icon="user"></svg><span>Профиль игрока</span></h3>
         <button class="modal-close" data-close="modal-profile" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-preview-wrap">
+          <img id="profile-avatar-preview" class="profile-avatar-preview" alt="Аватар профиля" />
+        </div>
+        <div class="profile-avatar-actions">
+          <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" />
+          <button id="btn-upload-avatar" type="button" class="pill-btn compact-pill">
+            <svg data-icon="plus"></svg><span>Загрузить аватар</span>
+          </button>
+          <button id="btn-clear-avatar" type="button" class="pill-btn compact-pill hidden">Убрать</button>
+          <span class="profile-avatar-note">Сохраняется в браузере (144x144). Показывается в режиме Защита.</span>
+        </div>
+      </div>
       <div class="profile-nick-row">
         <input id="profile-nick-input" type="text" maxlength="12" placeholder="От 3 до 12 букв и цифр" autocomplete="off" />
         <button id="btn-save-profile-nick" class="cta-btn cta-yellow compact">Сохранить</button>
@@ -856,14 +1035,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.4.3.0</span>
+    <span id="version-badge-text">v1.5.0.0</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.4.3.0</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.5.0.0</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -874,7 +1053,7 @@
   </div>
 
   <script src="./js/vendor/peerjs.min.js"></script>
-  <script type="module" src="./js/app.js?v=1.4.3.0"></script>
+  <script type="module" src="./js/app.js?v=1.5.0.0"></script>
 
   <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
   <script type="text/javascript">
