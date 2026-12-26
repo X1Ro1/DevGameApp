@@ -2111,6 +2111,17 @@ async function init() {
 
   // Network callbacks
   net.onState = (room) => handleOnlineState(room);
+  net.onAvatar = ({ avatarKey, avatar }) => {
+    if (!state.onlineRoom || !Array.isArray(state.onlineRoom.players)) return;
+    let changed = false;
+    for (const p of state.onlineRoom.players) {
+      if (p && p.avatarKey === avatarKey && p.avatar !== avatar) {
+        p.avatar = avatar;
+        changed = true;
+      }
+    }
+    if (changed) handleOnlineState(state.onlineRoom);
+  };
   net.onEmoji = (evt) => spawnEmojiBurst(evt);
   net.onError = (msg) => {
     if (msg) showToast(msg, 'error');
@@ -2282,13 +2293,25 @@ async function init() {
     net.sendSiegeAction(action, payload).catch((err) => showToast(err.message, 'error'));
   };
 
-  // Join online room
+  // Join online room (accepts bare code or pasted ?room=CODE invite URL)
+  const extractRoomCode = (raw) => {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    try {
+      const m = str.match(/[?&]room=([A-Za-z0-9]{4,12})/i);
+      if (m) return m[1].toUpperCase();
+    } catch {}
+    return str.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12);
+  };
+
   const joinByCode = async (rawCode) => {
-    const code = (rawCode || '').trim().toUpperCase();
+    const code = extractRoomCode(rawCode);
     if (code.length < 4) {
       showToast('Введите код комнаты', 'error');
       return false;
     }
+    const inputEl = document.getElementById('join-code-input');
+    if (inputEl && inputEl.value !== code) inputEl.value = code;
     sound.ensureContext();
     const joinBtn = document.getElementById('btn-join-room');
     const prevTxt = joinBtn.textContent;
@@ -2446,7 +2469,7 @@ async function init() {
     const refreshBtn = document.getElementById('btn-refresh-rooms');
     if (noteEl) {
       noteEl.textContent = net.isP2P()
-        ? 'Поиск работает напрямую через P2P (STUN/TURN). Видны открытые лобби 1 на 1 и 2 на 2 до старта матча.'
+        ? 'Открытые лобби 1 на 1, 2 на 2 и Защита до старта матча. Работает с телефонов и ПК.'
         : 'Видны только публичные комнаты в ожидании. После старта матча комната скрывается.';
     }
     state.onlineFoundRooms.clear();
