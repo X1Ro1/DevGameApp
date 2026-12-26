@@ -4,8 +4,68 @@ import { createRng, pickBotSlot } from './battleEngine.js';
 import { getCustomSkills } from './customSkills.js';
 
 export const SIEGE_ROUNDS = 5;
-export const SIEGE_DEFENDER_HP_MULT = 1.5;
+export const SIEGE_DEFENDER_HP_MULT = 1.2;
 export const SIEGE_SPIN_MAX_MS = 5200; // Strictly under 6 seconds for all 3 characters!
+export const SIEGE_PICK_SECONDS = 20;
+export const SIEGE_MAX_RECALLS = 2;
+export const SIEGE_MAX_DEF_SWAPS = 1;
+
+// Rounds 1, 3, 5: Defender picks 1 of 3 for defense (other 2 go to attack).
+// Rounds 2, 4: Attacker picks 1 of 3 for attack first, then Defender picks 1 of 2, last goes to attack.
+export function getSiegeRoundFirstPicker(round) {
+  return round % 2 === 0 ? 'attacker' : 'defender';
+}
+
+// Symmetrical team-wide aura buffs from living team members' average stats (for both attack and defense).
+export function calcSiegeTeamBuffs(units) {
+  const pool = (units || []).filter((u) => u && u.alive && u.hp > 0 && u.char?.stats);
+  const src = pool.length ? pool : (units || []).filter((u) => u && u.char?.stats);
+  if (!src.length) {
+    return {
+      avgIq: 50, avgLck: 50, avgSpd: 50, avgAgi: 50, avgWil: 50,
+      dmgPct: 0, critChanceBonus: 0, critMultBonus: 0, spdBonus: 0, dodgeBonus: 0, dmgReducePct: 0
+    };
+  }
+  const avg = (key) => src.reduce((acc, u) => acc + Number(u.char.stats[key] ?? 50), 0) / src.length;
+  const avgIq = avg('iq');
+  const avgLck = avg('lck');
+  const avgSpd = avg('spd');
+  const avgAgi = avg('agi');
+  const avgWil = avg('wil');
+
+  // Modest, symmetrical bonuses scaled cleanly above stat 50 (clamped so no single stat breaks fights).
+  const dmgPct = clamp((avgIq - 50) * 0.0018, 0, 0.08);           // IQ: up to +8% team damage
+  const critChanceBonus = clamp((avgLck - 50) * 0.0028, 0, 0.12); // Luck: up to +12% team crit chance
+  const critMultBonus = clamp((avgLck - 50) * 0.0022, 0, 0.10);   // Luck: up to +10% team crit multiplier
+  const spdBonus = clamp((avgSpd - 50) * 0.16, 0, 7);             // Speed: up to +7 initiative
+  const dodgeBonus = clamp((avgAgi - 50) * 0.0014, 0, 0.06);      // Agility: up to +6% team dodge
+  const dmgReducePct = clamp((avgWil - 50) * 0.0018, 0, 0.08);    // Willpower: up to -8% incoming damage
+
+  return {
+    avgIq: Math.round(avgIq),
+    avgLck: Math.round(avgLck),
+    avgSpd: Math.round(avgSpd),
+    avgAgi: Math.round(avgAgi),
+    avgWil: Math.round(avgWil),
+    dmgPct,
+    critChanceBonus,
+    critMultBonus,
+    spdBonus,
+    dodgeBonus,
+    dmgReducePct
+  };
+}
+
+export function formatSiegeTeamBuffs(buffs) {
+  if (!buffs) return '';
+  const parts = [];
+  if (buffs.dmgPct >= 0.01) parts.push(`IQ +${Math.round(buffs.dmgPct * 100)}% урон`);
+  if (buffs.critChanceBonus >= 0.01) parts.push(`Удача +${Math.round(buffs.critChanceBonus * 100)}% крит`);
+  if (buffs.spdBonus >= 1) parts.push(`Скорость +${Math.round(buffs.spdBonus)} иниц.`);
+  if (buffs.dodgeBonus >= 0.01) parts.push(`Ловкость +${Math.round(buffs.dodgeBonus * 100)}% увор.`);
+  if (buffs.dmgReducePct >= 0.01) parts.push(`Воля -${Math.round(buffs.dmgReducePct * 100)}% входящ.`);
+  return parts.length ? parts.join(' • ') : 'Аура команды: базовые статы';
+}
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -15,7 +75,7 @@ function roundInt(v) {
   return Math.max(0, Math.round(v));
 }
 
-// Same static stats in attack or defense; ONLY defender HP is 1.5x higher.
+// Same static stats in attack or defense; ONLY defender HP is 1.2x higher.
 export function calcSiegeMaxHp(char, role = 'attacker') {
   const st = char?.stats || {};
   const sta = Number(st.sta ?? 50);
@@ -38,35 +98,23 @@ export function calcSiegePower(char) {
   ) / 7.77);
 }
 
-// Roll 3 characters from 3 STRICTLY DIFFERENT anime universes (never repeating used character IDs when possible).
+// Roll 3 fully random distinct characters from the pool (no anime-universe restriction).
 export function rollSiegeTriple(pool, usedIds = new Set(), rng = Math.random) {
-  const src = Array.isArray(pool) ? pool : [];
-  let avail = src.filter((c) => c && !usedIds.has(c.id));
+  const src = (Array.isArray(pool) ? pool : []).filter(Boolean);
+  let avail = src.filter((c) => !usedIds.has(c.id));
   if (avail.length < 3) {
     avail = [...src];
   }
-  const byAnime = new Map();
-  for (const ch of avail) {
-    if (!byAnime.has(ch.animeId)) byAnime.set(ch.animeId, []);
-    byAnime.get(ch.animeId).push(ch);
-  }
-  const animeKeys = [...byAnime.keys()];
   const chosen = [];
-  const usedAnime = new Set();
-
+  const remaining = [...avail];
   for (let slot = 0; slot < 3; slot++) {
-    const candidatesAnime = animeKeys.filter((k) => !usedAnime.has(k));
-    if (candidatesAnime.length > 0) {
-      const aKey = candidatesAnime[Math.floor(rng() * candidatesAnime.length)];
-      const list = byAnime.get(aKey);
-      const picked = list[Math.floor(rng() * list.length)];
-      chosen.push(picked);
-      usedAnime.add(aKey);
-    } else {
-      const rest = avail.filter((c) => !chosen.some((x) => x.id === c.id));
-      if (!rest.length) break;
-      chosen.push(rest[Math.floor(rng() * rest.length)]);
+    if (!remaining.length) {
+      const fallback = src.filter((c) => !chosen.some((x) => x.id === c.id));
+      if (!fallback.length) break;
+      remaining.push(...fallback);
     }
+    const idx = Math.floor(rng() * remaining.length);
+    chosen.push(remaining.splice(idx, 1)[0]);
   }
   return chosen;
 }
@@ -85,13 +133,31 @@ export function makeSiegeUnit(char, role = 'attacker') {
   };
 }
 
-// Bot AI for Siege defender draft pick (picks strongest overall hero for defense based on difficulty)
-export function pickSiegeBotTripleIndex(triple, difficulty = 'tactic') {
+// Bot AI for Siege attacker draft pick (steals the strongest hero on rounds 2 and 4)
+export function pickSiegeBotAttackerTripleIndex(triple, difficulty = 'tactic') {
   if (!Array.isArray(triple) || !triple.length) return 0;
   if (difficulty === 'novice') {
     return Math.floor(Math.random() * triple.length);
   }
   const scored = triple.map((ch, idx) => ({
+    idx,
+    score: calcSiegePower(ch) + (ch?.stats?.str ?? 40) * 0.20 + (ch?.stats?.abl ?? 40) * 0.20 + (ch?.stats?.lck ?? 40) * 0.12
+  })).sort((a, b) => b.score - a.score);
+  if (difficulty === 'tactic' && scored.length >= 2 && Math.random() < 0.28) return scored[1].idx;
+  return scored[0].idx;
+}
+
+// Bot AI for Siege defender draft pick (picks strongest available hero for defense, respecting excludedIdx)
+export function pickSiegeBotTripleIndex(triple, difficulty = 'tactic', excludedIdx = null) {
+  if (!Array.isArray(triple) || !triple.length) return 0;
+  const candidates = triple
+    .map((ch, idx) => ({ ch, idx }))
+    .filter(({ idx }) => idx !== excludedIdx);
+  if (!candidates.length) return 0;
+  if (difficulty === 'novice') {
+    return candidates[Math.floor(Math.random() * candidates.length)].idx;
+  }
+  const scored = candidates.map(({ ch, idx }) => ({
     idx,
     score: calcSiegePower(ch) + (ch?.stats?.sta ?? 40) * 0.25 + (ch?.stats?.wil ?? 40) * 0.15
   })).sort((a, b) => b.score - a.score);
@@ -157,6 +223,8 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
   const rng = createRng(seed);
   const dmgMultAtk = clamp(Number(options.atkDmgMult) || 1, 0.8, 1.3);
   const dmgMultDef = clamp(Number(options.defDmgMult) || 1, 0.8, 1.3);
+  const atkTeamBuffs = options.atkTeamBuffs || null;
+  const defTeamBuffs = options.defTeamBuffs || null;
 
   const atkChar = attackerUnit.char;
   const defChar = defenderUnit.char;
@@ -199,8 +267,8 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
     aState.cooldowns = aState.cooldowns.map((c) => Math.max(0, c - 1));
     dState.cooldowns = dState.cooldowns.map((c) => Math.max(0, c - 1));
 
-    const aSpd = (aS.spd ?? 40) + (rng() * 14 - 7);
-    const dSpd = (dS.spd ?? 40) + (rng() * 14 - 7);
+    const aSpd = (aS.spd ?? 40) + (atkTeamBuffs?.spdBonus || 0) + (rng() * 14 - 7);
+    const dSpd = (dS.spd ?? 40) + (defTeamBuffs?.spdBonus || 0) + (rng() * 14 - 7);
     const firstSide = aSpd >= dSpd ? 'attacker' : 'defender';
     const order = firstSide === 'attacker' ? ['attacker', 'defender'] : ['defender', 'attacker'];
 
@@ -215,7 +283,9 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
       const foeSt = isAtk ? dState : aState;
       const selfStats = isAtk ? aS : dS;
       const foeStats = isAtk ? dS : aS;
-      const dmgSideMult = isAtk ? dmgMultAtk : dmgMultDef;
+      const selfBuff = isAtk ? atkTeamBuffs : defTeamBuffs;
+      const foeBuff = isAtk ? defTeamBuffs : atkTeamBuffs;
+      const dmgSideMult = (isAtk ? dmgMultAtk : dmgMultDef) * (1 + (selfBuff?.dmgPct || 0)) * (1 - (foeBuff?.dmgReducePct || 0));
 
       const { sk, idx } = chooseSkill(selfUnit, selfSt, b, rng);
       selfSt.cooldowns[idx] = sk.cd || 2;
@@ -234,8 +304,17 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
       if (b < 3) dmg *= 0.78;
       if (b >= MAX_BEATS - 2) dmg *= 1.24;
 
-      const critChance = clamp(0.08 + ((selfStats.iq ?? 40) * 0.0016) + ((selfStats.lck ?? 40) * 0.0024), 0.06, 0.52);
-      const dodgeChance = clamp(0.05 + ((foeStats.agi ?? 40) - (selfStats.spd ?? 40)) * 0.003 + ((foeStats.lck ?? 40) * 0.0012), 0.03, 0.34);
+      const critChance = clamp(
+        0.08 + ((selfStats.iq ?? 40) * 0.0016) + ((selfStats.lck ?? 40) * 0.0024) + (selfBuff?.critChanceBonus || 0),
+        0.06,
+        0.60
+      );
+      const dodgeChance = clamp(
+        0.05 + ((foeStats.agi ?? 40) - (selfStats.spd ?? 40)) * 0.003 + ((foeStats.lck ?? 40) * 0.0012) + (foeBuff?.dodgeBonus || 0),
+        0.03,
+        0.40
+      );
+      const critMult = 1.28 + (selfBuff?.critMultBonus || 0);
 
       let crit = false;
       let dodged = false;
@@ -292,7 +371,7 @@ export function simulateSiegeBout(attackerUnit, defenderUnit, options = {}) {
         dmg *= 0.32;
       } else if (rng() < critChance) {
         crit = true;
-        dmg *= 1.28;
+        dmg *= critMult;
       }
 
       // Avoid anti-climactic pre-10s KO unless last allowed beat

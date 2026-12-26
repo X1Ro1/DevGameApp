@@ -5261,7 +5261,37 @@ button.slot-card.suggestable:hover {
 .siege-role-badge.defender { background: var(--yellow); color: #09090b; }
 .siege-role-badge.attacker { background: var(--orange); color: var(--ivory); }
 .siege-recall-badge { background: #141418; color: var(--yellow); }
+.siege-recall-badge.swap { color: #7ef9c9; }
 .siege-recall-badge.spent { color: var(--text-muted); opacity: 0.7; }
+.siege-pick-timer {
+  padding: 5px 10px;
+  border: 2px solid #09090b;
+  background: #1a1a22;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.siege-pick-timer.urgent {
+  background: #3d1212;
+  color: #ff6b6b;
+  border-color: #ff453a;
+}
+.siege-surrender-btn {
+  border-color: rgba(255, 76, 31, 0.55) !important;
+  color: #ff8e72 !important;
+}
+.siege-surrender-btn.confirming {
+  background: #b91c1c !important;
+  color: #fff !important;
+  border-color: #ff6b6b !important;
+}
+.siege-unit-card.swapped-out {
+  opacity: 0.45;
+  filter: grayscale(0.45);
+}
 
 .siege-reels-grid {
   display: grid;
@@ -5320,6 +5350,26 @@ button.slot-card.suggestable:hover {
   transform: translateY(-4px);
   box-shadow: 7px 9px 0 #09090b;
 }
+.siege-pick-card.taken {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+.siege-aura-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.siege-aura-chip {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 2px solid #09090b;
+  background: rgba(16, 16, 22, 0.9);
+  color: var(--ivory);
+}
+.siege-aura-chip.atk { border-color: rgba(255, 76, 31, 0.55); color: #ffb49e; }
+.siege-aura-chip.def { border-color: rgba(244, 208, 0, 0.55); color: #fff1a6; }
 
 .siege-pick-card img {
   width: 100%;

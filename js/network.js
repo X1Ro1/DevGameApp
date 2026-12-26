@@ -1,6 +1,19 @@
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
-import { SIEGE_ROUNDS, makeSiegeUnit, pickSiegeBotTripleIndex, pickSiegeBotUnitId, rollSiegeTriple, simulateSiegeBout } from '../shared/siegeEngine.js';
-import { ChunkReassembler, MQTT_TOPIC_PREFIX, MqttBrokerPool, makeChunkPackets } from './mqttRelay.js?v=1.5.0.4';
+import {
+  SIEGE_MAX_DEF_SWAPS,
+  SIEGE_MAX_RECALLS,
+  SIEGE_PICK_SECONDS,
+  SIEGE_ROUNDS,
+  calcSiegeTeamBuffs,
+  getSiegeRoundFirstPicker,
+  makeSiegeUnit,
+  pickSiegeBotAttackerTripleIndex,
+  pickSiegeBotTripleIndex,
+  pickSiegeBotUnitId,
+  rollSiegeTriple,
+  simulateSiegeBout
+} from '../shared/siegeEngine.js?v=1.5.0.5';
+import { ChunkReassembler, MQTT_TOPIC_PREFIX, MqttBrokerPool, makeChunkPackets } from './mqttRelay.js?v=1.5.0.5';
 
 const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
 function sanitizeAvatar(raw) {
@@ -192,6 +205,10 @@ export class NetworkClient {
     this.mqttLobbySubscribed = false;
     this.mqttHostGuests = new Map(); // playerId -> { clientId, broker, lastSeen }
     this.mqttActiveBroker = null;
+    this.hostMqttOfflineSince = 0;
+    this.guestMqttOfflineSince = 0;
+    this.peerReconnectAttempts = 0;
+    this.peerReconnectTimer = null;
     this.lastHostSeen = 0;
     this.hostWarnedOffline = false;
     this.lastStateSeq = -1;
@@ -1029,6 +1046,13 @@ export class NetworkClient {
     }
     this.mqttLobbySubscribed = false;
     this.mqttHostGuests.clear();
+    if (this.peerReconnectTimer) {
+      clearTimeout(this.peerReconnectTimer);
+      this.peerReconnectTimer = null;
+    }
+    this.peerReconnectAttempts = 0;
+    this.hostMqttOfflineSince = 0;
+    this.guestMqttOfflineSince = 0;
     this.mqttActiveBroker = null;
     this.lastHostSeen = 0;
     this.hostWarnedOffline = false;
@@ -1354,7 +1378,7 @@ export class NetworkClient {
     if (!sendOne(packets[0])) return false;
     for (let i = 1; i < packets.length; i++) {
       const pkt = packets[i];
-      setTimeout(() => sendOne(pkt), i * 25);
+      setTimeout(() => sendOne(pkt), i * 35);
     }
     return true;
   }
@@ -1567,6 +1591,40 @@ export class NetworkClient {
       };
     });
 
+    let siegeView = null;
+    if (room.siege) {
+      const stripUnit = (u) => (u ? {
+        id: u.id,
+        char: u.char,
+        role: u.role,
+        maxHp: u.maxHp,
+        hp: u.hp,
+        alive: Boolean(u.alive),
+        kills: u.kills || 0
+      } : u);
+      siegeView = {
+        matchSeq: room.siege.matchSeq,
+        phase: room.siege.phase,
+        round: room.siege.round,
+        spinEndsAt: room.siege.spinEndsAt,
+        pickDeadlineAt: room.siege.pickDeadlineAt || 0,
+        triple: room.siege.triple || [],
+        draftTurnRole: room.siege.draftTurnRole || 'defender',
+        pickedAtkIdx: typeof room.siege.pickedAtkIdx === 'number' ? room.siege.pickedAtkIdx : null,
+        defenders: (room.siege.defenders || []).map(stripUnit),
+        attackers: (room.siege.attackers || []).map(stripUnit),
+        activeAttackerId: room.siege.activeAttackerId || null,
+        activeDefenderId: room.siege.activeDefenderId || null,
+        swappedOutId: room.siege.swappedOutId || null,
+        recallsLeft: typeof room.siege.recallsLeft === 'number' ? room.siege.recallsLeft : (room.siege.recallUsed ? 0 : SIEGE_MAX_RECALLS),
+        recallUsed: Boolean(room.siege.recallUsed),
+        defSwapsLeft: typeof room.siege.defSwapsLeft === 'number' ? room.siege.defSwapsLeft : SIEGE_MAX_DEF_SWAPS,
+        surrenderedBy: room.siege.surrenderedBy || null,
+        bout: room.siege.bout || null,
+        winner: room.siege.winner || null
+      };
+    }
+
     return {
       code: room.code,
       title: room.title,
@@ -1589,7 +1647,7 @@ export class NetworkClient {
       teams: teamsView,
       activeSeats,
       battle: room.battle,
-      siege: room.siege || null,
+      siege: siegeView,
       lastNotice: room.lastNotice || null,
       lastEmoji: room.lastEmoji,
       rematchVotes: room.rematchVotes,
@@ -1636,6 +1694,7 @@ export class NetworkClient {
     if (room.timer) { clearTimeout(room.timer); room.timer = null; }
     if (room.siegeBotTimer) { clearTimeout(room.siegeBotTimer); room.siegeBotTimer = null; }
     if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
+    if (room.siegePickTimer) { clearTimeout(room.siegePickTimer); room.siegePickTimer = null; }
     if (room.botTimers) {
       for (const t of room.botTimers) clearTimeout(t);
       room.botTimers = [];
@@ -1923,16 +1982,27 @@ export class NetworkClient {
       room.siegeBotTimer = null;
     }
     const sg = room.siege;
-    if (sg.phase === 'draft' && room.players[0]?.isBot && sg.triple?.length) {
-      const waitMs = Math.max(800, (sg.spinEndsAt || 0) - Date.now() + 700);
-      const roundSnap = sg.round;
-      room.siegeBotTimer = setTimeout(() => {
-        room.siegeBotTimer = null;
-        if (this.p2pRoom !== room || room.siege !== sg || sg.phase !== 'draft' || sg.round !== roundSnap) return;
-        if (!room.players[0]?.isBot) return;
-        const pickIdx = pickSiegeBotTripleIndex(sg.triple, room.botDifficulty);
-        this.p2pHostSiegeAction(0, 'draft_pick', { index: pickIdx, round: roundSnap });
-      }, waitMs);
+    if (sg.phase === 'draft' && sg.triple?.length) {
+      const turnRole = sg.draftTurnRole || 'defender';
+      const isBotTurn = (turnRole === 'defender' && room.players[0]?.isBot)
+        || (turnRole === 'attacker' && room.players[1]?.isBot);
+      if (isBotTurn) {
+        const waitMs = Math.max(800, (sg.spinEndsAt || 0) - Date.now() + 700);
+        const roundSnap = sg.round;
+        const turnSnap = turnRole;
+        const pickedSnap = sg.pickedAtkIdx;
+        room.siegeBotTimer = setTimeout(() => {
+          room.siegeBotTimer = null;
+          if (this.p2pRoom !== room || room.siege !== sg || sg.phase !== 'draft' || sg.round !== roundSnap) return;
+          if ((sg.draftTurnRole || 'defender') !== turnSnap || sg.pickedAtkIdx !== pickedSnap) return;
+          const seatIdx = turnSnap === 'attacker' ? 1 : 0;
+          if (!room.players[seatIdx]?.isBot) return;
+          const pickIdx = turnSnap === 'attacker'
+            ? pickSiegeBotAttackerTripleIndex(sg.triple, room.botDifficulty)
+            : pickSiegeBotTripleIndex(sg.triple, room.botDifficulty, sg.pickedAtkIdx);
+          this.p2pHostSiegeAction(seatIdx, 'draft_pick', { index: pickIdx, round: roundSnap });
+        }, waitMs);
+      }
     } else if (sg.phase === 'select') {
       if (!sg.activeAttackerId && room.players[1]?.isBot) {
         room.siegeBotTimer = setTimeout(() => {
@@ -1955,29 +2025,78 @@ export class NetworkClient {
     }
   }
 
+  p2pScheduleSiegePickTimeout(room) {
+    if (!room || room.mode !== 'siege' || !room.siege || this.p2pRoom !== room) return;
+    if (room.siegePickTimer) {
+      clearTimeout(room.siegePickTimer);
+      room.siegePickTimer = null;
+    }
+    const sg = room.siege;
+    if ((sg.phase !== 'draft' && sg.phase !== 'select') || !sg.pickDeadlineAt) return;
+    const delay = Math.max(250, sg.pickDeadlineAt - Date.now());
+    const matchSeqSnap = sg.matchSeq;
+    const phaseSnap = sg.phase;
+    const roundSnap = sg.round;
+    const draftTurnSnap = sg.draftTurnRole || 'defender';
+    const pickedAtkSnap = sg.pickedAtkIdx;
+    const atkSnap = sg.activeAttackerId;
+    const defSnap = sg.activeDefenderId;
+    room.siegePickTimer = setTimeout(() => {
+      room.siegePickTimer = null;
+      if (this.p2pRoom !== room || room.siege !== sg || sg.matchSeq !== matchSeqSnap || sg.phase !== phaseSnap) return;
+      if (sg.phase === 'draft' && sg.round === roundSnap && (sg.draftTurnRole || 'defender') === draftTurnSnap && sg.pickedAtkIdx === pickedAtkSnap) {
+        // Auto-pick leftmost available character on timeout
+        const autoSeat = draftTurnSnap === 'attacker' ? 1 : 0;
+        const autoIdx = draftTurnSnap === 'defender' && typeof sg.pickedAtkIdx === 'number'
+          ? ([0, 1, 2].find((i) => i !== sg.pickedAtkIdx) ?? 0)
+          : 0;
+        this.p2pHostSiegeAction(autoSeat, 'draft_pick', { index: autoIdx, round: roundSnap });
+      } else if (sg.phase === 'select' && sg.activeAttackerId === atkSnap && sg.activeDefenderId === defSnap) {
+        if (!sg.activeAttackerId) {
+          const first = sg.attackers.find((u) => u && u.alive && u.hp > 0);
+          if (first) this.p2pHostSiegeAction(1, 'select_unit', { unitId: first.id });
+        } else if (!sg.activeDefenderId) {
+          const first = sg.defenders.find((u) => u && u.alive && u.hp > 0 && u.id !== sg.swappedOutId)
+            || sg.defenders.find((u) => u && u.alive && u.hp > 0);
+          if (first) this.p2pHostSiegeAction(0, 'select_unit', { unitId: first.id });
+        }
+      }
+    }, delay);
+  }
+
   p2pInitSiege(room, matchSeq = 1) {
     if (room.siegeBotTimer) { clearTimeout(room.siegeBotTimer); room.siegeBotTimer = null; }
     if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
+    if (room.siegePickTimer) { clearTimeout(room.siegePickTimer); room.siegePickTimer = null; }
     const pool = this.p2pGetPool(room.selectedAnimeIds);
     const usedSet = new Set();
     const triple = rollSiegeTriple(pool, usedSet);
     triple.forEach((c) => usedSet.add(c.id));
+    const spinEndsAt = Date.now() + 4800;
     room.siege = {
       matchSeq,
       phase: 'draft',
       round: 1,
-      spinEndsAt: Date.now() + 4800,
+      spinEndsAt,
+      pickDeadlineAt: spinEndsAt + SIEGE_PICK_SECONDS * 1000,
       usedIds: [...usedSet],
       triple,
+      draftTurnRole: getSiegeRoundFirstPicker(1),
+      pickedAtkIdx: null,
       defenders: [],
       attackers: [],
       activeAttackerId: null,
       activeDefenderId: null,
+      swappedOutId: null,
+      recallsLeft: SIEGE_MAX_RECALLS,
       recallUsed: false,
+      defSwapsLeft: SIEGE_MAX_DEF_SWAPS,
+      surrenderedBy: null,
       bout: null,
       resolvedSeeds: [],
       winner: null
     };
+    this.p2pScheduleSiegePickTimeout(room);
   }
 
   p2pHostSiegeAction(seatIdx, action, payload = {}) {
@@ -1990,17 +2109,79 @@ export class NetworkClient {
     if (!sg) return;
     const isDefender = seatIdx === 0;
     const isAttacker = seatIdx === 1;
+
+    if (action === 'check_pick_deadline') {
+      if ((sg.phase === 'draft' || sg.phase === 'select') && sg.pickDeadlineAt && Date.now() >= sg.pickDeadlineAt) {
+        if (sg.phase === 'draft') {
+          const turnRole = sg.draftTurnRole || 'defender';
+          const autoSeat = turnRole === 'attacker' ? 1 : 0;
+          const autoIdx = turnRole === 'defender' && typeof sg.pickedAtkIdx === 'number'
+            ? ([0, 1, 2].find((i) => i !== sg.pickedAtkIdx) ?? 0)
+            : 0;
+          this.p2pHostSiegeAction(autoSeat, 'draft_pick', { index: autoIdx, round: sg.round });
+        } else if (!sg.activeAttackerId) {
+          const first = sg.attackers.find((u) => u && u.alive && u.hp > 0);
+          if (first) this.p2pHostSiegeAction(1, 'select_unit', { unitId: first.id });
+        } else if (!sg.activeDefenderId) {
+          const first = sg.defenders.find((u) => u && u.alive && u.hp > 0 && u.id !== sg.swappedOutId)
+            || sg.defenders.find((u) => u && u.alive && u.hp > 0);
+          if (first) this.p2pHostSiegeAction(0, 'select_unit', { unitId: first.id });
+        }
+      }
+      return;
+    }
+
+    if (action === 'surrender') {
+      if (sg.phase === 'finished') return;
+      if (room.siegeBotTimer) { clearTimeout(room.siegeBotTimer); room.siegeBotTimer = null; }
+      if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
+      if (room.siegePickTimer) { clearTimeout(room.siegePickTimer); room.siegePickTimer = null; }
+      const loserName = room.players[seatIdx]?.name || (isDefender ? 'Защитник' : 'Атакующий');
+      sg.bout = null;
+      sg.swappedOutId = null;
+      sg.pickDeadlineAt = 0;
+      sg.surrenderedBy = isDefender ? 'defender' : 'attacker';
+      sg.winner = isDefender ? 'attacker' : 'defender';
+      sg.phase = 'finished';
+      room.phase = 'finished';
+      room.lastNotice = { ts: Date.now(), text: `${loserName} сдался` };
+      this.p2pBroadcastState();
+      return;
+    }
+
     if (action === 'draft_pick') {
-      if (sg.phase !== 'draft' || !isDefender) return;
+      if (sg.phase !== 'draft') return;
       if (payload.round !== undefined && Number(payload.round) !== sg.round) return;
+      const turnRole = sg.draftTurnRole || 'defender';
+      if ((turnRole === 'defender' && !isDefender) || (turnRole === 'attacker' && !isAttacker)) return;
+
       const idx = Math.max(0, Math.min(sg.triple.length - 1, Number(payload.index) || 0));
+      if (turnRole === 'attacker') {
+        if (typeof sg.pickedAtkIdx === 'number') return;
+        const chosen = sg.triple[idx];
+        if (!chosen) return;
+        sg.attackers.push(makeSiegeUnit(chosen, 'attacker'));
+        sg.pickedAtkIdx = idx;
+        sg.draftTurnRole = 'defender';
+        sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+        this.p2pScheduleSiegePickTimeout(room);
+        this.p2pBroadcastState();
+        this.p2pScheduleSiegeBotAction(room);
+        return;
+      }
+
+      if (typeof sg.pickedAtkIdx === 'number' && idx === sg.pickedAtkIdx) return;
       sg.triple.forEach((ch, i) => {
+        if (i === sg.pickedAtkIdx) return;
         if (i === idx) sg.defenders.push(makeSiegeUnit(ch, 'defender'));
         else sg.attackers.push(makeSiegeUnit(ch, 'attacker'));
       });
+      sg.pickedAtkIdx = null;
       if (sg.round >= SIEGE_ROUNDS) {
         sg.phase = 'select';
         sg.triple = [];
+        sg.draftTurnRole = 'defender';
+        sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
       } else {
         sg.round += 1;
         const usedSet = new Set(sg.usedIds);
@@ -2008,8 +2189,11 @@ export class NetworkClient {
         next.forEach((c) => usedSet.add(c.id));
         sg.usedIds = [...usedSet];
         sg.triple = next;
+        sg.draftTurnRole = getSiegeRoundFirstPicker(sg.round);
         sg.spinEndsAt = Date.now() + 4800;
+        sg.pickDeadlineAt = sg.spinEndsAt + SIEGE_PICK_SECONDS * 1000;
       }
+      this.p2pScheduleSiegePickTimeout(room);
       this.p2pBroadcastState();
       this.p2pScheduleSiegeBotAction(room);
       return;
@@ -2021,14 +2205,24 @@ export class NetworkClient {
         const u = sg.attackers.find((x) => x.id === unitId && x.alive && x.hp > 0);
         if (!u) return;
         sg.activeAttackerId = u.id;
+        sg.swappedOutId = null;
+        sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+        this.p2pScheduleSiegePickTimeout(room);
         this.p2pBroadcastState();
         this.p2pScheduleSiegeBotAction(room);
       } else if (sg.activeAttackerId && !sg.activeDefenderId && isDefender) {
-        const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0);
+        const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0 && x.id !== sg.swappedOutId);
         if (!u) return;
+        if (room.siegePickTimer) { clearTimeout(room.siegePickTimer); room.siegePickTimer = null; }
         sg.activeDefenderId = u.id;
+        sg.swappedOutId = null;
+        sg.pickDeadlineAt = 0;
         const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
-        sg.bout = simulateSiegeBout(atkU, u, { seed: Math.floor(Math.random() * 2147483640) + 1 });
+        sg.bout = simulateSiegeBout(atkU, u, {
+          seed: Math.floor(Math.random() * 2147483640) + 1,
+          atkTeamBuffs: calcSiegeTeamBuffs(sg.attackers),
+          defTeamBuffs: calcSiegeTeamBuffs(sg.defenders)
+        });
         sg.phase = 'bout';
         if (room.siegeBoutTimer) clearTimeout(room.siegeBoutTimer);
         const boutSeed = sg.bout.seed;
@@ -2044,17 +2238,44 @@ export class NetworkClient {
       return;
     }
     if (action === 'recall') {
-      if (sg.phase !== 'bout' || !isAttacker || sg.recallUsed || !sg.bout) return;
+      const left = typeof sg.recallsLeft === 'number' ? sg.recallsLeft : (sg.recallUsed ? 0 : SIEGE_MAX_RECALLS);
+      if (sg.phase !== 'bout' || !isAttacker || left <= 0 || !sg.bout) return;
       if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
       const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
       const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
       if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
       if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
-      sg.recallUsed = true;
+      sg.recallsLeft = left - 1;
+      sg.recallUsed = sg.recallsLeft <= 0;
       sg.bout = null;
       sg.activeAttackerId = null;
       sg.activeDefenderId = null;
+      sg.swappedOutId = null;
       sg.phase = 'select';
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+      this.p2pScheduleSiegePickTimeout(room);
+      this.p2pBroadcastState();
+      this.p2pScheduleSiegeBotAction(room);
+      return;
+    }
+    if (action === 'defender_swap') {
+      const swapsLeft = typeof sg.defSwapsLeft === 'number' ? sg.defSwapsLeft : SIEGE_MAX_DEF_SWAPS;
+      if (sg.phase !== 'bout' || !isDefender || swapsLeft <= 0 || !sg.bout) return;
+      const otherAlive = sg.defenders.some((x) => x && x.alive && x.hp > 0 && x.id !== sg.activeDefenderId);
+      if (!otherAlive) return;
+      if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
+      const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+      const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
+      if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
+      if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+      sg.defSwapsLeft = swapsLeft - 1;
+      sg.swappedOutId = sg.activeDefenderId;
+      sg.bout = null;
+      sg.activeDefenderId = null;
+      sg.phase = 'select';
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+      room.lastNotice = { ts: Date.now(), text: 'Защитник объявил замену бойца!' };
+      this.p2pScheduleSiegePickTimeout(room);
       this.p2pBroadcastState();
       this.p2pScheduleSiegeBotAction(room);
       return;
@@ -2081,15 +2302,20 @@ export class NetworkClient {
         if (atkU) atkU.kills += 1;
         sg.activeDefenderId = null;
       }
+      sg.swappedOutId = null;
       sg.bout = null;
       const defAlive = sg.defenders.some((u) => u.alive);
       const atkAlive = sg.attackers.some((u) => u.alive);
       if (!defAlive || !atkAlive) {
+        if (room.siegePickTimer) { clearTimeout(room.siegePickTimer); room.siegePickTimer = null; }
+        sg.pickDeadlineAt = 0;
         sg.winner = defAlive ? 'defender' : 'attacker';
         sg.phase = 'finished';
         room.phase = 'finished';
       } else {
         sg.phase = 'select';
+        sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+        this.p2pScheduleSiegePickTimeout(room);
       }
       this.p2pBroadcastState();
       this.p2pScheduleSiegeBotAction(room);
@@ -2410,7 +2636,7 @@ export class NetworkClient {
         const oldT = this.disconnectTimers.get(boundPlayerId);
         if (oldT) clearTimeout(oldT);
         const pid = boundPlayerId;
-        const graceMs = room.phase === 'lobby' ? 5000 : 4000;
+        const graceMs = room.phase === 'lobby' ? 15000 : 25000;
         const t = setTimeout(() => {
           if (this.p2pRoom === room && !this.isGuestOnlineOnHost(pid)) {
             this.p2pRemoveGuestInLobby(pid);
@@ -2423,6 +2649,7 @@ export class NetworkClient {
 
   startMqttHostWatchdog() {
     if (this.mqttHostWatchdog) clearInterval(this.mqttHostWatchdog);
+    this.hostMqttOfflineSince = 0;
     this.mqttHostWatchdog = setInterval(() => {
       const room = this.p2pRoom;
       if (!room) {
@@ -2430,6 +2657,20 @@ export class NetworkClient {
         return;
       }
       const now = Date.now();
+      // If Host itself lost all MQTT brokers, do NOT blame or drop guests during Host's outage!
+      if (!this.mqtt?.isOpen()) {
+        if (!this.hostMqttOfflineSince) this.hostMqttOfflineSince = now;
+        this.mqtt?.reconnectNow();
+        return;
+      }
+      if (this.hostMqttOfflineSince) {
+        // Host just came back online: reset guest timers so guests get a chance to ping back.
+        this.hostMqttOfflineSince = 0;
+        for (const info of this.mqttHostGuests.values()) {
+          info.lastSeen = now;
+        }
+        return;
+      }
       for (const [pid, info] of [...this.mqttHostGuests.entries()]) {
         if (this.hostGuestConns.get(pid)?.open) {
           info.lastSeen = now;
@@ -2441,8 +2682,8 @@ export class NetworkClient {
           this.mqttHostGuests.delete(pid);
           continue;
         }
-        const dropMs = room.phase === 'lobby' ? 45000 : 28000;
-        const offlineMs = room.phase === 'lobby' ? 20000 : 18000;
+        const dropMs = room.phase === 'lobby' ? 60000 : 55000;
+        const offlineMs = 25000;
         if (idleMs > dropMs) {
           this.p2pRemoveGuestInLobby(pid);
         } else if (idleMs > offlineMs && room.players[idx].connected) {
@@ -2453,31 +2694,94 @@ export class NetworkClient {
     }, 5000);
   }
 
+  attemptPeerGuestReconnect() {
+    if (this.peerReconnectTimer || this.guestTransport !== 'peer' || !this.roomCode || !this.playerId) return;
+    if (this.peerReconnectAttempts >= 3) {
+      this.onError?.('Связь с хостом прервана');
+      return;
+    }
+    this.peerReconnectAttempts += 1;
+    const code = this.roomCode;
+    const pid = this.playerId;
+    const delay = 1000 * this.peerReconnectAttempts;
+    this.onError?.('Переподключение к комнате...');
+    this.peerReconnectTimer = setTimeout(() => {
+      this.peerReconnectTimer = null;
+      if (this.guestTransport !== 'peer' || this.roomCode !== code || this.playerId !== pid) return;
+      if (!this.peer || this.peer.destroyed) return;
+      try {
+        if (this.peer.disconnected) this.peer.reconnect();
+        const conn = this.peer.connect(`${PEER_PREFIX}${code}`, { reliable: true, serialization: 'json' });
+        this.guestConn = conn;
+        conn.on('open', () => {
+          this.peerReconnectAttempts = 0;
+          this.sendChunkedViaConn(conn, {
+            type: 'join',
+            name: 'Игрок',
+            playerId: pid,
+            clientId: this.clientId,
+            routeId: this.routeId
+          });
+        });
+        conn.on('data', (raw) => {
+          this.handleGuestWireMessage(raw, () => {
+            this.peerReconnectAttempts = 0;
+          });
+        });
+        conn.on('close', () => {
+          if (this.guestConn === conn && this.guestTransport === 'peer' && this.roomCode === code) {
+            this.attemptPeerGuestReconnect();
+          }
+        });
+      } catch {
+        this.attemptPeerGuestReconnect();
+      }
+    }, delay);
+  }
+
   startGuestHeartbeat() {
     if (this.mqttGuestHeartbeat) clearInterval(this.mqttGuestHeartbeat);
     this.lastHostSeen = Date.now();
     this.hostWarnedOffline = false;
+    this.guestMqttOfflineSince = 0;
     this.mqttGuestHeartbeat = setInterval(() => {
       if (!this.roomCode || !this.playerId || this.guestTransport !== 'mqtt' || this.p2pRoom) {
         this.stopMqttTimers();
         return;
       }
+      const now = Date.now();
       if (this.mqtt && !this.mqtt.destroyed) {
         this.mqtt.reconnectNow();
       }
-      const silenceMs = this.lastHostSeen ? (Date.now() - this.lastHostSeen) : 0;
-      if (silenceMs > 42000) {
+      if (!this.mqtt?.isOpen()) {
+        if (!this.guestMqttOfflineSince) this.guestMqttOfflineSince = now;
+        if (now - this.guestMqttOfflineSince > 18000 && !this.hostWarnedOffline) {
+          this.hostWarnedOffline = true;
+          this.onError?.('Переподключение к серверу...');
+        }
+        return;
+      }
+      if (this.guestMqttOfflineSince) {
+        this.guestMqttOfflineSince = 0;
+        this.lastHostSeen = now;
+        this.hostWarnedOffline = false;
+        this.guestSend({ type: 'request_state', playerId: this.playerId, clientId: this.clientId });
+      }
+      const silenceMs = this.lastHostSeen ? (now - this.lastHostSeen) : 0;
+      if (silenceMs > 75000) {
         const leftCode = this.roomCode;
         this.clearSession(leftCode);
         this.disconnect();
         this.onHostLeft?.('Связь с хостом потеряна');
         return;
       }
-      if (silenceMs > 16000) {
+      if (silenceMs > 22000) {
         if (!this.hostWarnedOffline) {
           this.hostWarnedOffline = true;
           this.onError?.('Переподключение к хосту...');
         }
+        this.guestSend({ type: 'request_state', playerId: this.playerId, clientId: this.clientId });
+      } else if (silenceMs > 14000) {
         this.guestSend({ type: 'request_state', playerId: this.playerId, clientId: this.clientId });
       }
       this.guestSend({ type: 'ping', playerId: this.playerId, clientId: this.clientId });
@@ -2932,8 +3236,8 @@ export class NetworkClient {
           });
 
           conn.on('close', () => {
-            if (settled && this.guestTransport === 'peer' && this.roomCode) {
-              this.onError?.('Связь с хостом прервана');
+            if (settled && this.guestTransport === 'peer' && this.roomCode && this.guestConn === conn) {
+              this.attemptPeerGuestReconnect();
             }
           });
 

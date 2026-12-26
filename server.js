@@ -6,7 +6,18 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from './shared/battleEngine.js';
-import { SIEGE_ROUNDS, SIEGE_SPIN_MAX_MS, makeSiegeUnit, rollSiegeTriple, simulateSiegeBout } from './shared/siegeEngine.js';
+import {
+  SIEGE_MAX_DEF_SWAPS,
+  SIEGE_MAX_RECALLS,
+  SIEGE_PICK_SECONDS,
+  SIEGE_ROUNDS,
+  SIEGE_SPIN_MAX_MS,
+  calcSiegeTeamBuffs,
+  getSiegeRoundFirstPicker,
+  makeSiegeUnit,
+  rollSiegeTriple,
+  simulateSiegeBout
+} from './shared/siegeEngine.js';
 
 const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
 function sanitizeAvatar(raw) {
@@ -14,27 +25,86 @@ function sanitizeAvatar(raw) {
   return raw.length <= 45000 && AVATAR_DATA_RE.test(raw) ? raw : '';
 }
 
+function clearSiegePickTimer(room) {
+  if (room.siegePickTimer) {
+    clearTimeout(room.siegePickTimer);
+    room.siegePickTimer = null;
+  }
+}
+
+function scheduleSiegePickTimeout(room) {
+  clearSiegePickTimer(room);
+  const sg = room.siege;
+  if (!sg || room.mode !== 'siege' || (sg.phase !== 'draft' && sg.phase !== 'select')) return;
+  if (!sg.pickDeadlineAt) return;
+  const delay = Math.max(250, sg.pickDeadlineAt - Date.now());
+  const roundSnap = sg.round;
+  const phaseSnap = sg.phase;
+  const draftTurnSnap = sg.draftTurnRole || 'defender';
+  const pickedAtkSnap = sg.pickedAtkIdx;
+  const atkSnap = sg.activeAttackerId;
+  const defSnap = sg.activeDefenderId;
+  const matchSeqSnap = sg.matchSeq;
+  room.siegePickTimer = setTimeout(() => {
+    room.siegePickTimer = null;
+    if (room.siege !== sg || sg.matchSeq !== matchSeqSnap || sg.phase !== phaseSnap) return;
+    if (sg.phase === 'draft' && sg.round === roundSnap && (sg.draftTurnRole || 'defender') === draftTurnSnap && sg.pickedAtkIdx === pickedAtkSnap) {
+      const autoSeat = draftTurnSnap === 'attacker' ? 1 : 0;
+      const autoIdx = draftTurnSnap === 'defender' && typeof sg.pickedAtkIdx === 'number'
+        ? ([0, 1, 2].find((i) => i !== sg.pickedAtkIdx) ?? 0)
+        : 0;
+      applySiegeAction(room, autoSeat, 'draft_pick', { index: autoIdx, round: roundSnap });
+      broadcastRoom(room, 'state');
+    } else if (sg.phase === 'select' && sg.activeAttackerId === atkSnap && sg.activeDefenderId === defSnap) {
+      if (!sg.activeAttackerId) {
+        const first = sg.attackers.find((u) => u && u.alive && u.hp > 0);
+        if (first) {
+          applySiegeAction(room, 1, 'select_unit', { unitId: first.id });
+          broadcastRoom(room, 'state');
+        }
+      } else if (!sg.activeDefenderId) {
+        const first = sg.defenders.find((u) => u && u.alive && u.hp > 0 && u.id !== sg.swappedOutId)
+          || sg.defenders.find((u) => u && u.alive && u.hp > 0);
+        if (first) {
+          applySiegeAction(room, 0, 'select_unit', { unitId: first.id });
+          broadcastRoom(room, 'state');
+        }
+      }
+    }
+  }, delay);
+}
+
 function initSiegeRoomState(room, matchSeq = 1) {
+  clearSiegePickTimer(room);
   const pool = getFilteredPool(room.selectedAnimeIds);
   const usedIds = new Set();
   const triple = rollSiegeTriple(pool, usedIds);
   triple.forEach((c) => usedIds.add(c.id));
+  const spinEndsAt = Date.now() + 4800;
   room.siege = {
     matchSeq,
     phase: 'draft',
     round: 1,
-    spinEndsAt: Date.now() + 4800,
+    spinEndsAt,
+    pickDeadlineAt: spinEndsAt + SIEGE_PICK_SECONDS * 1000,
     usedIds: [...usedIds],
     triple,
+    draftTurnRole: getSiegeRoundFirstPicker(1),
+    pickedAtkIdx: null,
     defenders: [],
     attackers: [],
     activeAttackerId: null,
     activeDefenderId: null,
+    swappedOutId: null,
+    recallsLeft: SIEGE_MAX_RECALLS,
     recallUsed: false,
+    defSwapsLeft: SIEGE_MAX_DEF_SWAPS,
+    surrenderedBy: null,
     bout: null,
     resolvedSeeds: [],
     winner: null
   };
+  scheduleSiegePickTimeout(room);
 }
 
 function applySiegeAction(room, seatIdx, action, payload = {}) {
@@ -43,17 +113,52 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
   const isDefender = seatIdx === 0;
   const isAttacker = seatIdx === 1;
 
+  if (action === 'surrender') {
+    if (sg.phase === 'finished') return { ok: true };
+    clearSiegePickTimer(room);
+    sg.bout = null;
+    sg.swappedOutId = null;
+    sg.pickDeadlineAt = 0;
+    sg.surrenderedBy = isDefender ? 'defender' : 'attacker';
+    sg.winner = isDefender ? 'attacker' : 'defender';
+    sg.phase = 'finished';
+    room.phase = 'finished';
+    return { ok: true };
+  }
+
   if (action === 'draft_pick') {
-    if (sg.phase !== 'draft' || !isDefender) return { ok: false, error: 'Сейчас выбирает защитник' };
+    if (sg.phase !== 'draft') return { ok: false, error: 'Сейчас не фаза драфта' };
     if (payload.round !== undefined && Number(payload.round) !== sg.round) return { ok: false, error: 'Раунд уже сменился' };
+    const turnRole = sg.draftTurnRole || 'defender';
+    if ((turnRole === 'defender' && !isDefender) || (turnRole === 'attacker' && !isAttacker)) {
+      return { ok: false, error: turnRole === 'attacker' ? 'Сейчас выбирает атакующий' : 'Сейчас выбирает защитник' };
+    }
     const idx = Math.max(0, Math.min(sg.triple.length - 1, Number(payload.index) || 0));
+    if (turnRole === 'attacker') {
+      if (typeof sg.pickedAtkIdx === 'number') return { ok: false, error: 'Атакующий уже выбрал' };
+      const chosen = sg.triple[idx];
+      if (!chosen) return { ok: false, error: 'Герой недоступен' };
+      sg.attackers.push(makeSiegeUnit(chosen, 'attacker'));
+      sg.pickedAtkIdx = idx;
+      sg.draftTurnRole = 'defender';
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+      scheduleSiegePickTimeout(room);
+      return { ok: true };
+    }
+    if (typeof sg.pickedAtkIdx === 'number' && idx === sg.pickedAtkIdx) {
+      return { ok: false, error: 'Этот герой уже взят в атаку' };
+    }
     sg.triple.forEach((ch, i) => {
+      if (i === sg.pickedAtkIdx) return;
       if (i === idx) sg.defenders.push(makeSiegeUnit(ch, 'defender'));
       else sg.attackers.push(makeSiegeUnit(ch, 'attacker'));
     });
+    sg.pickedAtkIdx = null;
     if (sg.round >= SIEGE_ROUNDS) {
       sg.phase = 'select';
       sg.triple = [];
+      sg.draftTurnRole = 'defender';
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
     } else {
       sg.round += 1;
       const usedSet = new Set(sg.usedIds);
@@ -61,8 +166,11 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
       next.forEach((c) => usedSet.add(c.id));
       sg.usedIds = [...usedSet];
       sg.triple = next;
+      sg.draftTurnRole = getSiegeRoundFirstPicker(sg.round);
       sg.spinEndsAt = Date.now() + 4800;
+      sg.pickDeadlineAt = sg.spinEndsAt + SIEGE_PICK_SECONDS * 1000;
     }
+    scheduleSiegePickTimeout(room);
     return { ok: true };
   }
 
@@ -74,15 +182,25 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
       const u = sg.attackers.find((x) => x.id === unitId && x.alive && x.hp > 0);
       if (!u) return { ok: false, error: 'Боец недоступен' };
       sg.activeAttackerId = u.id;
+      sg.swappedOutId = null;
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+      scheduleSiegePickTimeout(room);
       return { ok: true };
     }
     if (!sg.activeDefenderId) {
       if (!isDefender) return { ok: false, error: 'Сейчас защитник выбирает бойца' };
-      const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0);
+      const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0 && x.id !== sg.swappedOutId);
       if (!u) return { ok: false, error: 'Боец недоступен' };
+      clearSiegePickTimer(room);
       sg.activeDefenderId = u.id;
+      sg.swappedOutId = null;
+      sg.pickDeadlineAt = 0;
       const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
-      sg.bout = simulateSiegeBout(atkU, u, { seed: crypto.randomInt(1, 2147483640) });
+      sg.bout = simulateSiegeBout(atkU, u, {
+        seed: crypto.randomInt(1, 2147483640),
+        atkTeamBuffs: calcSiegeTeamBuffs(sg.attackers),
+        defTeamBuffs: calcSiegeTeamBuffs(sg.defenders)
+      });
       sg.phase = 'bout';
       return { ok: true };
     }
@@ -90,18 +208,44 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
   }
 
   if (action === 'recall') {
-    if (sg.phase !== 'bout' || !isAttacker || sg.recallUsed || !sg.bout) {
+    const left = typeof sg.recallsLeft === 'number' ? sg.recallsLeft : (sg.recallUsed ? 0 : SIEGE_MAX_RECALLS);
+    if (sg.phase !== 'bout' || !isAttacker || left <= 0 || !sg.bout) {
       return { ok: false, error: 'Отзыв недоступен' };
     }
     const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
     const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
     if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
     if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
-    sg.recallUsed = true;
+    sg.recallsLeft = left - 1;
+    sg.recallUsed = sg.recallsLeft <= 0;
     sg.bout = null;
     sg.activeAttackerId = null;
     sg.activeDefenderId = null;
+    sg.swappedOutId = null;
     sg.phase = 'select';
+    sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+    scheduleSiegePickTimeout(room);
+    return { ok: true };
+  }
+
+  if (action === 'defender_swap') {
+    const swapsLeft = typeof sg.defSwapsLeft === 'number' ? sg.defSwapsLeft : SIEGE_MAX_DEF_SWAPS;
+    if (sg.phase !== 'bout' || !isDefender || swapsLeft <= 0 || !sg.bout) {
+      return { ok: false, error: 'Замена недоступна' };
+    }
+    const otherAlive = sg.defenders.some((x) => x && x.alive && x.hp > 0 && x.id !== sg.activeDefenderId);
+    if (!otherAlive) return { ok: false, error: 'Нет другого живого защитника для замены' };
+    const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+    const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
+    if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
+    if (defU) defU.hp = Math.max(1, Math.min(defU.maxHp, Math.round(Number(payload.defHp) || defU.hp)));
+    sg.defSwapsLeft = swapsLeft - 1;
+    sg.swappedOutId = sg.activeDefenderId;
+    sg.bout = null;
+    sg.activeDefenderId = null;
+    sg.phase = 'select';
+    sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+    scheduleSiegePickTimeout(room);
     return { ok: true };
   }
 
@@ -126,15 +270,20 @@ function applySiegeAction(room, seatIdx, action, payload = {}) {
       if (atkU) atkU.kills += 1;
       sg.activeDefenderId = null;
     }
+    sg.swappedOutId = null;
     sg.bout = null;
     const defAlive = sg.defenders.some((u) => u.alive);
     const atkAlive = sg.attackers.some((u) => u.alive);
     if (!defAlive || !atkAlive) {
+      clearSiegePickTimer(room);
+      sg.pickDeadlineAt = 0;
       sg.winner = defAlive ? 'defender' : 'attacker';
       sg.phase = 'finished';
       room.phase = 'finished';
     } else {
       sg.phase = 'select';
+      sg.pickDeadlineAt = Date.now() + SIEGE_PICK_SECONDS * 1000;
+      scheduleSiegePickTimeout(room);
     }
     return { ok: true };
   }
@@ -589,6 +738,7 @@ function clearRoomTimers(room) {
     clearTimeout(room.timer);
     room.timer = null;
   }
+  clearSiegePickTimer(room);
   if (room.botTimers) {
     for (const t of room.botTimers) clearTimeout(t);
     room.botTimers = [];
@@ -1288,7 +1438,7 @@ const server = http.createServer(async (req, res) => {
               room.players[curIdx].connected = false;
               broadcastRoom(room, 'state');
               clearDisconnectTimer(room, playerId);
-              const graceMs = room.phase === 'lobby' ? 6000 : 4000;
+              const graceMs = room.phase === 'lobby' ? 15000 : 25000;
               const t = setTimeout(() => {
                 if (!room.streams.has(playerId)) {
                   removePlayerFromLobby(room, playerId);

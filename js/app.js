@@ -5,7 +5,7 @@ import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
-import { NetworkClient } from './network.js?v=1.5.0.4';
+import { NetworkClient } from './network.js?v=1.5.0.5';
 import {
   MAX_NICK_CHANGES,
   formatWinrate,
@@ -20,7 +20,7 @@ import {
   setNickname
 } from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc, makeFallbackAvatar } from './roulette.js';
-import { SiegeViewController } from './siegeView.js?v=1.5.0.3';
+import { SiegeViewController } from './siegeView.js?v=1.5.0.5';
 
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',
@@ -2262,9 +2262,8 @@ async function init() {
     sound.ensureContext();
     if (prepMode === 'siege') {
       const pool = getActivePool();
-      const uniqAnime = new Set(pool.map((c) => c.animeId));
-      if (uniqAnime.size < 3) {
-        showToast('Для режима Защита выберите минимум 3 вселенные аниме', 'error');
+      if (pool.length < 3) {
+        showToast('Для режима Защита нужно минимум 3 персонажа в пуле', 'error');
         return;
       }
       g.inPrep = false;
@@ -2537,7 +2536,7 @@ async function init() {
     '1v1': 'Классическая дуэль на 8 раундов с туманом войны на 1 раунд.',
     '2v2': 'Общий состав на пару, ходы по очереди с советами союзнику. Пустые места займут боты.',
     '2v2_sum': 'У каждого свой состав, в бою статы пары складываются и HP x2. Пустые места займут боты.',
-    'siege': '5 раундов по 3 героя из разных вселенных. Защитник (P1) берет 1 себе (HP x1.5), 2 идут атакующему (P2). Дуэли 1 на 1 с уникальными приемами и 1 отзывом.'
+    'siege': '5 раундов по 3 случайных героя. В 1, 3, 5 раундах защитник берет 1 героя (HP x1.2); в 2, 4 сначала атакующий берет 1, затем защитник 1 из 2. Есть командные бонусы статов, таймер 20 сек, 2 отзыва, 1 замена и сдача.'
   };
 
   const syncCreateModalUi = () => {

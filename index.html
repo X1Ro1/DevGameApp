@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./images/bg-home.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=1.5.0.4" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.5.0.5" />
 </head>
 <body>
   <canvas id="fx-bg-canvas" aria-hidden="true"></canvas>
@@ -680,7 +680,10 @@
             <h2 id="siege-phase-title">ЗАЩИТА</h2>
           </div>
           <div class="siege-top-right">
-            <span class="siege-recall-badge" id="siege-recall-badge">Отзыв: 1/1</span>
+            <span class="siege-pick-timer hidden" id="siege-pick-timer">20 сек</span>
+            <span class="siege-recall-badge" id="siege-recall-badge">Отзыв: 2/2</span>
+            <span class="siege-recall-badge swap" id="siege-swap-badge">Замена: 1/1</span>
+            <button type="button" id="btn-siege-surrender" class="pill-btn compact-pill siege-surrender-btn">Сдаться</button>
             <button type="button" id="btn-siege-exit" class="pill-btn compact-pill">
               <svg data-icon="arrowLeft"></svg><span>Выйти</span>
             </button>
@@ -725,7 +728,7 @@
           <div class="siege-mini-benches">
             <div class="siege-bench glass-panel">
               <div class="siege-bench-head">
-                <span class="def-dot"></span><strong>ЗАЩИТА (HP x1.5)</strong>
+                <span class="def-dot"></span><strong>ЗАЩИТА (HP x1.2)</strong>
                 <span id="siege-draft-def-count">0 / 5</span>
               </div>
               <div class="siege-mini-list" id="siege-draft-def-list"></div>
@@ -743,6 +746,10 @@
         <!-- Phase B: Circular 5v10 Formation (player on top, 5 round defenders around, 10 round attackers below/around) -->
         <div id="siege-arena-phase" class="siege-arena-phase hidden">
           <div class="siege-arena-hint glass-panel" id="siege-arena-hint">Выберите бойца</div>
+          <div class="siege-aura-bar">
+            <span class="siege-aura-chip atk" id="siege-aura-atk"></span>
+            <span class="siege-aura-chip def" id="siege-aura-def"></span>
+          </div>
           <div class="siege-formation-stage glass-panel">
             <div class="siege-def-profile">
               <img id="siege-def-avatar" alt="Аватар защитника" />
@@ -791,7 +798,9 @@
             <div class="siege-bout-log" id="siege-bout-log"></div>
 
             <div class="siege-bout-actions">
-              <button type="button" id="btn-siege-recall" class="cta-btn cta-orange compact hidden">ОТОЗВАТЬ (1)</button>
+              <button type="button" id="btn-siege-bout-surrender" class="pill-btn compact-pill siege-surrender-btn">Сдаться</button>
+              <button type="button" id="btn-siege-recall" class="cta-btn cta-orange compact hidden">ОТОЗВАТЬ (2)</button>
+              <button type="button" id="btn-siege-def-swap" class="cta-btn cta-yellow compact hidden">ЗАМЕНИТЬ (1)</button>
               <button type="button" id="btn-siege-speed" class="pill-btn compact-pill">
                 <svg data-icon="bolt"></svg><span>1× скорость</span>
               </button>
@@ -1035,14 +1044,14 @@
 
   <button id="btn-version-badge" class="version-badge" title="История версий и обновлений" aria-label="Версия игры">
     <span class="ver-dot"></span>
-    <span id="version-badge-text">v1.5.0.4</span>
+    <span id="version-badge-text">v1.5.0.5</span>
   </button>
 
   <div id="modal-changelog" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-box glass-panel">
       <div class="modal-header">
-        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.5.0.4</span></span></h3>
+        <h3><svg data-icon="alert"></svg><span>Версия <span id="changelog-current-ver">1.5.0.5</span></span></h3>
         <button class="modal-close" data-close="modal-changelog" aria-label="Закрыть"><svg data-icon="close"></svg></button>
       </div>
       <div class="changelog-list" id="changelog-list"></div>
@@ -1053,7 +1062,7 @@
   </div>
 
   <script src="./js/vendor/peerjs.min.js"></script>
-  <script type="module" src="./js/app.js?v=1.5.0.4"></script>
+  <script type="module" src="./js/app.js?v=1.5.0.5"></script>
 
   <!-- Yandex.Metrika counter (deferred/idle-loaded so gameplay stays lag-free) -->
   <script type="text/javascript">

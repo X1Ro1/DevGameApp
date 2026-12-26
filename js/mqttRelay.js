@@ -41,7 +41,7 @@ function buildPacket(firstByte, bodyBytes) {
   return out;
 }
 
-function pktConnect(clientId, keepAliveSec = 25) {
+function pktConnect(clientId, keepAliveSec = 60) {
   const vh = [
     0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, // "MQTT"
     0x04, // protocol level 3.1.1
@@ -173,7 +173,7 @@ export class MqttRelayClient {
           return done(false, new Error('MQTT aborted'));
         }
         try {
-          ws.send(pktConnect(this.clientId, 25));
+          ws.send(pktConnect(this.clientId, 60));
         } catch (e) {
           done(false, e);
         }
