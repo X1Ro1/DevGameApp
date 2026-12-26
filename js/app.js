@@ -5,7 +5,7 @@ import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
-import { NetworkClient } from './network.js?v=1.5.0.3';
+import { NetworkClient } from './network.js?v=1.5.0.4';
 import {
   MAX_NICK_CHANGES,
   formatWinrate,
@@ -216,11 +216,12 @@ function showToast(msg, type = 'info') {
   el.className = `toast ${type}`;
   el.textContent = msg;
   wrap.appendChild(el);
+  const durationMs = type === 'error' ? 4800 : 3000;
   setTimeout(() => {
     el.style.opacity = '0';
     el.style.transition = 'opacity 0.25s ease';
     setTimeout(() => el.remove(), 260);
-  }, 3000);
+  }, durationMs);
 }
 
 function spawnEmojiBurst(evt) {
@@ -1155,7 +1156,7 @@ function updateInviteUrl(code) {
   const hint = document.getElementById('lan-hint');
   if (net.isP2P()) {
     hint.classList.remove('hidden');
-    hint.innerHTML = `Прямое соединение P2P работает прямо на GitHub Pages. Не закрывайте вкладку во время игры.`;
+    hint.innerHTML = `Онлайн-комната работает прямо в браузере. Не закрывайте вкладку, пока ждёте соперника и во время игры.`;
   } else if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     if (state.lanUrls?.length) {
       hint.classList.remove('hidden');
@@ -2366,23 +2367,34 @@ async function init() {
       empty.className = 'online-empty';
       const title = document.createElement('div');
       title.className = 'online-empty-title';
+      const relaysBlocked = !isScanning && net.isP2P() && Boolean(net.lastScanMeta?.relaysUnreachable);
       title.textContent = isScanning
         ? 'Ищем открытые лобби...'
-        : 'Свободных публичных комнат пока нет';
+        : relaysBlocked
+          ? 'Не удалось подключиться к серверам поиска'
+          : 'Свободных публичных комнат пока нет';
       const sub = document.createElement('div');
       sub.className = 'online-empty-sub';
       sub.textContent = isScanning
         ? 'Проверяем активные комнаты сообщества.'
-        : 'Создайте свою комнату или переключите фильтр режима.';
+        : relaysBlocked
+          ? 'Сеть или провайдер ограничивает доступ к онлайн-серверам. Попробуйте сменить сеть (Wi-Fi или мобильный интернет) или включить VPN.'
+          : 'Создайте свою комнату или переключите фильтр режима.';
       empty.append(title, sub);
       if (!isScanning) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cta-btn cta-orange compact';
-        btn.innerHTML = `${iconSvg('plus')}<span>Создать комнату</span>`;
+        btn.innerHTML = relaysBlocked
+          ? `${iconSvg('refresh')}<span>Повторить поиск</span>`
+          : `${iconSvg('plus')}<span>Создать комнату</span>`;
         btn.addEventListener('click', () => {
-          document.getElementById('modal-online')?.classList.add('hidden');
-          openCreateRoomModal();
+          if (relaysBlocked) {
+            scanPublicRooms();
+          } else {
+            document.getElementById('modal-online')?.classList.add('hidden');
+            openCreateRoomModal();
+          }
         });
         empty.appendChild(btn);
       }
@@ -2504,7 +2516,11 @@ async function init() {
       for (const c of list) state.onlineFoundRooms.set(c.code, c);
       scanInFlight = false;
       renderOnlineRoomsList(false);
-      updateScanStatusText('');
+      if (net.isP2P() && net.lastScanMeta?.relaysUnreachable && state.onlineFoundRooms.size === 0) {
+        if (statusEl) statusEl.textContent = 'Нет связи с серверами';
+      } else {
+        updateScanStatusText('');
+      }
     } catch (err) {
       if (seq !== scanReqSeq) return;
       scanInFlight = false;
@@ -2568,7 +2584,7 @@ async function init() {
     sound.ensureContext();
     const prevHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = net.isP2P() ? 'P2P...' : '...';
+    btn.textContent = 'Создаём...';
     try {
       net.cancelRoomScan();
       state.mode = 'online';
@@ -2659,6 +2675,16 @@ async function init() {
   });
   document.getElementById('join-code-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') joinByCode(e.currentTarget.value);
+  });
+  document.getElementById('join-code-input').addEventListener('paste', () => {
+    setTimeout(() => {
+      const el = document.getElementById('join-code-input');
+      if (!el) return;
+      const extracted = extractRoomCode(el.value);
+      if (extracted && el.value.trim().length > extracted.length) {
+        el.value = extracted;
+      }
+    }, 0);
   });
 
   // Lobby actions
