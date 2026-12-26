@@ -1,5 +1,5 @@
 import { BOT_DIFFICULTY_LABELS, CATEGORIES, OTAKU_DAMAGE_MULT, pickBotSlot, simulateBattle } from '../shared/battleEngine.js';
-import { SIEGE_ROUNDS, makeSiegeUnit, rollSiegeTriple, simulateSiegeBout } from '../shared/siegeEngine.js';
+import { SIEGE_ROUNDS, makeSiegeUnit, pickSiegeBotTripleIndex, pickSiegeBotUnitId, rollSiegeTriple, simulateSiegeBout } from '../shared/siegeEngine.js';
 import { ChunkReassembler, MQTT_TOPIC_PREFIX, MqttRelayClient, makeChunkPackets } from './mqttRelay.js';
 
 const AVATAR_DATA_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
@@ -1164,6 +1164,23 @@ export class NetworkClient {
       const waitSpin = Math.max(0, (room.spinEndsAt || 0) - Date.now());
       this.p2pScheduleBotPickForSeat(room, idx, waitSpin + 500 + Math.floor(Math.random() * 500));
     }
+    room.lastNotice = { ts: Date.now(), text: `${prevName} вышел, его заменил бот (${botLbl})` };
+    if (room.mode === 'siege') {
+      if (room.phase === 'finished') {
+        const humans = room.players.map((p, i) => (p && !p.isBot ? i : -1)).filter((i) => i >= 0);
+        if (humans.length > 0 && humans.every((i) => room.rematchVotes[i])) {
+          this.p2pClearTimers();
+          room.rematchVotes = new Array(room.players.length).fill(false);
+          this.p2pInitSiege(room, (room.siege?.matchSeq || 1) + 1);
+          room.phase = 'siege';
+          this.p2pScheduleSiegeBotAction(room);
+          return true;
+        }
+      } else {
+        this.p2pScheduleSiegeBotAction(room);
+      }
+      return true;
+    }
     if (room.phase === 'battle') {
       const humans = room.players.map((p, i) => (p && !p.isBot ? i : -1)).filter((i) => i >= 0);
       if (humans.length > 0 && humans.every((i) => room.rematchVotes[i])) {
@@ -1505,6 +1522,7 @@ export class NetworkClient {
       activeSeats,
       battle: room.battle,
       siege: room.siege || null,
+      lastNotice: room.lastNotice || null,
       lastEmoji: room.lastEmoji,
       rematchVotes: room.rematchVotes,
       roundHistory: historyView
@@ -1547,6 +1565,8 @@ export class NetworkClient {
     const room = this.p2pRoom;
     if (!room) return;
     if (room.timer) { clearTimeout(room.timer); room.timer = null; }
+    if (room.siegeBotTimer) { clearTimeout(room.siegeBotTimer); room.siegeBotTimer = null; }
+    if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
     if (room.botTimers) {
       for (const t of room.botTimers) clearTimeout(t);
       room.botTimers = [];
@@ -1826,7 +1846,48 @@ export class NetworkClient {
     this.p2pBroadcastState();
   }
 
+  p2pScheduleSiegeBotAction(room) {
+    if (!room || room.mode !== 'siege' || !room.siege || this.p2pRoom !== room) return;
+    if (room.siegeBotTimer) {
+      clearTimeout(room.siegeBotTimer);
+      room.siegeBotTimer = null;
+    }
+    const sg = room.siege;
+    if (sg.phase === 'draft' && room.players[0]?.isBot && sg.triple?.length) {
+      const waitMs = Math.max(800, (sg.spinEndsAt || 0) - Date.now() + 700);
+      const roundSnap = sg.round;
+      room.siegeBotTimer = setTimeout(() => {
+        room.siegeBotTimer = null;
+        if (this.p2pRoom !== room || room.siege !== sg || sg.phase !== 'draft' || sg.round !== roundSnap) return;
+        if (!room.players[0]?.isBot) return;
+        const pickIdx = pickSiegeBotTripleIndex(sg.triple, room.botDifficulty);
+        this.p2pHostSiegeAction(0, 'draft_pick', { index: pickIdx, round: roundSnap });
+      }, waitMs);
+    } else if (sg.phase === 'select') {
+      if (!sg.activeAttackerId && room.players[1]?.isBot) {
+        room.siegeBotTimer = setTimeout(() => {
+          room.siegeBotTimer = null;
+          if (this.p2pRoom !== room || room.siege !== sg || sg.phase !== 'select' || sg.activeAttackerId) return;
+          if (!room.players[1]?.isBot) return;
+          const unitId = pickSiegeBotUnitId(sg.attackers, null, room.botDifficulty);
+          if (unitId) this.p2pHostSiegeAction(1, 'select_unit', { unitId });
+        }, 850);
+      } else if (sg.activeAttackerId && !sg.activeDefenderId && room.players[0]?.isBot) {
+        room.siegeBotTimer = setTimeout(() => {
+          room.siegeBotTimer = null;
+          if (this.p2pRoom !== room || room.siege !== sg || sg.phase !== 'select' || sg.activeDefenderId) return;
+          if (!room.players[0]?.isBot) return;
+          const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
+          const unitId = pickSiegeBotUnitId(sg.defenders, atkU?.char || null, room.botDifficulty);
+          if (unitId) this.p2pHostSiegeAction(0, 'select_unit', { unitId });
+        }, 850);
+      }
+    }
+  }
+
   p2pInitSiege(room, matchSeq = 1) {
+    if (room.siegeBotTimer) { clearTimeout(room.siegeBotTimer); room.siegeBotTimer = null; }
+    if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
     const pool = this.p2pGetPool(room.selectedAnimeIds);
     const usedSet = new Set();
     const triple = rollSiegeTriple(pool, usedSet);
@@ -1880,6 +1941,7 @@ export class NetworkClient {
         sg.spinEndsAt = Date.now() + 4800;
       }
       this.p2pBroadcastState();
+      this.p2pScheduleSiegeBotAction(room);
       return;
     }
     if (action === 'select_unit') {
@@ -1890,6 +1952,7 @@ export class NetworkClient {
         if (!u) return;
         sg.activeAttackerId = u.id;
         this.p2pBroadcastState();
+        this.p2pScheduleSiegeBotAction(room);
       } else if (sg.activeAttackerId && !sg.activeDefenderId && isDefender) {
         const u = sg.defenders.find((x) => x.id === unitId && x.alive && x.hp > 0);
         if (!u) return;
@@ -1897,12 +1960,22 @@ export class NetworkClient {
         const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
         sg.bout = simulateSiegeBout(atkU, u, { seed: Math.floor(Math.random() * 2147483640) + 1 });
         sg.phase = 'bout';
+        if (room.siegeBoutTimer) clearTimeout(room.siegeBoutTimer);
+        const boutSeed = sg.bout.seed;
+        // Safety resolver if both browsers throttle rAF in background
+        room.siegeBoutTimer = setTimeout(() => {
+          room.siegeBoutTimer = null;
+          if (this.p2pRoom === room && room.siege === sg && sg.phase === 'bout' && sg.bout?.seed === boutSeed) {
+            this.p2pHostSiegeAction(0, 'bout_done', { seed: boutSeed });
+          }
+        }, Math.max(8000, (sg.bout.durationMs || 15000) + 5500));
         this.p2pBroadcastState();
       }
       return;
     }
     if (action === 'recall') {
       if (sg.phase !== 'bout' || !isAttacker || sg.recallUsed || !sg.bout) return;
+      if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
       const atkU = sg.attackers.find((x) => x.id === sg.activeAttackerId);
       const defU = sg.defenders.find((x) => x.id === sg.activeDefenderId);
       if (atkU) atkU.hp = Math.max(1, Math.min(atkU.maxHp, Math.round(Number(payload.atkHp) || atkU.hp)));
@@ -1913,6 +1986,7 @@ export class NetworkClient {
       sg.activeDefenderId = null;
       sg.phase = 'select';
       this.p2pBroadcastState();
+      this.p2pScheduleSiegeBotAction(room);
       return;
     }
     if (action === 'bout_done') {
@@ -1920,6 +1994,7 @@ export class NetworkClient {
       const seed = Number(payload.seed);
       if (seed && seed !== sg.bout.seed) return;
       if (sg.resolvedSeeds.includes(sg.bout.seed)) return;
+      if (room.siegeBoutTimer) { clearTimeout(room.siegeBoutTimer); room.siegeBoutTimer = null; }
       sg.resolvedSeeds.push(sg.bout.seed);
       const atkU = sg.attackers.find((x) => x.id === sg.bout.attackerId);
       const defU = sg.defenders.find((x) => x.id === sg.bout.defenderId);
@@ -1947,6 +2022,7 @@ export class NetworkClient {
         sg.phase = 'select';
       }
       this.p2pBroadcastState();
+      this.p2pScheduleSiegeBotAction(room);
     }
   }
 
@@ -1991,10 +2067,12 @@ export class NetworkClient {
     room.roundHistory = [];
     room.usedCharIds.clear();
     room.rematchVotes = new Array(room.players.length).fill(false);
+    room.lastNotice = null;
     if (room.mode === 'siege') {
       this.p2pInitSiege(room, 1);
       room.phase = 'siege';
       this.p2pBroadcastState();
+      this.p2pScheduleSiegeBotAction(room);
       return;
     }
     this.p2pStartNextRound();
@@ -2012,10 +2090,12 @@ export class NetworkClient {
       room.roundHistory = [];
       room.usedCharIds.clear();
       room.rematchVotes = new Array(room.players.length).fill(false);
+      room.lastNotice = null;
       if (room.mode === 'siege') {
         this.p2pInitSiege(room, (room.siege?.matchSeq || 1) + 1);
         room.phase = 'siege';
         this.p2pBroadcastState();
+        this.p2pScheduleSiegeBotAction(room);
         return;
       }
       for (const t of room.teams) {

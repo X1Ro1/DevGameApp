@@ -5,7 +5,7 @@ import { sound } from './audio.js';
 import { BattleViewController } from './battleView.js';
 import { initCatalogModal } from './catalog.js';
 import { ICON_PATHS, REACTION_META, hydrateIcons, iconSvg } from './icons.js';
-import { NetworkClient } from './network.js?v=1.5.0.2';
+import { NetworkClient } from './network.js?v=1.5.0.3';
 import {
   MAX_NICK_CHANGES,
   formatWinrate,
@@ -20,7 +20,7 @@ import {
   setNickname
 } from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc, makeFallbackAvatar } from './roulette.js';
-import { SiegeViewController } from './siegeView.js?v=1.5.0.2';
+import { SiegeViewController } from './siegeView.js?v=1.5.0.3';
 
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',
@@ -61,6 +61,7 @@ const state = {
   onlineRevealKey: '',
   onlineBattleKey: '',
   lastSuggestionTs: 0,
+  lastNoticeTs: 0,
   onlineFilterMode: 'all',
   onlineFoundRooms: new Map(),
   createDraft: {
@@ -1239,6 +1240,10 @@ function renderLobbyTeamColumn(containerId, seatIndices, room, isHost) {
 
 function handleOnlineState(room) {
   state.onlineRoom = room;
+  if (room?.lastNotice?.ts && room.lastNotice.ts > (state.lastNoticeTs || 0)) {
+    state.lastNoticeTs = room.lastNotice.ts;
+    if (room.lastNotice.text) showToast(room.lastNotice.text, 'info');
+  }
   if (typeof room.serverNow === 'number') {
     state.onlineClockOffset = room.serverNow - Date.now();
   }
@@ -1394,7 +1399,8 @@ function handleOnlineState(room) {
         startBtn.textContent = 'ЖДЁМ СТАРТА ОТ ХОСТА...';
       } else {
         startBtn.disabled = false;
-        startBtn.innerHTML = `<span>НАЧАТЬ БОЙ 1 НА 1</span>${iconSvg('swords', 'btn-arrow')}`;
+        const label = isSiege ? 'НАЧАТЬ ЗАЩИТУ' : 'НАЧАТЬ БОЙ 1 НА 1';
+        startBtn.innerHTML = `<span>${label}</span>${iconSvg('swords', 'btn-arrow')}`;
       }
     }
     return;
@@ -1757,6 +1763,7 @@ function resetToHome(skipLeave = false) {
   state.onlineLastSpinKey = '';
   state.onlineBattleKey = '';
   state.lastSuggestionTs = 0;
+  state.lastNoticeTs = 0;
   resetBoardRenderKeys();
 
   const rematchBtn = document.getElementById('btn-rematch');
@@ -2411,7 +2418,7 @@ async function init() {
         `${r.roundSeconds || 20} сек`,
         `${r.animeCount || state.animeList.length} аниме`
       ];
-      if (r.mode !== '1v1') {
+      if (r.mode === '2v2' || r.mode === '2v2_sum') {
         parts.push(`Боты: ${BOT_DIFFICULTY_LABELS[r.botDifficulty] || 'Мидл'}`);
       }
       sub.textContent = parts.join(' / ');

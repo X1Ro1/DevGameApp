@@ -681,6 +681,11 @@ export class SiegeViewController {
     const atkCnt = document.getElementById('siege-draft-atk-count');
     if (defCnt) defCnt.textContent = '0 / 5';
     if (atkCnt) atkCnt.textContent = '0 / 10';
+    const recallBadge = document.getElementById('siege-recall-badge');
+    if (recallBadge) {
+      recallBadge.textContent = 'Отзыв: 1/1';
+      recallBadge.classList.remove('spent');
+    }
     const prompt = document.getElementById('siege-draft-prompt');
     if (prompt) prompt.textContent = 'Рулетка крутится...';
     const rematchBtn = document.getElementById('btn-siege-rematch');
@@ -825,6 +830,11 @@ export class SiegeViewController {
 
     const titleEl = document.getElementById('siege-phase-title');
     if (titleEl) titleEl.textContent = `ЗАЩИТА • РАУНД ${g.round} / ${SIEGE_ROUNDS}`;
+    const recallInfo = document.getElementById('siege-recall-badge');
+    if (recallInfo) {
+      recallInfo.textContent = g.recallUsed ? 'Отзыв: 0/1' : 'Отзыв: 1/1';
+      recallInfo.classList.toggle('spent', Boolean(g.recallUsed));
+    }
     this.renderDraftMiniBenches();
   }
 
@@ -973,7 +983,10 @@ export class SiegeViewController {
         hintEl.textContent = myTurnAtk ? 'Выберите атакующего' : 'Ожидание атакующего...';
       } else if (!g.activeDefenderId) {
         const atkU = g.attackers.find((u) => u.id === g.activeAttackerId);
-        hintEl.textContent = `Ваш противник ${atkU?.char?.nameRu || ''}`;
+        const atkName = atkU?.char?.nameRu || '';
+        hintEl.textContent = g.myRole === 'defender'
+          ? `Ваш противник ${atkName}`
+          : `Защитник выбирает бойца против ${atkName}`;
       } else {
         hintEl.textContent = 'Бой начинается...';
       }
@@ -995,16 +1008,18 @@ export class SiegeViewController {
       card.className = `siege-unit-card ${role} ${u.alive ? '' : 'dead'} ${isSelected ? 'selected' : ''} ${canClick ? 'selectable' : ''}`;
       card.disabled = !canClick;
 
-      // Semicircle BELOW player avatar (scaled cleanly across wide PC monitors down to split-screen)
+      // Semicircle BELOW player avatar with staggered radii so circles & HP labels never overlap
       const stageW = container.parentElement?.clientWidth || 1180;
-      const scaleX = Math.max(0.62, Math.min(1.06, (stageW - 110) / 1060));
-      const angleStart = role === 'defender' ? -70 : -82;
-      const angleEnd = role === 'defender' ? 70 : 82;
+      const scaleX = Math.max(0.76, Math.min(1.06, (stageW - 110) / 1080));
+      const angleStart = role === 'defender' ? -64 : -84;
+      const angleEnd = role === 'defender' ? 64 : 84;
       const frac = count > 1 ? i / (count - 1) : 0.5;
       const deg = angleStart + (angleEnd - angleStart) * frac;
       const rad = (deg * Math.PI) / 180;
-      const rx = (role === 'defender' ? 290 : 510) * scaleX;
-      const ry = role === 'defender' ? 168 : 342;
+      const rxBase = (role === 'defender' ? 275 : 535) * scaleX;
+      const ryBase = role === 'defender' ? 148 : 322;
+      const rx = role === 'attacker' ? rxBase + (i % 2 === 0 ? 10 : -8) : rxBase;
+      const ry = role === 'attacker' ? ryBase + (i % 2 === 0 ? -24 : 30) : ryBase;
       const tx = Math.sin(rad) * rx;
       const ty = Math.cos(rad) * ry;
       card.style.setProperty('--sx', `${tx.toFixed(1)}px`);

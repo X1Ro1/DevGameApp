@@ -5210,6 +5210,7 @@ button.slot-card.suggestable:hover {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
+  padding-bottom: 48px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -5399,9 +5400,9 @@ button.slot-card.suggestable:hover {
 .siege-formation-stage {
   position: relative;
   width: 100%;
-  min-height: 590px;
+  min-height: 625px;
   overflow: hidden;
-  padding: 20px;
+  padding: 20px 20px 28px;
   background:
     radial-gradient(circle at 50% 18%, rgba(244, 208, 0, 0.16), transparent 34%),
     radial-gradient(circle at 50% 28%, rgba(255, 76, 31, 0.10), transparent 64%),
@@ -5734,14 +5735,7 @@ button.slot-card.suggestable:hover {
   color: var(--yellow);
 }
 
-@media (max-width: 680px) {
-  .solo-entry-row { grid-template-columns: 1fr; }
-  .siege-reels-grid,
-  .siege-triple-cards,
-  .siege-mini-benches {
-    grid-template-columns: 1fr;
-  }
-  .siege-vp { height: 140px; }
+@media (max-width: 860px) {
   .siege-formation-stage {
     min-height: auto;
     display: flex;
@@ -5756,7 +5750,7 @@ button.slot-card.suggestable:hover {
   .siege-ring {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px 6px;
   }
   .siege-unit-card,
   .siege-unit-card.attacker {
@@ -5764,6 +5758,16 @@ button.slot-card.suggestable:hover {
     transform: none !important;
     width: 100%;
   }
+}
+
+@media (max-width: 680px) {
+  .solo-entry-row { grid-template-columns: 1fr; }
+  .siege-reels-grid,
+  .siege-triple-cards,
+  .siege-mini-benches {
+    grid-template-columns: 1fr;
+  }
+  .siege-vp { height: 140px; }
   .siege-bout-hud {
     grid-template-columns: 1fr;
     gap: 8px;
