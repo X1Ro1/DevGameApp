@@ -20,7 +20,7 @@ import {
   setNickname
 } from './profile.js';
 import { RouletteSpinner, attachImgFallback, charImgSrc, makeFallbackAvatar } from './roulette.js';
-import { SiegeViewController } from './siegeView.js?v=1.5.0.5';
+import { SiegeViewController } from './siegeView.js?v=1.5.0.6';
 
 const ACTION_ANIME_IDS = new Set([
   'naruto', 'bleach', 'jjk', 'aot', 'opm', 'mha', 'rezero', 'mushoku',

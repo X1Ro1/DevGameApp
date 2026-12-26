@@ -886,6 +886,7 @@ export class SiegeViewController {
     this.lastSeriesId = '';
     this.lastResultKey = '';
     this.lastDraftChoicesKey = '';
+    this.pickAutoFiredKey = '';
     this.isPickingDraft = false;
     this.isPickingUnit = false;
     this.speed = 1;
@@ -963,11 +964,6 @@ export class SiegeViewController {
     this.pickAutoFiredKey = '';
     this.syncSpeedBtn();
     this.syncBadges();
-
-    const auraAtk = document.getElementById('siege-aura-atk');
-    const auraDef = document.getElementById('siege-aura-def');
-    if (auraAtk) auraAtk.textContent = `АТАКА: ${formatSiegeTeamBuffs(calcSiegeTeamBuffs(g.attackers))}`;
-    if (auraDef) auraDef.textContent = `ЗАЩИТА: ${formatSiegeTeamBuffs(calcSiegeTeamBuffs(g.defenders))}`;
     this.nextBotDraftRound();
   }
 
@@ -1268,7 +1264,8 @@ export class SiegeViewController {
       const card = document.createElement('button');
       card.type = 'button';
       const isSelected = u.id === activeId;
-      const isSwappedOut = role === 'defender' && Boolean(g.swappedOutId) && u.id === g.swappedOutId;
+      const swappedId = this.game?.swappedOutId || null;
+      const isSwappedOut = role === 'defender' && Boolean(swappedId) && u.id === swappedId;
       const canClick = selectable && u.alive && u.hp > 0 && !isSwappedOut && !this.isPickingUnit;
       card.className = `siege-unit-card ${role} ${u.alive ? '' : 'dead'} ${isSwappedOut ? 'swapped-out' : ''} ${isSelected ? 'selected' : ''} ${canClick ? 'selectable' : ''}`;
       card.disabled = !canClick;
@@ -1480,6 +1477,10 @@ export class SiegeViewController {
         // 2) Execute strike + VFX + visible HP bar drop + delayed trail!
         this.currentBeatSnapshot = { beatIdx: i, atkHp: act.atkHpAfter, defHp: act.defHpAfter };
         const isKo = act.atkHpAfter <= 0 || act.defHpAfter <= 0;
+        if (isKo) {
+          if (recallBtn) recallBtn.disabled = true;
+          if (swapBtn) swapBtn.disabled = true;
+        }
         this.animator.triggerAction(act, isKo);
         if (act.trueHit || act.crit) sound.clash(true);
         else if (act.dodged) sound.dodge();
@@ -1649,6 +1650,7 @@ export class SiegeViewController {
       this.lastBoutKey = '';
       this.lastResultKey = '';
       this.lastDraftChoicesKey = '';
+      this.pickAutoFiredKey = '';
       this.isPickingDraft = false;
       this.isPickingUnit = false;
       this.speed = 1;
@@ -1691,7 +1693,6 @@ export class SiegeViewController {
       winner: sg.winner || null,
       seriesId: nextSeriesId
     };
-    this.startPickCountdown();
 
     if (sg.phase === 'draft') {
       const turnNow = sg.draftTurnRole || 'defender';
@@ -1762,6 +1763,7 @@ export class SiegeViewController {
         const defU = sg.defenders.find((u) => u.id === sg.bout.defenderId);
         if (atkU && defU) this.playBout(sg.bout, atkU, defU);
       }
+      this.startPickCountdown();
     } else if (sg.phase === 'finished') {
       this.boutRunId += 1;
       this.clearTimers();
